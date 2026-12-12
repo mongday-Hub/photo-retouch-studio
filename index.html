@@ -1969,6 +1969,30 @@
   <script>
     (function () {
       // DOM Elements
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const panel = document.getElementById(button.dataset.tab);
+          if (!panel) {
+            console.error(`Tab panel not found: ${button.dataset.tab}`);
+            return;
+          }
+
+          tabButtons.forEach((tab) => {
+            const isActive = tab === button;
+            tab.classList.toggle('active', isActive);
+            tab.setAttribute('aria-selected', String(isActive));
+            tab.tabIndex = isActive ? 0 : -1;
+          });
+
+          tabPanels.forEach((tabPanel) => {
+            tabPanel.classList.toggle('active', tabPanel === panel);
+          });
+        });
+      });
+
       const fileInput = document.getElementById('fileInput');
       const uploadBtn = document.getElementById('uploadBtn');
       const addMoreBtn = document.getElementById('addMoreBtn');
