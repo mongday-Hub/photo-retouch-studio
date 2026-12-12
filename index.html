@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>สตูดิโอแต่งรูปภาพอัจฉริยะ — สั่งงานด้วยเสียง แต่งหลายรูป และบันทึกสูตร</title>
+  <title>สตูดิโอแต่งรูปภาพระดับมืออาชีพ — หน้าชัดหลังเบลอ แต่งหลายภาพ และบันทึกสูตร</title>
   <style>
     :root {
       --bg: #0b0d11;
@@ -497,144 +497,6 @@
       top: 80px;
     }
 
-    /* AI Assistant Card Styling */
-    .ai-assistant-card {
-      background: rgba(37, 99, 235, 0.08);
-      border: 1px dashed rgba(59, 130, 246, 0.35);
-      border-radius: var(--radius);
-      padding: var(--space-3) var(--space-4);
-      margin: var(--space-4);
-      box-shadow: inset 0 0 12px rgba(59, 130, 246, 0.04);
-    }
-
-    .ai-assistant-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--space-2);
-    }
-
-    .ai-sparkle-icon {
-      animation: pulse 1.5s infinite alternate;
-      font-size: 14px;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(0.95); opacity: 0.8; }
-      100% { transform: scale(1.1); opacity: 1; }
-    }
-
-    .ai-status-indicator {
-      font-size: 10px;
-      font-weight: 600;
-      background: rgba(59, 130, 246, 0.15);
-      color: var(--accent);
-      padding: 2px 8px;
-      border-radius: 99px;
-      transition: all 0.2s ease;
-    }
-
-    .ai-status-indicator.listening {
-      background: rgba(239, 68, 68, 0.2);
-      color: #f87171;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
-      animation: listeningGlow 1s infinite alternate;
-    }
-
-    @keyframes listeningGlow {
-      0% { box-shadow: 0 0 4px rgba(239, 68, 68, 0.15); }
-      100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
-    }
-
-    .ai-input-wrapper {
-      display: flex;
-      gap: 6px;
-      position: relative;
-    }
-
-    .ai-input-wrapper input {
-      flex: 1;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 36px 8px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      color: #fff;
-      transition: border-color 0.15s ease;
-    }
-
-    .ai-input-wrapper input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .ai-voice-btn {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      transition: all 0.15s ease;
-      width: 26px;
-      height: 26px;
-    }
-
-    .ai-voice-btn:hover {
-      color: var(--accent);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .ai-voice-btn.active {
-      color: #fff;
-      background: #ef4444;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
-    }
-
-    .ai-transcript {
-      margin-top: var(--space-2);
-      font-size: 11px;
-      color: #fff;
-      background: rgba(0, 0, 0, 0.25);
-      padding: 6px 10px;
-      border-radius: 4px;
-      border-left: 3px solid var(--accent);
-    }
-
-    .ai-suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: var(--space-2);
-    }
-
-    .suggestion-tag {
-      font-size: 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 3px 6px;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      user-select: none;
-    }
-
-    .suggestion-tag:hover {
-      border-color: var(--accent);
-      color: #fff;
-      background: var(--surface-hover);
-    }
-
-    /* Tabs list underneath AI Card */
     .tabs-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -678,7 +540,7 @@
     .tab-panel {
       display: none;
       padding: var(--space-4);
-      max-height: 60vh;
+      max-height: 75vh;
       overflow-y: auto;
     }
 
@@ -1093,10 +955,10 @@
       </div>
       <div>
         <h1 class="brand-title">
-          สตูดิโอแต่งรูปภาพอัจฉริยะ
-          <span class="brand-badge">Voice Pro AI v3.0</span>
+          สตูดิโอแต่งรูปภาพแบบหลายภาพ
+          <span class="brand-badge">Pro v2.5</span>
         </h1>
-        <p class="brand-subtitle">หน้าชัดหลังเบลอขั้นสูง • สั่งงานด้วยเสียงและข้อความ • ประมวลผลทีละหลายภาพ • เซฟสูตรแต่งสี</p>
+        <p class="brand-subtitle">หน้าชัดหลังเบลอขั้นสูง • ปรับแสงคมชัดละเอียด • แต่งใบหน้าเฉพาะจุด • บันทึกและใช้สูตรสำเร็จรูป</p>
       </div>
     </div>
 
@@ -1108,7 +970,7 @@
           <polyline points="17 8 12 3 7 8"/>
           <line x1="12" y1="3" x2="12" y2="15"/>
         </svg>
-        อัปโหลดรูปภาพ
+        อัปโหลดรูปภาพ (เลือกหลายไฟล์ได้)
       </button>
       <button type="button" class="btn btn-secondary" id="compareBtn" disabled>
         เทียบต้นฉบับ (ค้างไว้)
@@ -1138,7 +1000,7 @@
               <rect x="3" y="3" width="18" height="18" rx="2"/>
               <path d="M21 15l-5-5L5 21"/>
             </svg>
-            <span>คอลเลกชันรูปภาพทั้งหมด</span>
+            <span>คอลเลกชันรูปภาพที่จะแต่ง</span>
             <span class="gallery-counter" id="galleryCounter">0 รูป</span>
           </div>
           <div style="display: flex; gap: 8px;">
@@ -1164,7 +1026,7 @@
               <line x1="12" y1="16" x2="12" y2="12"/>
               <line x1="12" y1="8" x2="12.01" y2="8"/>
             </svg>
-            <span id="stageHintText">อัปโหลดรูปภาพหนึ่งรูปหรือหลายรูป หรือกดใช้ชุดภาพตัวอย่างเพื่อเริ่มต้นแต่งภาพ</span>
+            <span id="stageHintText">อัปโหลดรูปภาพหนึ่งรูปหรือหลายรูปเพื่อเริ่มปรับแต่งภาพทีละเยอะๆ</span>
           </div>
           <div id="focusCoordLabel">จุดโฟกัส: กึ่งกลางภาพ (50%, 45%)</div>
         </div>
@@ -1181,7 +1043,7 @@
             </div>
             <h2 class="empty-title">อัปโหลดภาพของคุณเพื่อแต่งภาพ</h2>
             <p class="empty-desc">
-              แต่งภาพระดับโปรด้วยระบบ สั่งงานด้วยเสียงอัจฉริยะ (พูดเพื่อแต่งรูป) ประมวลผลกลุ่มแบบหลายภาพ และบันทึกสูตรแต่งสีส่วนตัวได้ในที่เดียว
+              รองรับการอัปโหลดทีละหลายๆ ไฟล์เพื่อประมวลผลเป็นกลุ่ม สลับเลือกแก้ไข และแชร์สูตรแต่งภาพในคลิกเดียว
             </p>
             <div class="empty-actions">
               <button type="button" class="btn btn-primary" id="emptyUploadBtn">เลือกหนึ่งรูปหรือหลายรูป</button>
@@ -1200,37 +1062,8 @@
       </section>
     </div>
 
-    <!-- Right: Editing Options Panel & Recipe Manager & AI Voice Controller -->
+    <!-- Right: Editing Options Panel & Recipe Manager -->
     <aside class="controls-card" aria-label="ตัวเลือกการแต่งรูป">
-      
-      <!-- AI SMART COMMAND ASSISTANT (NEW FEATURE) -->
-      <div class="ai-assistant-card">
-        <div class="ai-assistant-header">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="ai-sparkle-icon">✨</span>
-            <h3 style="margin: 0; font-size: 13px; font-weight: 700; color: #fff;">ผู้ช่วย AI สั่งงานด้วยเสียง & พิมพ์สั่ง</h3>
-          </div>
-          <span class="ai-status-indicator" id="aiStatus">พร้อมรับคำสั่ง</span>
-        </div>
-        <div class="ai-input-wrapper">
-          <input type="text" id="aiCommandInput" placeholder="พิมพ์หรือกดปุ่มพูดสั่ง เช่น 'ผิวเนียน ละลายหลัง คมชัด'..." disabled>
-          <button type="button" class="ai-voice-btn" id="aiVoiceBtn" title="คลิกเพื่อพูดคำสั่งแต่งรูปด้วยเสียงภาษาไทย" disabled>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-              <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v4M8 23h8"/>
-            </svg>
-          </button>
-        </div>
-        <div class="ai-transcript" id="aiTranscript" style="display: none;"></div>
-        <div class="ai-suggestions">
-          <span class="suggestion-tag" data-cmd="ผิวเนียนอมชมพูดวงตาคมชัด">✨ ผิวเนียนชมพูตาโต</span>
-          <span class="suggestion-tag" data-cmd="ละลายหลังเยอะๆ">📸 ละลายหลังเนียน</span>
-          <span class="suggestion-tag" data-cmd="ขอโทนฟิล์มวินเทจ">🎞️ วินเทจฟิล์ม</span>
-          <span class="suggestion-tag" data-cmd="เพิ่มความสว่าง ดึงรายละเอียดเงา">🔆 ดึงไฮไลท์เปิดเงา</span>
-          <span class="suggestion-tag" data-cmd="แต่งฟันขาวและลดรอยคล้ำใต้ตา">🐼 ฟันขาว+ลดใต้ตาดำ</span>
-        </div>
-      </div>
-
       <nav class="tabs-nav" role="tablist">
         <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="panel-blur">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1299,6 +1132,7 @@
           <input type="range" id="focusFeather" min="10" max="90" value="40" disabled>
         </div>
 
+        <!-- Advanced Bokeh shape -->
         <div class="control-group">
           <div class="control-label-row">
             <label class="control-label">ความสว่างแสงโบเก้ (Bokeh Highlight)</label>
@@ -1348,6 +1182,7 @@
           <input type="range" id="contrastAmount" min="-50" max="50" value="0" disabled>
         </div>
 
+        <!-- NEW ADVANCED SLIDERS -->
         <div class="control-group">
           <div class="control-label-row">
             <label class="control-label" for="highlightsAmount">ดึงรายละเอียดไฮไลท์ (Highlights)</label>
@@ -1421,6 +1256,7 @@
           <input type="range" id="eyePop" min="0" max="100" value="0" disabled>
         </div>
 
+        <!-- NEW ADVANCED SLIDERS FOR FACE -->
         <div class="control-group">
           <div class="control-label-row">
             <label class="control-label" for="teethWhitening">ฟันขาวใสสว่าง (Teeth Whitening)</label>
@@ -1618,13 +1454,6 @@
       const exportPresetBtn = document.getElementById('exportPresetBtn');
       const importPresetBtn = document.getElementById('importPresetBtn');
 
-      // AI Speech/Text Elements
-      const aiCommandInput = document.getElementById('aiCommandInput');
-      const aiVoiceBtn = document.getElementById('aiVoiceBtn');
-      const aiStatus = document.getElementById('aiStatus');
-      const aiTranscript = document.getElementById('aiTranscript');
-      const suggestionTags = document.querySelectorAll('.suggestion-tag');
-
       // Modals
       const presetModal = document.getElementById('presetModal');
       const modalTitle = document.getElementById('modalTitle');
@@ -1775,8 +1604,6 @@
         applyAllBtn.disabled = !enabled;
         newPresetName.disabled = !enabled;
         savePresetBtn.disabled = !enabled;
-        aiCommandInput.disabled = !enabled;
-        aiVoiceBtn.disabled = !enabled;
       }
 
       // Sync UI from the active image's settings
@@ -2305,236 +2132,6 @@
         }
       });
 
-      // AI Speech Recognition & Parsing Logic
-      let recognition = null;
-      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        recognition = new SpeechRec();
-        recognition.continuous = false;
-        recognition.interimResults = false;
-        recognition.lang = 'th-TH'; // default Thai speech
-
-        recognition.onstart = () => {
-          aiStatus.textContent = 'กำลังฟังคำสั่งเสียงของคุณ...';
-          aiStatus.classList.add('listening');
-          aiVoiceBtn.classList.add('active');
-        };
-
-        recognition.onresult = (event) => {
-          const transcript = event.results[0][0].transcript;
-          aiTranscript.style.display = 'block';
-          aiTranscript.innerHTML = `<strong>คุณสั่งว่า:</strong> "${transcript}"`;
-          aiCommandInput.value = transcript;
-          processAICommand(transcript);
-        };
-
-        recognition.onerror = (event) => {
-          console.error('Speech recognition error', event);
-          showToast('ไม่สามารถจับสัญญาณเสียงได้ หรือไม่ได้เปิดสิทธิ์ไมโครโฟน', 'error');
-          aiStatus.textContent = 'เกิดข้อผิดพลาด';
-          aiStatus.classList.remove('listening');
-          aiVoiceBtn.classList.remove('active');
-        };
-
-        recognition.onend = () => {
-          aiStatus.textContent = 'พร้อมรับคำสั่ง';
-          aiStatus.classList.remove('listening');
-          aiVoiceBtn.classList.remove('active');
-        };
-      } else {
-        aiVoiceBtn.title = 'อุปกรณ์/เบราว์เซอร์นี้ไม่รองรับระบบเสียง กรุณาใช้วิธีพิมพ์สั่งงานแทน';
-      }
-
-      aiVoiceBtn.addEventListener('click', () => {
-        if (!recognition) {
-          showToast('เบราว์เซอร์นี้ไม่รองรับระบบสั่งด้วยเสียง กรุณาพิมพ์สั่งงานในกล่องข้อความแทนได้เลยครับ', 'info');
-          return;
-        }
-        try {
-          recognition.start();
-        } catch (e) {
-          recognition.stop();
-        }
-      });
-
-      // Handle typed commands on Enter
-      aiCommandInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          const text = aiCommandInput.value.trim();
-          if (text) {
-            aiTranscript.style.display = 'block';
-            aiTranscript.innerHTML = `<strong>รันคำสั่ง:</strong> "${text}"`;
-            processAICommand(text);
-          }
-        }
-      });
-
-      // Click on suggestions
-      suggestionTags.forEach(tag => {
-        tag.addEventListener('click', () => {
-          const cmd = tag.getAttribute('data-cmd');
-          aiCommandInput.value = cmd;
-          aiTranscript.style.display = 'block';
-          aiTranscript.innerHTML = `<strong>รันคำสั่งพรีเซ็ต:</strong> "${cmd}"`;
-          processAICommand(cmd);
-        });
-      });
-
-      // NATURAL LANGUAGE PARSING ENGINE FOR PHOTO RETOUCHING
-      function processAICommand(text) {
-        if (activeImageIndex === -1) {
-          showToast('กรุณาอัปโหลดหรือเลือกรูปภาพก่อนใช้ผู้ช่วย AI', 'info');
-          return;
-        }
-        const cleanText = text.toLowerCase();
-        let feedbackMessages = [];
-        const currentSettings = imagesList[activeImageIndex].settings;
-
-        imagesList[activeImageIndex].isEdited = true;
-        markThumbnailEdited(activeImageIndex);
-
-        // Rule 1: Presets
-        if (cleanText.includes('ขาวดำ') || cleanText.includes('ขาว-ดำ') || cleanText.includes('mono') || cleanText.includes('b&w')) {
-          applyPresetToActiveImage('monoClassic');
-          feedbackMessages.push('🖤 โทนขาวดำคลาสสิก');
-        } else if (cleanText.includes('บิวตี้') || cleanText.includes('ผิวใส') || cleanText.includes('ละมุน') || cleanText.includes('beauty') || cleanText.includes('ชมพู')) {
-          applyPresetToActiveImage('softBeauty');
-          feedbackMessages.push('🌸 โทนบิวตี้ผิวใสละมุน');
-        } else if (cleanText.includes('ฟิล์ม') || cleanText.includes('วินเทจ') || cleanText.includes('vintage') || cleanText.includes('film')) {
-          applyPresetToActiveImage('vintageFilm');
-          feedbackMessages.push('🎞️ โทนฟิล์มวินเทจ');
-        } else if (cleanText.includes('อุ่น') || cleanText.includes('ส้ม') || cleanText.includes('ทอง') || cleanText.includes('warm') || cleanText.includes('golden')) {
-          applyPresetToActiveImage('warmGlow');
-          feedbackMessages.push('☀️ โทนอุ่นละมุน (Golden Glow)');
-        } else if (cleanText.includes('คูล') || cleanText.includes('เย็น') || cleanText.includes('ฟ้า') || cleanText.includes('cool')) {
-          applyPresetToActiveImage('coolStudio');
-          feedbackMessages.push('❄️ โทนคูลสตูดิโอ (Cool Tone)');
-        } else if (cleanText.includes('คมชัดลึก') || cleanText.includes('hdr') || cleanText.includes('crisp')) {
-          applyPresetToActiveImage('hdrCrisp');
-          feedbackMessages.push('✨ โทนภาพคมชัดลึก (HDR)');
-        } else if (cleanText.includes('พอร์ตเทรต') || cleanText.includes('portrait')) {
-          applyPresetToActiveImage('portraitPro');
-          feedbackMessages.push('👤 โทนพอร์ตเทรตหน้าชัดหลังเบลอ');
-        } else if (cleanText.includes('ปกติ') || cleanText.includes('ธรรมชาติ') || cleanText.includes('เดิม') || cleanText.includes('normal') || cleanText.includes('original')) {
-          applyPresetToActiveImage('normal');
-          feedbackMessages.push('🍃 โทนธรรมชาติ (Original)');
-        }
-
-        // Rule 2: Blur/Bokeh
-        if (cleanText.includes('เบลอ') || cleanText.includes('ละลาย') || cleanText.includes('bokeh')) {
-          if (cleanText.includes('เยอะ') || cleanText.includes('มาก') || cleanText.includes('สุด') || cleanText.includes('เพิ่ม')) {
-            currentSettings.blurStrength = 80;
-            currentSettings.focusRadius = 25;
-            currentSettings.focusFeather = 45;
-            feedbackMessages.push('📸 ละลายหลังเน้นวัตถุสูงสุด');
-          } else if (cleanText.includes('น้อย') || cleanText.includes('เบา') || cleanText.includes('ลด')) {
-            currentSettings.blurStrength = 25;
-            feedbackMessages.push('📸 ละลายหลังอ่อนๆ');
-          } else {
-            currentSettings.blurStrength = 55;
-            feedbackMessages.push('📸 ปรับหน้าชัดหลังเบลอ');
-          }
-        } else if (cleanText.includes('ไม่เบลอ') || cleanText.includes('ปิดเบลอ') || cleanText.includes('ยกเลิกเบลอ')) {
-          currentSettings.blurStrength = 0;
-          feedbackMessages.push('📸 ปิดระบบเบลอหลัง');
-        }
-
-        // Rule 3: Skin Smooth & Brighten
-        if (cleanText.includes('ผิวเนียน') || cleanText.includes('เนียน') || cleanText.includes('ปรับผิว')) {
-          if (cleanText.includes('มาก') || cleanText.includes('เยอะ') || cleanText.includes('สุด')) {
-            currentSettings.skinSmooth = 85;
-            feedbackMessages.push('✨ ปรับผิวเนียนระดับสูงสุด');
-          } else {
-            currentSettings.skinSmooth = 50;
-            feedbackMessages.push('✨ ปรับผิวเนียนใส');
-          }
-        }
-        if (cleanText.includes('ผิวสว่าง') || cleanText.includes('ขาว') || cleanText.includes('สว่างใส')) {
-          currentSettings.skinBright = 45;
-          feedbackMessages.push('☀️ ปรับผิวสว่างใสขึ้น');
-        }
-        if (cleanText.includes('อมชมพู') || cleanText.includes('แก้ม')) {
-          currentSettings.faceWarmth = 35;
-          feedbackMessages.push('😊 ปรับโทนแก้มอมชมพูระเรื่อ');
-        }
-
-        // Rule 4: Face Slim
-        if (cleanText.includes('หน้าเรียว') || cleanText.includes('เรียว') || cleanText.includes('ลดกราม')) {
-          currentSettings.faceSlim = 30;
-          feedbackMessages.push('👤 โครงรูปหน้าเรียววีเชพ');
-        }
-
-        // Rule 5: Eye Sparkle
-        if (cleanText.includes('ตาคม') || cleanText.includes('ตาโต') || cleanText.includes('แววตา') || cleanText.includes('ดวงตา')) {
-          currentSettings.eyePop = 45;
-          feedbackMessages.push('👁️ แววตาคมใสกลมโต');
-        }
-
-        // Rule 6: Teeth Whiten & Under Eye
-        if (cleanText.includes('ฟันขาว') || cleanText.includes('ฟัน')) {
-          currentSettings.teethWhitening = 55;
-          feedbackMessages.push('🦷 ปรับฟันขาวใสสว่าง');
-        }
-        if (cleanText.includes('รอยดำ') || cleanText.includes('ใต้ตา') || cleanText.includes('ขอบตา') || cleanText.includes('แพนด้า')) {
-          currentSettings.underEyeBright = 60;
-          feedbackMessages.push('🐼 ลดรอยคล้ำใต้ดวงตา');
-        }
-
-        // Rule 7: Basic Adjustments (Brightness, Sharpen, Contrast, Saturation)
-        if (cleanText.includes('สว่าง') || cleanText.includes('เพิ่มแสง')) {
-          currentSettings.brightnessAmount = 15;
-          feedbackMessages.push('🔆 เพิ่มความสว่างภาพ');
-        } else if (cleanText.includes('มืด') || cleanText.includes('ลดแสง') || cleanText.includes('ทึบ')) {
-          currentSettings.brightnessAmount = -15;
-          feedbackMessages.push('🌙 ลดแสงภาพ');
-        }
-
-        if (cleanText.includes('คม') || cleanText.includes('ชัด') || cleanText.includes('รายละเอียด')) {
-          currentSettings.sharpenAmount = 50;
-          currentSettings.clarityAmount = 30;
-          feedbackMessages.push('📐 เพิ่มรายละเอียดความคมชัด');
-        }
-
-        if (cleanText.includes('คอนทราสต์') || cleanText.includes('เข้ม')) {
-          currentSettings.contrastAmount = 15;
-          feedbackMessages.push('🌓 ดึงคอนทราสต์สูงขึ้น');
-        }
-
-        if (cleanText.includes('สีสด') || cleanText.includes('อิ่มสี') || cleanText.includes('สดใส')) {
-          currentSettings.saturationAmount = 25;
-          currentSettings.vibranceAmount = 20;
-          feedbackMessages.push('🎨 เพิ่มความสดอิ่มเข้มสีสัน');
-        } else if (cleanText.includes('สีซีด') || cleanText.includes('ลดสี')) {
-          currentSettings.saturationAmount = -45;
-          feedbackMessages.push('🎨 ลดสีสันจางลง');
-        }
-
-        if (cleanText.includes('ขอบมืด') || cleanText.includes('vignette')) {
-          currentSettings.vignetteAmount = 35;
-          feedbackMessages.push(' Vignette ดึงขอบมืดละมุน');
-        }
-
-        if (cleanText.includes('เกรน') || cleanText.includes('grain')) {
-          currentSettings.filmGrainAmount = 35;
-          feedbackMessages.push('🎞️ เพิ่มเม็ดเกรนกลิ่นอายฟิล์ม');
-        }
-
-        if (cleanText.includes('ฟุ้ง') || cleanText.includes('glow') || cleanText.includes('ละมุนภาพ')) {
-          currentSettings.glowAmount = 40;
-          feedbackMessages.push('🌟 เพิ่มประกายภาพฟุ้งละมุน');
-        }
-
-        // Apply feedback
-        if (feedbackMessages.length > 0) {
-          showToast('ปรับใช้สำเร็จ: ' + feedbackMessages.join(', '), 'success');
-        } else {
-          showToast('รับคำสั่งแล้ว แต่ระบบไม่พบคำสำคัญ (Keywords) เพื่อแต่งภาพ ลองคำสั่ง เช่น "ผิวเนียน ละลายหลัง ขอโทนวินเทจ"', 'info');
-        }
-
-        syncUIFromActiveImage();
-        requestRender();
-      }
-
       // Compare Original Button (Hold)
       function startCompare() {
         if (activeImageIndex === -1) return;
@@ -2787,6 +2384,7 @@
           const tctx = tempCanvas.getContext('2d');
           
           // Render item to temp canvas at full native high resolution!
+          // (Let's run the exact pipeline on a temporary full resolution state)
           renderHighResItem(item, tempCanvas, tctx);
 
           // Download trigger
@@ -2914,6 +2512,7 @@
             // Local face features
             if (distFromFocus < faceRegionRadius) {
               const faceMask = Math.max(0, 1 - distFromFocus / faceRegionRadius);
+              // Detect skin-like tones (mid-range red and lower blue/green)
               const isSkinTone = (r > g && g > b * 0.85 && r > 60) ? 1.0 : 0.45;
               const weight = faceMask * isSkinTone;
 
@@ -2960,6 +2559,7 @@
 
               // Under eye brightness
               if (underEyeBrightFactor > 0) {
+                // Brighten lower luminance under the eyes
                 const luma = 0.299 * r + 0.587 * g + 0.114 * b;
                 if (luma < 140) {
                   const lift = underEyeBrightFactor * 30 * faceMask;
