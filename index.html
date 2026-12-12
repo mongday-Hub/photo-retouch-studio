@@ -100,7 +100,8 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      transition: transform 0.2s ease;
+      transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+      will-change: transform;
     }
 
     .app-header.preview-hidden {
@@ -314,19 +315,16 @@
 
       .header-actions {
         width: 100%;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 2px;
-        scrollbar-width: none;
-      }
-
-      .header-actions::-webkit-scrollbar {
-        display: none;
+        flex-wrap: wrap;
+        overflow: visible;
+        padding-bottom: 0;
       }
 
       .header-actions .btn {
-        flex: 0 0 auto;
-        white-space: nowrap;
+        flex: 1 1 calc(50% - var(--space-2));
+        min-width: 0;
+        white-space: normal;
+        justify-content: center;
       }
 
       .btn {
@@ -378,15 +376,28 @@
         box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
       }
 
+      .stage-card .stage-toolbar,
+      .stage-card .canvas-tools {
+        max-height: 420px;
+        overflow: hidden;
+        opacity: 1;
+        transition: max-height 240ms ease, opacity 180ms ease, padding 240ms ease, border-width 240ms ease;
+      }
+
       .stage-card.preview-fixed .stage-toolbar,
       .stage-card.preview-fixed .canvas-tools {
-        display: none !important;
+        max-height: 0;
+        opacity: 0;
+        padding: 0;
+        border-width: 0;
+        pointer-events: none;
       }
 
       .stage-card.preview-fixed .stage-body {
         min-height: 0;
         height: clamp(160px, 36svh, 320px);
         padding: var(--space-2);
+        transition: height 240ms ease, padding 240ms ease;
       }
 
       .stage-card.preview-fixed #editorCanvas {
@@ -2269,6 +2280,7 @@
       const stagePinAnchor = document.createElement('div');
       stagePinAnchor.className = 'stage-pin-anchor';
       stagePinAnchor.setAttribute('aria-hidden', 'true');
+      stagePinAnchor.style.display = 'none';
       stageCard.parentNode.insertBefore(stagePinAnchor, stageCard);
 
       const emptyState = document.getElementById('emptyState');
@@ -4153,13 +4165,16 @@
         if (isPreviewPinned === pinned) return;
         isPreviewPinned = pinned;
         if (pinned) {
-          previewUnpinScrollY = stagePinAnchor.getBoundingClientRect().top + window.scrollY - 100;
+          previewUnpinScrollY = stageCard.getBoundingClientRect().top + window.scrollY - 100;
+          const placeholderHeight = stageCard.getBoundingClientRect().height;
+          stagePinAnchor.style.display = 'block';
+          stagePinAnchor.style.height = `${placeholderHeight}px`;
           stageCard.classList.add('preview-fixed');
-          stagePinAnchor.style.height = `${stageCard.offsetHeight}px`;
           appHeader.classList.add('preview-hidden');
         } else {
           stageCard.classList.remove('preview-fixed');
           appHeader.classList.remove('preview-hidden');
+          stagePinAnchor.style.display = 'none';
           stagePinAnchor.style.height = '0px';
           previewUnpinScrollY = 0;
         }
@@ -4170,7 +4185,7 @@
           window.matchMedia('(max-width: 1023px)').matches;
         const shouldPin = canPin && (isPreviewPinned
           ? window.scrollY > previewUnpinScrollY
-          : stagePinAnchor.getBoundingClientRect().top <= 0);
+          : stageCard.getBoundingClientRect().top <= 0);
         setPreviewPinned(shouldPin);
       }
 
