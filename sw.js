@@ -1,4 +1,4 @@
-const CACHE_NAME = 'photo-studio-cache-v2';
+const CACHE_NAME = 'photo-studio-cache-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -22,7 +22,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key.startsWith('photo-studio-cache-') && key !== CACHE_NAME) {
             return caches.delete(key);
           }
         })
@@ -34,14 +34,25 @@ self.addEventListener('activate', (event) => {
 
 // ขั้นตอน Fetch: ดึงไฟล์จากแคชก่อน หากไม่มีจึงดึงจากเครือข่าย
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) {
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
         return cachedResponse;
       }
-      return fetch(event.request).catch(() => {
-        // ออฟไลน์ fallback
-        return caches.match('./index.html');
+      return fetch(event.request).catch((error) => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html').then((offlinePage) => {
+            if (offlinePage) {
+              return offlinePage;
+            }
+            throw error;
+          });
+        }
+        throw error;
       });
     })
   );

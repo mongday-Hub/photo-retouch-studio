@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>สตูดิโอแต่งรูปภาพอัจฉริยะ — สั่งงานด้วยเสียง แต่งหลายรูป และบันทึกสูตร</title>
+  <meta name="theme-color" content="#131720">
+  <link rel="manifest" href="./manifest.json">
   <style>
     :root {
       --bg: #07090e;
@@ -4223,6 +4225,15 @@
         ctx.putImageData(imgData, 0, 0);
       }
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((error) => {
+          console.error('Service worker registration failed:', error);
+        });
+      });
+    }
   </script>
 </body>
 </html>
