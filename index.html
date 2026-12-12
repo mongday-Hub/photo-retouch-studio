@@ -1984,7 +1984,9 @@
       const emptyState = document.getElementById('emptyState');
       const canvasWrapper = document.getElementById('canvasWrapper');
       const editorCanvas = document.getElementById('editorCanvas');
-      const ctx = editorCanvas.getContext('2d', { willReadFrequently: true });
+      
+      // Highly compatible 2D context retrieval (without unstable parameter overrides)
+      const ctx = editorCanvas.getContext('2d');
       const focusIndicator = document.getElementById('focusIndicator');
       const sampleBadge = document.getElementById('sampleBadge');
       const compareBadge = document.getElementById('compareBadge');
@@ -2024,9 +2026,9 @@
 
       // Offscreen buffers
       const srcCanvas = document.createElement('canvas');
-      const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      const srcCtx = srcCanvas.getContext('2d');
       const workCanvas = document.createElement('canvas');
-      const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+      const workCtx = workCanvas.getContext('2d');
       const blurCanvas = document.createElement('canvas');
       const blurCtx = blurCanvas.getContext('2d');
       const smoothCanvas = document.createElement('canvas');
@@ -2072,6 +2074,31 @@
         filmGrainAmount: 0
       };
 
+      // Helper to check if settings are default for lightning-fast direct canvas draw bypass
+      function isDefaultSettings(s) {
+        return s.blurStrength === 0 &&
+               s.sharpenAmount === 0 &&
+               s.clarityAmount === 0 &&
+               s.contrastAmount === 0 &&
+               s.brightnessAmount === 0 &&
+               s.highlightsAmount === 0 &&
+               s.shadowsAmount === 0 &&
+               s.glowAmount === 0 &&
+               s.skinSmooth === 0 &&
+               s.skinBright === 0 &&
+               s.faceWarmth === 0 &&
+               s.faceSlim === 0 &&
+               s.eyePop === 0 &&
+               s.teethWhitening === 0 &&
+               s.underEyeBright === 0 &&
+               s.saturationAmount === 0 &&
+               s.vibranceAmount === 0 &&
+               s.tempAmount === 0 &&
+               s.tintAmount === 0 &&
+               s.vignetteAmount === 0 &&
+               s.filmGrainAmount === 0;
+      }
+
       // Sliders Map for sync & handling
       const sliderIds = [
         { id: 'blurStrength', unit: '%' },
@@ -2103,24 +2130,6 @@
       const showFocusRingEl = document.getElementById('showFocusRing');
       const presetButtons = document.querySelectorAll('.preset-btn');
       const resetGroupButtons = document.querySelectorAll('.link-reset');
-
-      // Tabs Navigation
-      const tabButtons = document.querySelectorAll('.tab-btn');
-      const tabPanels = document.querySelectorAll('.tab-panel');
-
-      tabButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-tab');
-          tabButtons.forEach((b) => {
-            b.classList.toggle('active', b === btn);
-            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-          });
-          tabPanels.forEach((p) => {
-            p.classList.toggle('active', p.id === targetId);
-          });
-          updateFocusIndicatorUI();
-        });
-      });
 
       // Background Color Switcher logic
       const bgSwatches = document.querySelectorAll('.bg-swatch');
@@ -3260,6 +3269,9 @@
         const maxDim = 960;
         let w = img.naturalWidth || img.width;
         let h = img.naturalHeight || img.height;
+        
+        if (!w || !h) return;
+
         if (w > maxDim || h > maxDim) {
           if (w > h) {
             h = Math.round((h * maxDim) / w);
@@ -3325,7 +3337,13 @@
       function renderHighResItem(item, canvas, tctx) {
         const w = canvas.width;
         const h = canvas.height;
+        if (w === 0 || h === 0) return;
+
         tctx.drawImage(item.img, 0, 0, w, h);
+
+        if (isDefaultSettings(item.settings)) {
+          return;
+        }
 
         const fx = item.focusX * w;
         const fy = item.focusY * h;
@@ -3933,7 +3951,16 @@
         const w = srcCanvas.width;
         const h = srcCanvas.height;
 
+        if (w === 0 || h === 0) return;
+
         if (isComparing) {
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(srcCanvas, 0, 0);
+          return;
+        }
+
+        // Bypass pixel loops when parameters are untouched
+        if (isDefaultSettings(activeItem.settings)) {
           ctx.clearRect(0, 0, w, h);
           ctx.drawImage(srcCanvas, 0, 0);
           return;
