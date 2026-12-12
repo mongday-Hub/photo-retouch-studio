@@ -526,7 +526,10 @@
         radial-gradient(circle at center, #111623 0%, #080a0f 100%);
       position: relative;
       min-height: 480px;
-      transition: background 0.3s ease;
+    }
+
+    .stage-body.zoomed {
+      overflow: hidden;
     }
 
     .canvas-wrapper {
@@ -538,6 +541,7 @@
       border-radius: 8px;
       overflow: hidden;
       line-height: 0;
+      transform-origin: center;
     }
 
     .canvas-wrapper.active {
@@ -586,6 +590,31 @@
 
     .brush-size-control input {
       width: 90px;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .zoom-controls .btn {
+      min-width: 32px;
+    }
+
+    .zoom-controls input {
+      width: 90px;
+    }
+
+    #editorCanvas.pan-active {
+      cursor: grab;
+    }
+
+    #editorCanvas.pan-active:active {
+      cursor: grabbing;
     }
 
     #selectionCanvas {
@@ -668,32 +697,6 @@
 
     .badge-overlay.visible {
       display: inline-block;
-    }
-
-    /* Background switcher style */
-    .bg-switcher-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .bg-swatch {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 2px solid var(--border);
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
-    }
-
-    .bg-swatch:hover {
-      transform: scale(1.15);
-    }
-
-    .bg-swatch.active {
-      border-color: #00f0ff;
-      box-shadow: 0 0 8px #00f0ff;
     }
 
     /* Empty State */
@@ -1637,18 +1640,7 @@
             <span id="stageHintText">อัปโหลดรูปภาพหนึ่งรูปหรือหลายรูป หรือกดใช้ชุดภาพตัวอย่างเพื่อเริ่มต้นแต่งภาพ</span>
           </div>
           
-          <!-- Background color switcher & focus coordinates label -->
-          <div style="display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;">
-            <div class="bg-switcher-group">
-              <span style="font-size: 11px; color: var(--muted); font-weight: 600;">สีพื้นหลังบอร์ด:</span>
-              <button type="button" class="bg-swatch active" data-bg="default" style="background: #111623;" title="สีมืดเริ่มต้น (Obsidian)"></button>
-              <button type="button" class="bg-swatch" data-bg="white" style="background: #ffffff;" title="สีขาวสตูดิโอ (White)"></button>
-              <button type="button" class="bg-swatch" data-bg="pink" style="background: #ffd1dc;" title="สีชมพูพาสเทล (Pink)"></button>
-              <button type="button" class="bg-swatch" data-bg="green" style="background: #10b981;" title="สีเขียวสกรีน (Chroma Green)"></button>
-              <button type="button" class="bg-swatch" data-bg="blue" style="background: #2563eb;" title="สีน้ำเงินสตูดิโอ (Studio Blue)"></button>
-            </div>
-            <div id="focusCoordLabel">จุดโฟกัส: กึ่งกลางภาพ (50%, 45%)</div>
-          </div>
+          <div id="focusCoordLabel">จุดโฟกัส: กึ่งกลางภาพ (50%, 45%)</div>
         </div>
 
         <div class="canvas-tools" id="canvasTools" aria-label="เครื่องมือบนภาพ">
@@ -1658,6 +1650,9 @@
           <button type="button" class="btn btn-secondary" id="eraseToolBtn" aria-pressed="false">
             ระบายเลือกวัตถุ
           </button>
+          <button type="button" class="btn btn-secondary" id="panToolBtn" aria-pressed="false" disabled>
+            เลื่อนภาพ
+          </button>
           <label class="brush-size-control" for="eraseBrushSize">
             ขนาดแปรง
             <input type="range" id="eraseBrushSize" min="12" max="120" value="36" disabled>
@@ -1665,6 +1660,13 @@
           </label>
           <button type="button" class="btn btn-accent" id="removeSelectedBtn" disabled>ลบวัตถุที่เลือก</button>
           <button type="button" class="btn btn-secondary" id="clearSelectionBtn" disabled>ล้างส่วนที่เลือก</button>
+          <div class="zoom-controls" aria-label="ควบคุมการซูม">
+            <button type="button" class="btn btn-secondary" id="zoomOutBtn" aria-label="ซูมออก" disabled>−</button>
+            <input type="range" id="zoomRange" min="100" max="300" step="10" value="100" aria-label="ระดับการซูม" disabled>
+            <button type="button" class="btn btn-secondary" id="zoomInBtn" aria-label="ซูมเข้า" disabled>+</button>
+            <span id="zoomPercent">100%</span>
+            <button type="button" class="btn btn-secondary" id="zoomFitBtn" disabled>พอดี</button>
+          </div>
         </div>
 
         <div class="stage-body" id="dropZone">
@@ -2230,10 +2232,16 @@
       const selectionCtx = selectionCanvas.getContext('2d', { willReadFrequently: true });
       const focusToolBtn = document.getElementById('focusToolBtn');
       const eraseToolBtn = document.getElementById('eraseToolBtn');
+      const panToolBtn = document.getElementById('panToolBtn');
       const eraseBrushSize = document.getElementById('eraseBrushSize');
       const eraseBrushSizeValue = document.getElementById('eraseBrushSizeValue');
       const removeSelectedBtn = document.getElementById('removeSelectedBtn');
       const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+      const zoomOutBtn = document.getElementById('zoomOutBtn');
+      const zoomInBtn = document.getElementById('zoomInBtn');
+      const zoomFitBtn = document.getElementById('zoomFitBtn');
+      const zoomRange = document.getElementById('zoomRange');
+      const zoomPercent = document.getElementById('zoomPercent');
       
       // Highly compatible 2D context retrieval (without unstable parameter overrides)
       const ctx = editorCanvas.getContext('2d');
@@ -2297,6 +2305,11 @@
       let isPaintingSelection = false;
       let hasSelection = false;
       let lastSelectionPoint = null;
+      let zoomLevel = 1;
+      let panX = 0;
+      let panY = 0;
+      let isPanning = false;
+      let panStart = null;
 
       const defaultSettings = {
         // Blur
@@ -2388,30 +2401,6 @@
       const presetButtons = document.querySelectorAll('.preset-btn');
       const resetGroupButtons = document.querySelectorAll('.link-reset');
 
-      // Background Color Switcher logic
-      const bgSwatches = document.querySelectorAll('.bg-swatch');
-      bgSwatches.forEach(swatch => {
-        swatch.addEventListener('click', () => {
-          bgSwatches.forEach(s => s.classList.remove('active'));
-          swatch.classList.add('active');
-          const bgType = swatch.getAttribute('data-bg');
-          
-          if (bgType === 'white') {
-            dropZone.style.background = '#ffffff';
-          } else if (bgType === 'pink') {
-            dropZone.style.background = '#ffd1dc';
-          } else if (bgType === 'green') {
-            dropZone.style.background = '#10b981';
-          } else if (bgType === 'blue') {
-            dropZone.style.background = '#2563eb';
-          } else {
-            // default obsidian
-            dropZone.style.background = 'radial-gradient(circle at center, #111623 0%, #080a0f 100%)';
-          }
-          showToast('เปลี่ยนสีพื้นหลังบอร์ดทำงานเรียบร้อย 🎨');
-        });
-      });
-
       // Load saved custom presets from LocalStorage
       try {
         const saved = localStorage.getItem('photo_studio_custom_presets');
@@ -2458,6 +2447,7 @@
         eraseBrushSize.disabled = !enabled;
         canvasTools.style.display = enabled ? 'flex' : 'none';
         updateEditorToolUI();
+        updateZoomUI();
       }
 
       // Sync UI from the active image's settings
@@ -3469,6 +3459,12 @@
           stepControlBar.style.display = 'none';
           setControlsEnabled(false);
           activeImageIndex = -1;
+          zoomLevel = 1;
+          panX = 0;
+          panY = 0;
+          updateCanvasTransform();
+          updateZoomUI();
+          updateEditorToolUI();
           return;
         }
 
@@ -3606,6 +3602,8 @@
         selectionCanvas.width = w;
         selectionCanvas.height = h;
         clearSelection();
+        updateCanvasTransform();
+        updateZoomUI();
 
         sampleBadge.classList.toggle('visible', !!activeItem.isSample);
         setEditorTool(activeEditorTool);
@@ -4088,28 +4086,85 @@
         });
       });
 
+      function updateZoomUI() {
+        const percentage = Math.round(zoomLevel * 100);
+        zoomRange.value = percentage;
+        zoomPercent.textContent = `${percentage}%`;
+        const hasImage = activeImageIndex !== -1;
+        zoomOutBtn.disabled = !hasImage || zoomLevel <= 1;
+        zoomInBtn.disabled = !hasImage || zoomLevel >= 3;
+        zoomFitBtn.disabled = !hasImage || (zoomLevel === 1 && panX === 0 && panY === 0);
+        zoomRange.disabled = !hasImage;
+      }
+
+      function constrainPan() {
+        const stageStyle = window.getComputedStyle(dropZone);
+        const viewportWidth = dropZone.clientWidth -
+          parseFloat(stageStyle.paddingLeft) - parseFloat(stageStyle.paddingRight);
+        const viewportHeight = dropZone.clientHeight -
+          parseFloat(stageStyle.paddingTop) - parseFloat(stageStyle.paddingBottom);
+        const maxX = Math.max(0, (canvasWrapper.offsetWidth * zoomLevel - viewportWidth) / 2);
+        const maxY = Math.max(0, (canvasWrapper.offsetHeight * zoomLevel - viewportHeight) / 2);
+        panX = Math.max(-maxX, Math.min(maxX, panX));
+        panY = Math.max(-maxY, Math.min(maxY, panY));
+      }
+
+      function updateCanvasTransform() {
+        constrainPan();
+        dropZone.classList.toggle('zoomed', zoomLevel > 1);
+        canvasWrapper.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+      }
+
+      function setZoom(value) {
+        zoomLevel = Math.max(1, Math.min(3, Math.round(value * 10) / 10));
+        if (zoomLevel === 1) {
+          panX = 0;
+          panY = 0;
+          if (activeEditorTool === 'pan') setEditorTool('focus');
+        }
+        updateCanvasTransform();
+        updateZoomUI();
+        updateEditorToolUI();
+        updateFocusIndicatorUI();
+      }
+
       function updateEditorToolUI() {
         const isFocusTool = activeEditorTool === 'focus';
+        const isEraseTool = activeEditorTool === 'erase';
+        const isPanTool = activeEditorTool === 'pan';
         focusToolBtn.classList.toggle('canvas-tool-active', isFocusTool);
-        eraseToolBtn.classList.toggle('canvas-tool-active', !isFocusTool);
+        eraseToolBtn.classList.toggle('canvas-tool-active', isEraseTool);
+        panToolBtn.classList.toggle('canvas-tool-active', isPanTool);
         focusToolBtn.setAttribute('aria-pressed', String(isFocusTool));
-        eraseToolBtn.setAttribute('aria-pressed', String(!isFocusTool));
-        selectionCanvas.classList.toggle('active', !isFocusTool && activeImageIndex !== -1);
-        eraseBrushSize.disabled = activeImageIndex === -1 || isFocusTool;
+        eraseToolBtn.setAttribute('aria-pressed', String(isEraseTool));
+        panToolBtn.setAttribute('aria-pressed', String(isPanTool));
+        selectionCanvas.classList.toggle('active', isEraseTool && activeImageIndex !== -1);
+        editorCanvas.classList.toggle('pan-active', isPanTool);
+        eraseBrushSize.disabled = activeImageIndex === -1 || !isEraseTool;
+        panToolBtn.disabled = activeImageIndex === -1 || zoomLevel <= 1;
         removeSelectedBtn.disabled = activeImageIndex === -1 || !hasSelection;
         clearSelectionBtn.disabled = activeImageIndex === -1 || !hasSelection;
       }
 
       function setEditorTool(tool) {
-        activeEditorTool = tool;
+        activeEditorTool = tool === 'pan' && zoomLevel <= 1 ? 'focus' : tool;
         updateEditorToolUI();
-        stageHintText.textContent = tool === 'focus'
-          ? 'คลิกหรือลากบนภาพเพื่อกำหนดจุดโฟกัส จากนั้นปรับแต่งภาพได้โดยจุดโฟกัสจะคงตำแหน่งเดิม'
-          : 'ระบายทับวัตถุที่ต้องการลบ แล้วกด “ลบวัตถุที่เลือก” (เติมพื้นที่จากพิกเซลรอบข้าง)';
+        if (activeEditorTool === 'focus') {
+          stageHintText.textContent = 'คลิกหรือลากบนภาพเพื่อกำหนดจุดโฟกัส จากนั้นปรับแต่งภาพได้โดยจุดโฟกัสจะคงตำแหน่งเดิม';
+        } else if (activeEditorTool === 'erase') {
+          stageHintText.textContent = 'ระบายทับวัตถุที่ต้องการลบ แล้วกด “ลบวัตถุที่เลือก” (เติมพื้นที่จากพิกเซลรอบข้าง)';
+        } else {
+          stageHintText.textContent = 'ลากบนภาพเพื่อเลื่อนไปดูส่วนต่าง ๆ ของภาพที่ซูมอยู่';
+        }
       }
 
       focusToolBtn.addEventListener('click', () => setEditorTool('focus'));
       eraseToolBtn.addEventListener('click', () => setEditorTool('erase'));
+      panToolBtn.addEventListener('click', () => setEditorTool('pan'));
+      zoomOutBtn.addEventListener('click', () => setZoom(zoomLevel - 0.1));
+      zoomInBtn.addEventListener('click', () => setZoom(zoomLevel + 0.1));
+      zoomFitBtn.addEventListener('click', () => setZoom(1));
+      zoomRange.addEventListener('input', () => setZoom(Number(zoomRange.value) / 100));
       eraseBrushSize.addEventListener('input', () => {
         eraseBrushSizeValue.textContent = `${eraseBrushSize.value} px`;
       });
@@ -4147,18 +4202,44 @@
       }
 
       editorCanvas.addEventListener('pointerdown', (e) => {
-        if (activeEditorTool !== 'focus' || e.button !== 0) return;
-        isDraggingFocus = true;
-        editorCanvas.setPointerCapture(e.pointerId);
-        handleCanvasFocusPointer(e);
+        if (e.button !== 0) return;
+        if (activeEditorTool === 'pan' && zoomLevel > 1) {
+          isPanning = true;
+          panStart = { x: e.clientX, y: e.clientY, panX, panY };
+          editorCanvas.setPointerCapture(e.pointerId);
+        } else if (activeEditorTool === 'focus') {
+          isDraggingFocus = true;
+          editorCanvas.setPointerCapture(e.pointerId);
+          handleCanvasFocusPointer(e);
+        }
       });
       window.addEventListener('pointermove', (e) => {
+        if (isPanning && panStart) {
+          panX = panStart.panX + e.clientX - panStart.x;
+          panY = panStart.panY + e.clientY - panStart.y;
+          updateCanvasTransform();
+          updateFocusIndicatorUI();
+          return;
+        }
         if (isDraggingFocus) handleCanvasFocusPointer(e);
       });
       window.addEventListener('pointerup', () => {
+        if (isPanning) {
+          isPanning = false;
+          panStart = null;
+          return;
+        }
         if (!isDraggingFocus) return;
         isDraggingFocus = false;
         pushHistoryState();
+      });
+      window.addEventListener('pointercancel', () => {
+        isPanning = false;
+        panStart = null;
+        if (isDraggingFocus) {
+          isDraggingFocus = false;
+          pushHistoryState();
+        }
       });
 
       function paintSelection(e) {
@@ -4202,6 +4283,10 @@
       });
       window.addEventListener('pointerup', () => {
         if (!isPaintingSelection) return;
+        isPaintingSelection = false;
+        lastSelectionPoint = null;
+      });
+      window.addEventListener('pointercancel', () => {
         isPaintingSelection = false;
         lastSelectionPoint = null;
       });
@@ -4383,17 +4468,20 @@
         const rect = editorCanvas.getBoundingClientRect();
         const wrapperRect = canvasWrapper.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
-        const minSide = Math.min(rect.width, rect.height);
+        const minSide = Math.min(rect.width, rect.height) / zoomLevel;
         const diameter = Math.max(40, (activeItem.settings.focusRadius / 100) * minSide * 1.4);
 
         focusIndicator.style.width = diameter + 'px';
         focusIndicator.style.height = diameter + 'px';
-        focusIndicator.style.left = `${rect.left - wrapperRect.left + activeItem.focusX * rect.width}px`;
-        focusIndicator.style.top = `${rect.top - wrapperRect.top + activeItem.focusY * rect.height}px`;
+        focusIndicator.style.left = `${(rect.left - wrapperRect.left + activeItem.focusX * rect.width) / zoomLevel}px`;
+        focusIndicator.style.top = `${(rect.top - wrapperRect.top + activeItem.focusY * rect.height) / zoomLevel}px`;
         focusIndicator.classList.add('visible');
       }
 
-      window.addEventListener('resize', updateFocusIndicatorUI);
+      window.addEventListener('resize', () => {
+        updateCanvasTransform();
+        updateFocusIndicatorUI();
+      });
 
       // Render Pipeline Request
       function requestRender() {
