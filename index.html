@@ -713,6 +713,34 @@
       gap: var(--space-2);
     }
 
+    .comparison-control {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 6px var(--space-4);
+      background: rgba(23, 29, 44, 0.9);
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .comparison-control[hidden] {
+      display: none;
+    }
+
+    .comparison-control input {
+      flex: 1;
+      min-width: 0;
+      accent-color: #bc42ff;
+    }
+
+    .comparison-control output {
+      min-width: 3ch;
+      color: var(--ink);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
     .history-btn-group {
       display: flex;
       gap: var(--space-2);
@@ -1549,6 +1577,40 @@
         justify-content: center;
       }
 
+      .comparison-control {
+        gap: 6px;
+        padding: 4px var(--space-3);
+        font-size: 11px;
+      }
+
+      .step-control-bar {
+        align-items: stretch;
+        gap: 6px;
+        padding: 8px var(--space-3);
+      }
+
+      .history-btn-group {
+        width: 100%;
+        gap: 6px;
+      }
+
+      .history-btn-group .btn {
+        padding: 7px 8px;
+        font-size: 12px;
+        gap: 4px;
+      }
+
+      .step-control-bar > div:last-child {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+      }
+
+      #confirmChangesBtn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
       .controls-card {
         position: relative;
         top: 0;
@@ -1771,8 +1833,13 @@
             <canvas id="selectionCanvas" aria-label="พื้นที่ระบายเลือกวัตถุ"></canvas>
             <div class="focus-indicator" id="focusIndicator"></div>
             <div class="badge-overlay" id="sampleBadge">ชุดภาพตัวอย่างสำหรับทดลอง (Sample Batch)</div>
-            <div class="badge-overlay" id="compareBadge" style="left: auto; right: 12px;">ลากเส้นจากขวาไปซ้ายเพื่อดูภาพที่แต่งแล้ว</div>
           </div>
+        </div>
+
+        <div class="comparison-control" id="comparisonControl" hidden>
+          <label for="comparisonRange">ลากเพื่อเทียบภาพ</label>
+          <input type="range" id="comparisonRange" min="0" max="100" value="100" aria-label="ตำแหน่งเปรียบเทียบภาพ">
+          <output id="comparisonPositionValue" for="comparisonRange">100%</output>
         </div>
 
         <!-- Step Undo/Redo & Confirm action bar -->
@@ -1872,6 +1939,15 @@
             <span class="control-value" id="focusRadiusVal">35%</span>
           </div>
           <input type="range" id="focusRadius" min="10" max="80" value="35" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="focusEllipseRatio">สัดส่วนวงรีแนวตั้ง</label>
+            <span class="control-value" id="focusEllipseRatioVal">100%</span>
+          </div>
+          <input type="range" id="focusEllipseRatio" min="50" max="200" value="100" disabled>
+          <p class="panel-desc">100% เป็นวงกลม; ปรับค่าเพื่อยืดหรือแบนโซนโฟกัส</p>
         </div>
 
         <div class="control-group">
@@ -2333,7 +2409,9 @@
       const ctx = editorCanvas.getContext('2d');
       const focusIndicator = document.getElementById('focusIndicator');
       const sampleBadge = document.getElementById('sampleBadge');
-      const compareBadge = document.getElementById('compareBadge');
+      const comparisonControl = document.getElementById('comparisonControl');
+      const comparisonRange = document.getElementById('comparisonRange');
+      const comparisonPositionValue = document.getElementById('comparisonPositionValue');
       const stageHintText = document.getElementById('stageHintText');
       const focusCoordLabel = document.getElementById('focusCoordLabel');
       const dropZone = document.getElementById('dropZone');
@@ -2408,6 +2486,7 @@
         // Blur
         blurStrength: 0,
         focusRadius: 35,
+        focusEllipseRatio: 100,
         focusFeather: 40,
         bokehHighlight: 0,
         showFocusRing: true,
@@ -2466,6 +2545,7 @@
       const sliderIds = [
         { id: 'blurStrength', unit: '%' },
         { id: 'focusRadius', unit: '%' },
+        { id: 'focusEllipseRatio', unit: '%', signed: false },
         { id: 'focusFeather', unit: '%' },
         { id: 'bokehHighlight', unit: '%' },
         { id: 'sharpenAmount', unit: '%' },
@@ -2548,11 +2628,11 @@
         if (activeImageIndex === -1) return;
         const currentSettings = imagesList[activeImageIndex].settings;
 
-        sliderIds.forEach(({ id, unit }) => {
+        sliderIds.forEach(({ id, unit, signed = true }) => {
           const input = document.getElementById(id);
           const valSpan = document.getElementById(id + 'Val');
           input.value = currentSettings[id];
-          valSpan.textContent = (currentSettings[id] > 0 ? '+' : '') + currentSettings[id] + unit;
+          valSpan.textContent = (signed && currentSettings[id] > 0 ? '+' : '') + currentSettings[id] + unit;
         });
         showFocusRingEl.checked = currentSettings.showFocusRing;
         presetButtons.forEach((btn) => {
@@ -2668,7 +2748,7 @@
       });
 
       // Attach slider events
-      sliderIds.forEach(({ id, unit }) => {
+      sliderIds.forEach(({ id, unit, signed = true }) => {
         const input = document.getElementById(id);
         const valSpan = document.getElementById(id + 'Val');
         
@@ -2676,13 +2756,13 @@
           if (activeImageIndex === -1) return;
           const currentSettings = imagesList[activeImageIndex].settings;
           currentSettings[id] = Number(input.value);
-          valSpan.textContent = (currentSettings[id] > 0 ? '+' : '') + currentSettings[id] + unit;
+          valSpan.textContent = (signed && currentSettings[id] > 0 ? '+' : '') + currentSettings[id] + unit;
           
           // Mark active image as edited
           imagesList[activeImageIndex].isEdited = true;
           markThumbnailEdited(activeImageIndex);
 
-          if (id === 'focusRadius') {
+          if (id === 'focusRadius' || id === 'focusEllipseRatio') {
             updateFocusIndicatorUI();
           }
           requestRender();
@@ -2945,6 +3025,7 @@
           if (group === 'blur') {
             currentSettings.blurStrength = defaultSettings.blurStrength;
             currentSettings.focusRadius = defaultSettings.focusRadius;
+            currentSettings.focusEllipseRatio = defaultSettings.focusEllipseRatio;
             currentSettings.focusFeather = defaultSettings.focusFeather;
             currentSettings.bokehHighlight = defaultSettings.bokehHighlight;
           } else if (group === 'sharp') {
@@ -3429,7 +3510,9 @@
         compareBtn.classList.toggle('btn-toggle-active', isComparing);
         compareBtn.setAttribute('aria-pressed', String(isComparing));
         compareBtn.textContent = isComparing ? 'ปิดการเทียบภาพ' : 'ลากเพื่อเทียบภาพ';
-        compareBadge.classList.toggle('visible', isComparing);
+        comparisonControl.hidden = !isComparing;
+        comparisonRange.value = '100';
+        comparisonPositionValue.value = '100%';
         stageCard.classList.toggle('comparison-active', isComparing);
         editorCanvas.classList.toggle('comparing', isComparing);
         updateEditorToolUI();
@@ -3438,6 +3521,11 @@
 
       compareBtn.setAttribute('aria-pressed', 'false');
       compareBtn.addEventListener('click', () => setComparisonMode(!isComparing));
+      comparisonRange.addEventListener('input', () => {
+        comparePosition = Number(comparisonRange.value) / 100;
+        comparisonPositionValue.value = `${comparisonRange.value}%`;
+        renderComparisonWipe();
+      });
 
       toggleGalleryBtn.addEventListener('click', () => {
         const collapsed = gallerySection.classList.toggle('is-collapsed');
@@ -3761,6 +3849,7 @@
         const fy = item.focusY * h;
         const minDim = Math.min(w, h);
         const fRadiusPx = (item.settings.focusRadius / 100) * minDim * 0.75;
+        const focusEllipseRatio = (item.settings.focusEllipseRatio ?? 100) / 100;
         const featherPx = Math.max(10, (item.settings.focusFeather / 100) * minDim * 0.65);
 
         // Offscreen full-res buffers
@@ -3776,7 +3865,7 @@
         // Slim Warp
         if (item.settings.faceSlim > 0) {
           const copyBeforeWarp = new Uint8ClampedArray(data);
-          applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, item.settings.faceSlim);
+          applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, item.settings.faceSlim, focusEllipseRatio);
           wCtx.putImageData(imgData, 0, 0);
         }
 
@@ -3846,12 +3935,13 @@
         // Compositing Loop
         for (let y = 0; y < h; y++) {
           const dy = y - fy;
+          const focusDy = dy / focusEllipseRatio;
           const normY = (y / h) - 0.5;
 
           for (let x = 0; x < w; x++) {
             const idx = (y * w + x) * 4;
             const dx = x - fx;
-            const distFromFocus = Math.sqrt(dx * dx + dy * dy);
+            const distFromFocus = Math.sqrt(dx * dx + focusDy * focusDy);
 
             let r = data[idx];
             let g = data[idx + 1];
@@ -4404,6 +4494,8 @@
         const point = getCanvasPoint(e, editorCanvas);
         if (!point) return;
         comparePosition = point.x;
+        comparisonRange.value = String(Math.round(comparePosition * 100));
+        comparisonPositionValue.value = `${comparisonRange.value}%`;
         renderComparisonWipe();
       }
 
@@ -4670,10 +4762,11 @@
         const wrapperRect = canvasWrapper.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         const minSide = Math.min(rect.width, rect.height) / zoomLevel;
+        const ellipseRatio = (activeItem.settings.focusEllipseRatio ?? 100) / 100;
         const diameter = Math.max(40, (activeItem.settings.focusRadius / 100) * minSide * 1.4);
 
         focusIndicator.style.width = diameter + 'px';
-        focusIndicator.style.height = diameter + 'px';
+        focusIndicator.style.height = diameter * ellipseRatio + 'px';
         focusIndicator.style.left = `${(rect.left - wrapperRect.left + activeItem.focusX * rect.width) / zoomLevel}px`;
         focusIndicator.style.top = `${(rect.top - wrapperRect.top + activeItem.focusY * rect.height) / zoomLevel}px`;
         focusIndicator.classList.add('visible');
@@ -4743,18 +4836,19 @@
       }
 
       // Localized Liquid/Slimming Warp
-      function applyFaceSlimWarp(srcData, dstData, w, h, fx, fy, radiusPx, slimStrength) {
+      function applyFaceSlimWarp(srcData, dstData, w, h, fx, fy, radiusPx, slimStrength, ellipseRatio = 1) {
         const strength = (slimStrength / 100) * 0.22;
         const maxDistSq = radiusPx * radiusPx;
 
         for (let y = 0; y < h; y++) {
           const dy = y - fy;
-          const verticalWeight = Math.exp(-Math.pow((dy - radiusPx * 0.12) / (radiusPx * 0.75), 2));
+          const focusDy = dy / ellipseRatio;
+          const verticalWeight = Math.exp(-Math.pow((focusDy - radiusPx * 0.12) / (radiusPx * 0.75), 2));
           if (verticalWeight < 0.02) continue;
 
           for (let x = 0; x < w; x++) {
             const dx = x - fx;
-            const distSq = dx * dx + dy * dy;
+            const distSq = dx * dx + focusDy * focusDy;
             if (distSq >= maxDistSq) continue;
 
             const dist = Math.sqrt(distSq);
@@ -4797,6 +4891,7 @@
         const fy = activeItem.focusY * h;
         const minDim = Math.min(w, h);
         const fRadiusPx = (activeItem.settings.focusRadius / 100) * minDim * 0.75;
+        const focusEllipseRatio = (activeItem.settings.focusEllipseRatio ?? 100) / 100;
         const featherPx = Math.max(10, (activeItem.settings.focusFeather / 100) * minDim * 0.65);
 
         // Step 1: Base original copy
@@ -4809,7 +4904,7 @@
         // Step 2: Face Slimming Warp
         if (activeItem.settings.faceSlim > 0) {
           const copyBeforeWarp = new Uint8ClampedArray(data);
-          applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, activeItem.settings.faceSlim);
+          applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, activeItem.settings.faceSlim, focusEllipseRatio);
           workCtx.putImageData(imgData, 0, 0);
         }
 
@@ -4875,12 +4970,13 @@
         // Step 6: Per-Pixel Compositing loop
         for (let y = 0; y < h; y++) {
           const dy = y - fy;
+          const focusDy = dy / focusEllipseRatio;
           const normY = (y / h) - 0.5;
 
           for (let x = 0; x < w; x++) {
             const idx = (y * w + x) * 4;
             const dx = x - fx;
-            const distFromFocus = Math.sqrt(dx * dx + dy * dy);
+            const distFromFocus = Math.sqrt(dx * dx + focusDy * focusDy);
 
             let r = data[idx];
             let g = data[idx + 1];
