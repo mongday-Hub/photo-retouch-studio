@@ -215,6 +215,11 @@
       color: #fff;
     }
 
+    .btn-toggle-active {
+      border-color: var(--color-blur);
+      color: var(--color-blur);
+    }
+
     .btn-accent {
       background: rgba(0, 240, 255, 0.1);
       color: #00f0ff;
@@ -418,6 +423,12 @@
       box-shadow: var(--shadow);
     }
 
+    .gallery-card.is-collapsed,
+    .stage-card.stage-controls-hidden .stage-toolbar,
+    .stage-card.stage-controls-hidden #canvasTools {
+      display: none !important;
+    }
+
     .gallery-header {
       display: flex;
       justify-content: space-between;
@@ -609,6 +620,14 @@
       display: block;
       cursor: crosshair;
       touch-action: none;
+    }
+
+    #editorCanvas.comparing {
+      cursor: ew-resize;
+    }
+
+    .stage-card.comparison-active .focus-indicator {
+      display: none;
     }
 
     .canvas-tools {
@@ -1634,8 +1653,14 @@
         </svg>
         อัปโหลดรูปภาพ
       </button>
+      <button type="button" class="btn btn-secondary" id="toggleGalleryBtn" aria-pressed="false">
+        ซ่อนแถบคอลเลกชัน
+      </button>
+      <button type="button" class="btn btn-secondary" id="toggleStageControlsBtn" aria-pressed="false">
+        ซ่อนแถบเครื่องมือ
+      </button>
       <button type="button" class="btn btn-secondary" id="compareBtn" disabled>
-        เทียบต้นฉบับ (ค้างไว้)
+        ลากเพื่อเทียบภาพ
       </button>
       <button type="button" class="btn btn-accent" id="applyAllBtn" disabled>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -1746,7 +1771,7 @@
             <canvas id="selectionCanvas" aria-label="พื้นที่ระบายเลือกวัตถุ"></canvas>
             <div class="focus-indicator" id="focusIndicator"></div>
             <div class="badge-overlay" id="sampleBadge">ชุดภาพตัวอย่างสำหรับทดลอง (Sample Batch)</div>
-            <div class="badge-overlay" id="compareBadge" style="left: auto; right: 12px;">กำลังแสดงภาพต้นฉบับ</div>
+            <div class="badge-overlay" id="compareBadge" style="left: auto; right: 12px;">ลากเส้นจากขวาไปซ้ายเพื่อดูภาพที่แต่งแล้ว</div>
           </div>
         </div>
 
@@ -2267,6 +2292,8 @@
       const emptyUploadBtn = document.getElementById('emptyUploadBtn');
       const samplePortraitBtn = document.getElementById('samplePortraitBtn');
       const compareBtn = document.getElementById('compareBtn');
+      const toggleGalleryBtn = document.getElementById('toggleGalleryBtn');
+      const toggleStageControlsBtn = document.getElementById('toggleStageControlsBtn');
       const resetAllBtn = document.getElementById('resetAllBtn');
       const applyAllBtn = document.getElementById('applyAllBtn');
       const batchDownloadBtn = document.getElementById('batchDownloadBtn');
@@ -2346,6 +2373,8 @@
       const srcCtx = srcCanvas.getContext('2d');
       const originalCanvas = document.createElement('canvas');
       const originalCtx = originalCanvas.getContext('2d');
+      const comparisonCanvas = document.createElement('canvas');
+      const comparisonCtx = comparisonCanvas.getContext('2d');
       const workCanvas = document.createElement('canvas');
       const workCtx = workCanvas.getContext('2d');
       const blurCanvas = document.createElement('canvas');
@@ -2357,6 +2386,8 @@
       let imagesList = []; // elements: { id, name, img (HTMLImageElement), focusX, focusY, isSample, isEdited, isConfirmed, settings, history: [], historyIndex: 0 }
       let activeImageIndex = -1;
       let isComparing = false;
+      let isDraggingComparison = false;
+      let comparePosition = 1;
       let renderQueued = false;
       let customPresets = []; // user-defined presets
       let activeEditorTool = 'focus';
@@ -3391,27 +3422,34 @@
         requestRender();
       }
 
-      // Compare Original Button (Hold)
-      function startCompare() {
-        if (activeImageIndex === -1) return;
-        isComparing = true;
-        compareBadge.classList.add('visible');
-        requestRender();
-      }
-      function endCompare() {
-        if (activeImageIndex === -1 || !isComparing) return;
-        isComparing = false;
-        compareBadge.classList.remove('visible');
+      function setComparisonMode(enabled) {
+        isComparing = enabled && activeImageIndex !== -1;
+        isDraggingComparison = false;
+        comparePosition = 1;
+        compareBtn.classList.toggle('btn-toggle-active', isComparing);
+        compareBtn.setAttribute('aria-pressed', String(isComparing));
+        compareBtn.textContent = isComparing ? 'ปิดการเทียบภาพ' : 'ลากเพื่อเทียบภาพ';
+        compareBadge.classList.toggle('visible', isComparing);
+        stageCard.classList.toggle('comparison-active', isComparing);
+        editorCanvas.classList.toggle('comparing', isComparing);
+        updateEditorToolUI();
         requestRender();
       }
 
-      compareBtn.addEventListener('mousedown', startCompare);
-      compareBtn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        startCompare();
+      compareBtn.setAttribute('aria-pressed', 'false');
+      compareBtn.addEventListener('click', () => setComparisonMode(!isComparing));
+
+      toggleGalleryBtn.addEventListener('click', () => {
+        const collapsed = gallerySection.classList.toggle('is-collapsed');
+        toggleGalleryBtn.textContent = collapsed ? 'แสดงแถบคอลเลกชัน' : 'ซ่อนแถบคอลเลกชัน';
+        toggleGalleryBtn.setAttribute('aria-pressed', String(collapsed));
       });
-      window.addEventListener('mouseup', endCompare);
-      window.addEventListener('touchend', endCompare);
+
+      toggleStageControlsBtn.addEventListener('click', () => {
+        const collapsed = stageCard.classList.toggle('stage-controls-hidden');
+        toggleStageControlsBtn.textContent = collapsed ? 'แสดงแถบเครื่องมือ' : 'ซ่อนแถบเครื่องมือ';
+        toggleStageControlsBtn.setAttribute('aria-pressed', String(collapsed));
+      });
 
       // File Upload & Gallery List Logic
       uploadBtn.addEventListener('click', () => fileInput.click());
@@ -3652,6 +3690,8 @@
         originalCanvas.height = h;
         originalCtx.clearRect(0, 0, w, h);
         originalCtx.drawImage(activeItem.originalImg, 0, 0, w, h);
+        comparisonCanvas.width = w;
+        comparisonCanvas.height = h;
 
         workCanvas.width = w;
         workCanvas.height = h;
@@ -4241,7 +4281,7 @@
         focusToolBtn.setAttribute('aria-pressed', String(isFocusTool));
         eraseToolBtn.setAttribute('aria-pressed', String(isEraseTool));
         panToolBtn.setAttribute('aria-pressed', String(isPanTool));
-        selectionCanvas.classList.toggle('active', isEraseTool && activeImageIndex !== -1);
+        selectionCanvas.classList.toggle('active', !isComparing && isEraseTool && activeImageIndex !== -1);
         editorCanvas.classList.toggle('pan-active', isPanTool);
         eraseBrushSize.disabled = activeImageIndex === -1 || !isEraseTool;
         panToolBtn.disabled = activeImageIndex === -1 || zoomLevel <= 1;
@@ -4306,6 +4346,12 @@
 
       editorCanvas.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
+        if (isComparing) {
+          isDraggingComparison = true;
+          editorCanvas.setPointerCapture(e.pointerId);
+          updateComparisonPosition(e);
+          return;
+        }
         if (activeEditorTool === 'pan' && zoomLevel > 1) {
           isPanning = true;
           panStart = { x: e.clientX, y: e.clientY, panX, panY };
@@ -4317,6 +4363,10 @@
         }
       });
       window.addEventListener('pointermove', (e) => {
+        if (isDraggingComparison) {
+          updateComparisonPosition(e);
+          return;
+        }
         if (isPanning && panStart) {
           panX = panStart.panX + e.clientX - panStart.x;
           panY = panStart.panY + e.clientY - panStart.y;
@@ -4327,6 +4377,10 @@
         if (isDraggingFocus) handleCanvasFocusPointer(e);
       });
       window.addEventListener('pointerup', () => {
+        if (isDraggingComparison) {
+          isDraggingComparison = false;
+          return;
+        }
         if (isPanning) {
           isPanning = false;
           panStart = null;
@@ -4337,6 +4391,7 @@
         pushHistoryState();
       });
       window.addEventListener('pointercancel', () => {
+        isDraggingComparison = false;
         isPanning = false;
         panStart = null;
         if (isDraggingFocus) {
@@ -4344,6 +4399,49 @@
           pushHistoryState();
         }
       });
+
+      function updateComparisonPosition(e) {
+        const point = getCanvasPoint(e, editorCanvas);
+        if (!point) return;
+        comparePosition = point.x;
+        renderComparisonWipe();
+      }
+
+      function renderComparisonWipe() {
+        const w = editorCanvas.width;
+        const h = editorCanvas.height;
+        if (!isComparing || !w || !h) return;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(originalCanvas, 0, 0);
+
+        const dividerX = comparePosition * w;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(dividerX, 0, w - dividerX, h);
+        ctx.clip();
+        ctx.drawImage(comparisonCanvas, 0, 0);
+        ctx.restore();
+
+        const visibleDividerX = Math.max(1, Math.min(w - 1, dividerX));
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2, w / 500);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+        ctx.shadowBlur = Math.max(4, w / 150);
+        ctx.beginPath();
+        ctx.moveTo(visibleDividerX, 0);
+        ctx.lineTo(visibleDividerX, h);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(visibleDividerX, h / 2, Math.max(10, w / 35), 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#bc42ff';
+        ctx.lineWidth = Math.max(2, w / 400);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       function paintSelection(e) {
         const point = getCanvasPoint(e, selectionCanvas);
@@ -4683,16 +4781,15 @@
 
         if (w === 0 || h === 0) return;
 
-        if (isComparing) {
-          ctx.clearRect(0, 0, w, h);
-          ctx.drawImage(originalCanvas, 0, 0);
-          return;
-        }
-
         // Bypass pixel loops when parameters are untouched
         if (isDefaultSettings(activeItem.settings)) {
           ctx.clearRect(0, 0, w, h);
           ctx.drawImage(srcCanvas, 0, 0);
+          if (isComparing) {
+            comparisonCtx.clearRect(0, 0, w, h);
+            comparisonCtx.drawImage(editorCanvas, 0, 0);
+            renderComparisonWipe();
+          }
           return;
         }
 
@@ -4951,6 +5048,11 @@
         }
 
         ctx.putImageData(imgData, 0, 0);
+        if (isComparing) {
+          comparisonCtx.clearRect(0, 0, w, h);
+          comparisonCtx.drawImage(editorCanvas, 0, 0);
+          renderComparisonWipe();
+        }
       }
     })();
   </script>
