@@ -3,25 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>สตูดิโอแต่งรูปภาพระดับมืออาชีพ — หน้าชัดหลังเบลอ แต่งหลายภาพ และบันทึกสูตร</title>
+  <title>สตูดิโอแต่งรูปภาพอัจฉริยะ — สั่งงานด้วยเสียง แต่งหลายรูป และบันทึกสูตร</title>
   <style>
     :root {
-      --bg: #0b0d11;
-      --surface: #131720;
-      --surface-alt: #1c212d;
-      --surface-hover: #262e3e;
-      --border: #28303f;
+      --bg: #07090e;
+      --surface: #10141f;
+      --surface-alt: #171d2c;
+      --surface-hover: #222b40;
+      --border: #242f49;
       --border-accent: #3b82f6;
-      --ink: #f3f5f8;
-      --muted: #9aa3b2;
-      --brand: #2563eb;
-      --brand-hover: #1d4ed8;
-      --brand-ink: #ffffff;
-      --accent: #60a5fa;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      
+      /* Vibrant Colors */
+      --color-blur: #00f0ff;
+      --color-sharp: #ffb700;
+      --color-face: #ff4a85;
+      --color-style: #bc42ff;
+      
+      --brand-gradient: linear-gradient(135deg, #00f0ff, #bc42ff, #ff4a85);
+      --accent: #bc42ff;
       --success: #10b981;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
       --space-1: 4px;
       --space-2: 8px;
       --space-3: 12px;
@@ -40,15 +45,48 @@
       font-family: var(--font);
       color: var(--ink);
       background: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(188, 66, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 40%);
       line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient glow elements */
+    .ambient-glow-1 {
+      position: absolute;
+      top: 15%;
+      left: 10%;
+      width: 300px;
+      height: 300px;
+      background: rgba(188, 66, 255, 0.12);
+      filter: blur(120px);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .ambient-glow-2 {
+      position: absolute;
+      bottom: 15%;
+      right: 10%;
+      width: 350px;
+      height: 350px;
+      background: rgba(0, 240, 255, 0.1);
+      filter: blur(150px);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
     }
 
     /* Header */
     .app-header {
-      background: var(--surface);
+      background: rgba(16, 20, 31, 0.85);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: var(--space-3) var(--space-6);
       display: flex;
@@ -68,42 +106,48 @@
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #3b82f6, #7c3aed);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--brand-gradient);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
       flex-shrink: 0;
-      box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+      box-shadow: 0 0 16px rgba(188, 66, 255, 0.4);
     }
 
     .brand-title {
       margin: 0;
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 800;
       letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #00f0ff, #bc42ff, #ff4a85);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       display: flex;
       align-items: center;
       gap: var(--space-2);
     }
 
     .brand-badge {
-      background: rgba(59, 130, 246, 0.15);
-      border: 1px solid var(--accent);
-      color: var(--accent);
+      background: rgba(188, 66, 255, 0.18);
+      border: 1px solid #bc42ff;
+      color: #bc42ff;
       font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      -webkit-text-fill-color: #bc42ff;
+      box-shadow: 0 0 8px rgba(188, 66, 255, 0.2);
     }
 
     .brand-subtitle {
       margin: 0;
       font-size: 12px;
       color: var(--muted);
+      letter-spacing: 0.5px;
     }
 
     .header-actions {
@@ -117,20 +161,20 @@
     .btn {
       font: inherit;
       font-size: 13px;
-      font-weight: 500;
-      padding: 8px 14px;
+      font-weight: 600;
+      padding: 9px 16px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       user-select: none;
     }
 
     .btn:active:not(:disabled) {
-      transform: translateY(1px);
+      transform: scale(0.97);
     }
 
     .btn:disabled {
@@ -139,12 +183,14 @@
     }
 
     .btn-primary {
-      background: var(--brand);
+      background: var(--brand-gradient);
       color: var(--brand-ink);
+      box-shadow: 0 4px 12px rgba(188, 66, 255, 0.3);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--brand-hover);
+      box-shadow: 0 4px 20px rgba(188, 66, 255, 0.5);
+      filter: brightness(1.1);
     }
 
     .btn-secondary {
@@ -155,28 +201,32 @@
 
     .btn-secondary:hover:not(:disabled) {
       background: var(--surface-hover);
-      border-color: #3f4a5f;
+      border-color: #3b4b6e;
+      color: #fff;
     }
 
     .btn-accent {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(0, 240, 255, 0.1);
+      color: #00f0ff;
+      border-color: rgba(0, 240, 255, 0.3);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.1);
     }
 
     .btn-accent:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.25);
-      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(0, 240, 255, 0.2);
+      border-color: #00f0ff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border-color: rgba(239, 68, 68, 0.3);
+      background: rgba(255, 74, 133, 0.1);
+      color: #ff4a85;
+      border-color: rgba(255, 74, 133, 0.3);
     }
 
     .btn-danger:hover:not(:disabled) {
-      background: rgba(239, 68, 68, 0.25);
+      background: rgba(255, 74, 133, 0.2);
+      border-color: #ff4a85;
     }
 
     .file-input-hidden {
@@ -193,6 +243,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: var(--space-4);
+      position: relative;
     }
 
     @media (min-width: 1024px) {
@@ -209,15 +260,62 @@
       gap: var(--space-4);
     }
 
+    /* Mobile Responsive optimizations */
+    @media (max-width: 767px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: var(--space-2);
+        gap: var(--space-2);
+      }
+      
+      /* Sticky image viewer at the top on mobile so editing is visible while scrolling sliders! */
+      .stage-column {
+        position: sticky;
+        top: 64px; /* below header */
+        z-index: 90;
+        background: var(--bg);
+        padding-bottom: var(--space-2);
+        box-shadow: 0 8px 16px rgba(7, 9, 14, 0.95);
+        gap: var(--space-2);
+      }
+      
+      .stage-body {
+        min-height: 260px !important;
+        height: 38vh;
+        padding: var(--space-2) !important;
+      }
+      
+      .canvas-wrapper {
+        max-height: 36vh !important;
+      }
+
+      .controls-card {
+        position: relative;
+        top: 0 !important;
+        box-shadow: none;
+        border-radius: var(--radius-sm);
+      }
+
+      .app-header {
+        padding: var(--space-2) var(--space-4);
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+    }
+
     /* Batch Images Gallery Strip */
     .gallery-card {
-      background: var(--surface);
+      background: rgba(16, 20, 31, 0.7);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: var(--space-3) var(--space-4);
       display: flex;
       flex-direction: column;
       gap: var(--space-2);
+      box-shadow: var(--shadow);
     }
 
     .gallery-header {
@@ -231,7 +329,7 @@
     .gallery-title {
       margin: 0;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       display: flex;
       align-items: center;
@@ -239,19 +337,20 @@
     }
 
     .gallery-counter {
-      background: var(--surface-alt);
-      padding: 2px 8px;
+      background: rgba(188, 66, 255, 0.15);
+      border: 1px solid rgba(188, 66, 255, 0.3);
+      padding: 2px 10px;
       border-radius: 12px;
       font-size: 12px;
-      color: var(--accent);
-      font-weight: 600;
+      color: #bc42ff;
+      font-weight: 700;
     }
 
     .gallery-strip {
       display: flex;
-      gap: var(--space-2);
+      gap: var(--space-3);
       overflow-x: auto;
-      padding: var(--space-1) 0;
+      padding: var(--space-2) var(--space-1);
       scroll-behavior: smooth;
     }
 
@@ -264,7 +363,7 @@
       border-radius: 99px;
     }
     .gallery-strip::-webkit-scrollbar-thumb {
-      background: var(--border);
+      background: #3b4b6e;
       border-radius: 99px;
     }
     .gallery-strip::-webkit-scrollbar-thumb:hover {
@@ -273,25 +372,29 @@
 
     .gallery-item {
       position: relative;
-      width: 72px;
-      height: 72px;
+      width: 76px;
+      height: 76px;
       border-radius: var(--radius-sm);
       border: 2px solid var(--border);
       overflow: hidden;
       flex-shrink: 0;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.1s ease;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       background: #000;
     }
 
     .gallery-item:hover {
       border-color: var(--muted);
-      transform: scale(1.03);
+      transform: translateY(-2px);
     }
 
     .gallery-item.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 8px rgba(96, 165, 250, 0.4);
+      border-color: transparent;
+      transform: scale(1.05) translateY(-3px);
+      /* Vibrant active gradient border simulation */
+      box-shadow: 
+        0 0 0 2px #bc42ff,
+        0 8px 16px rgba(188, 66, 255, 0.3);
     }
 
     .gallery-item img {
@@ -307,7 +410,7 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: rgba(239, 68, 68, 0.85);
+      background: rgba(255, 74, 133, 0.95);
       color: #fff;
       border: none;
       font-size: 10px;
@@ -324,13 +427,14 @@
     }
 
     .gallery-item-remove:hover {
-      background: #ef4444;
+      background: #ff4a85;
       transform: scale(1.1);
     }
 
     /* Canvas Stage */
     .stage-card {
-      background: var(--surface);
+      background: rgba(16, 20, 31, 0.7);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
@@ -364,7 +468,7 @@
       justify-content: center;
       padding: var(--space-4);
       background:
-        radial-gradient(circle at center, #181d26 0%, #0d0f14 100%);
+        radial-gradient(circle at center, #111623 0%, #080a0f 100%);
       position: relative;
       min-height: 480px;
     }
@@ -374,14 +478,16 @@
       display: none;
       max-width: 100%;
       max-height: 70vh;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
-      border-radius: 6px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      border-radius: 8px;
       overflow: hidden;
       line-height: 0;
     }
 
     .canvas-wrapper.active {
       display: inline-block;
+      /* Subtle border highlight */
+      border: 1px solid rgba(255,255,255,0.05);
     }
 
     #editorCanvas {
@@ -397,13 +503,14 @@
     /* Focus Ring Indicator Overlay */
     .focus-indicator {
       position: absolute;
-      border: 2px dashed rgba(96, 165, 250, 0.9);
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+      border: 2px dashed #00f0ff;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, transparent 70%);
       border-radius: 50%;
       pointer-events: none;
       transform: translate(-50%, -50%);
       transition: opacity 0.25s ease;
       opacity: 0;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
     }
 
     .focus-indicator.visible {
@@ -415,27 +522,29 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 6px;
-      height: 6px;
-      background: #60a5fa;
+      width: 8px;
+      height: 8px;
+      background: #00f0ff;
       border-radius: 50%;
       transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px #00f0ff;
     }
 
     .badge-overlay {
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(15, 17, 21, 0.85);
+      background: rgba(16, 20, 31, 0.9);
       backdrop-filter: blur(4px);
       border: 1px solid rgba(255, 255, 255, 0.15);
       color: #e2e8f0;
       font-size: 11px;
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
       pointer-events: none;
       display: none;
       z-index: 10;
+      font-weight: 600;
     }
 
     .badge-overlay.visible {
@@ -454,23 +563,22 @@
     }
 
     .empty-icon {
-      width: 64px;
-      height: 64px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+      background: var(--brand-gradient);
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0 auto var(--space-4);
-      color: var(--accent);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(188, 66, 255, 0.4);
     }
 
     .empty-title {
       margin: 0 0 var(--space-2);
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 22px;
+      font-weight: 800;
     }
 
     .empty-desc {
@@ -488,15 +596,167 @@
 
     /* Controls Sidebar */
     .controls-card {
-      background: var(--surface);
+      background: rgba(16, 20, 31, 0.7);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
       position: sticky;
-      top: 80px;
+      top: 88px;
     }
 
+    /* AI Assistant Card - NEON COLORFUL UPGRADE - MOVED TO BOTTOM OF THE SIDEBAR */
+    .ai-assistant-card {
+      background: linear-gradient(135deg, rgba(188, 66, 255, 0.15) 0%, rgba(0, 240, 255, 0.12) 100%);
+      border: 1px solid rgba(188, 66, 255, 0.4);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+      margin: var(--space-4);
+      box-shadow: 
+        0 4px 20px rgba(188, 66, 255, 0.15),
+        inset 0 0 16px rgba(0, 240, 255, 0.05);
+    }
+
+    .ai-assistant-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-2);
+    }
+
+    .ai-sparkle-icon {
+      animation: sparkleRotate 2.5s infinite linear;
+      font-size: 15px;
+      display: inline-block;
+    }
+
+    @keyframes sparkleRotate {
+      0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+      50% { transform: scale(1.2) rotate(180deg); filter: brightness(1.3); }
+      100% { transform: scale(1) rotate(360deg); filter: brightness(1); }
+    }
+
+    .ai-status-indicator {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(0, 240, 255, 0.18);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: #00f0ff;
+      padding: 2px 10px;
+      border-radius: 99px;
+      transition: all 0.2s ease;
+      letter-spacing: 0.5px;
+    }
+
+    .ai-status-indicator.listening {
+      background: rgba(255, 74, 133, 0.2);
+      border-color: #ff4a85;
+      color: #ff4a85;
+      box-shadow: 0 0 10px rgba(255, 74, 133, 0.4);
+      animation: listeningGlow 1s infinite alternate;
+    }
+
+    @keyframes listeningGlow {
+      0% { box-shadow: 0 0 4px rgba(255, 74, 133, 0.2); }
+      100% { box-shadow: 0 0 14px rgba(255, 74, 133, 0.6); }
+    }
+
+    .ai-input-wrapper {
+      display: flex;
+      gap: 6px;
+      position: relative;
+    }
+
+    .ai-input-wrapper input {
+      flex: 1;
+      background: rgba(7, 9, 14, 0.6);
+      border: 1px solid rgba(188, 66, 255, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 10px 38px 10px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #fff;
+      transition: all 0.2s ease;
+    }
+
+    .ai-input-wrapper input:focus {
+      outline: none;
+      border-color: #00f0ff;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+      background: rgba(7, 9, 14, 0.85);
+    }
+
+    .ai-voice-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      width: 28px;
+      height: 28px;
+    }
+
+    .ai-voice-btn:hover {
+      color: #00f0ff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .ai-voice-btn.active {
+      color: #fff;
+      background: #ff4a85;
+      box-shadow: 0 0 12px rgba(255, 74, 133, 0.5);
+    }
+
+    .ai-transcript {
+      margin-top: var(--space-2);
+      font-size: 11px;
+      color: #fff;
+      background: rgba(7, 9, 14, 0.5);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border-left: 3px solid #bc42ff;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .ai-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: var(--space-2);
+    }
+
+    /* Vibrant suggested tags */
+    .suggestion-tag {
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(23, 29, 44, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 4px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .suggestion-tag:hover {
+      border-color: #00f0ff;
+      color: #00f0ff;
+      background: rgba(0, 240, 255, 0.08);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.15);
+    }
+
+    /* Tabs list - COLORFUL DYNAMIC THEME ACCENTS */
     .tabs-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -507,29 +767,55 @@
     .tab-btn {
       font: inherit;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       background: transparent;
       border: none;
-      border-bottom: 2px solid transparent;
-      padding: 12px 2px;
+      border-bottom: 3px solid transparent;
+      padding: 14px 2px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: all 0.2s ease;
     }
 
     .tab-btn:hover {
       color: var(--ink);
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.02);
     }
 
-    .tab-btn.active {
-      color: var(--accent);
-      border-bottom-color: var(--brand);
+    /* Tab 1 Active Theme: Cyan */
+    .tab-btn[data-tab="panel-blur"].active {
+      color: var(--color-blur);
+      border-bottom-color: var(--color-blur);
       background: var(--surface);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+
+    /* Tab 2 Active Theme: Yellow/Gold */
+    .tab-btn[data-tab="panel-sharp"].active {
+      color: var(--color-sharp);
+      border-bottom-color: var(--color-sharp);
+      background: var(--surface);
+      text-shadow: 0 0 10px rgba(255, 183, 0, 0.3);
+    }
+
+    /* Tab 3 Active Theme: Pink/Rose */
+    .tab-btn[data-tab="panel-face"].active {
+      color: var(--color-face);
+      border-bottom-color: var(--color-face);
+      background: var(--surface);
+      text-shadow: 0 0 10px rgba(255, 74, 133, 0.3);
+    }
+
+    /* Tab 4 Active Theme: Purple/Violet */
+    .tab-btn[data-tab="panel-style"].active {
+      color: var(--color-style);
+      border-bottom-color: var(--color-style);
+      background: var(--surface);
+      text-shadow: 0 0 10px rgba(188, 66, 255, 0.3);
     }
 
     .tab-btn:focus-visible {
@@ -540,7 +826,7 @@
     .tab-panel {
       display: none;
       padding: var(--space-4);
-      max-height: 75vh;
+      max-height: 52vh;
       overflow-y: auto;
     }
 
@@ -548,7 +834,6 @@
       display: block;
     }
 
-    /* Scrollbar for panel */
     .tab-panel::-webkit-scrollbar {
       width: 4px;
     }
@@ -567,7 +852,7 @@
     .panel-title {
       margin: 0;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       color: #fff;
     }
 
@@ -579,7 +864,7 @@
 
     /* Custom Presets / สูตรแต่งรูปของฉัน */
     .custom-presets-section {
-      background: var(--surface-alt);
+      background: rgba(23, 29, 44, 0.6);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: var(--space-3);
@@ -589,8 +874,8 @@
     .presets-sub-title {
       margin: 0 0 var(--space-2) 0;
       font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
+      font-weight: 700;
+      color: var(--color-blur);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -608,24 +893,25 @@
       border: 1px solid var(--border);
       color: var(--ink);
       font-size: 12px;
-      padding: 4px 8px;
+      padding: 4px 10px;
       border-radius: 16px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      transition: all 0.15s ease;
+      gap: 6px;
+      transition: all 0.2s ease;
     }
 
     .custom-preset-chip:hover {
-      border-color: var(--accent);
+      border-color: #00f0ff;
       background: var(--surface-hover);
     }
 
     .custom-preset-chip.active {
-      background: rgba(96, 165, 250, 0.15);
-      border-color: var(--accent);
+      background: rgba(0, 240, 255, 0.15);
+      border-color: #00f0ff;
       color: #fff;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
     }
 
     .delete-preset-btn {
@@ -640,8 +926,8 @@
     }
 
     .delete-preset-btn:hover {
-      color: #ef4444;
-      transform: scale(1.1);
+      color: #ff4a85;
+      transform: scale(1.15);
     }
 
     .preset-composer {
@@ -651,28 +937,29 @@
 
     .preset-composer input {
       flex: 1;
-      background: var(--surface);
+      background: rgba(7, 9, 14, 0.5);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 6px 10px;
       font-family: inherit;
       font-size: 12px;
       color: #fff;
+      transition: border-color 0.15s ease;
     }
 
     .preset-composer input:focus {
       outline: none;
-      border-color: var(--accent);
+      border-color: var(--color-blur);
     }
 
-    /* Sliders & Controls */
+    /* Sliders & Controls - THEMED GRADIENT TRACKS */
     .control-group {
       margin-bottom: var(--space-3);
       background: rgba(255, 255, 255, 0.01);
       padding: var(--space-2) var(--space-3);
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
-      transition: border-color 0.15s ease;
+      transition: all 0.15s ease;
     }
 
     .control-group:hover {
@@ -691,58 +978,121 @@
     .control-label {
       color: var(--ink);
       font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .control-value {
-      color: var(--accent);
       font-variant-numeric: tabular-nums;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
+
+    /* Color value text accents based on tab */
+    #panel-blur .control-value { color: var(--color-blur); }
+    #panel-sharp .control-value { color: var(--color-sharp); }
+    #panel-face .control-value { color: var(--color-face); }
+    #panel-style .control-value { color: var(--color-style); }
 
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 6px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+      background: #171d2c;
       border-radius: 999px;
       outline: none;
       cursor: pointer;
+      position: relative;
     }
 
     input[type="range"]:disabled {
-      opacity: 0.4;
+      opacity: 0.25;
       cursor: not-allowed;
     }
 
-    input[type="range"]::-webkit-slider-thumb {
+    /* Custom slider track colors based on tab parent */
+    #panel-blur input[type="range"]::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, var(--border) 0%, rgba(0, 240, 255, 0.3) 100%);
+      border-radius: 999px;
+      height: 6px;
+    }
+
+    #panel-sharp input[type="range"]::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, var(--border) 0%, rgba(255, 183, 0, 0.3) 100%);
+      border-radius: 999px;
+      height: 6px;
+    }
+
+    #panel-face input[type="range"]::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, var(--border) 0%, rgba(255, 74, 133, 0.3) 100%);
+      border-radius: 999px;
+      height: 6px;
+    }
+
+    #panel-style input[type="range"]::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, var(--border) 0%, rgba(188, 66, 255, 0.3) 100%);
+      border-radius: 999px;
+      height: 6px;
+    }
+
+    /* Slider Knobs */
+    #panel-blur input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: var(--brand);
+      background: var(--color-blur);
       border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 0 8px var(--color-blur);
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease;
+      margin-top: -4px;
+      transition: transform 0.1s ease;
     }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-      background: var(--accent);
-    }
-
-    input[type="range"]::-moz-range-thumb {
+    #panel-sharp input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: var(--brand);
+      background: var(--color-sharp);
       border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 0 8px var(--color-sharp);
       cursor: pointer;
+      margin-top: -4px;
+      transition: transform 0.1s ease;
+    }
+    #panel-face input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--color-face);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px var(--color-face);
+      cursor: pointer;
+      margin-top: -4px;
+      transition: transform 0.1s ease;
+    }
+    #panel-style input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--color-style);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px var(--color-style);
+      cursor: pointer;
+      margin-top: -4px;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
     }
 
     input[type="range"]:focus-visible {
@@ -760,8 +1110,8 @@
     .preset-btn {
       font: inherit;
       font-size: 12px;
-      font-weight: 500;
-      padding: 8px 10px;
+      font-weight: 600;
+      padding: 9px 10px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -771,7 +1121,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: all 0.2s ease;
     }
 
     .preset-btn:hover:not(:disabled) {
@@ -780,13 +1130,14 @@
     }
 
     .preset-btn.active {
-      border-color: var(--brand);
-      background: rgba(59, 130, 246, 0.14);
+      border-color: var(--color-style);
+      background: rgba(188, 66, 255, 0.15);
       color: #ffffff;
+      box-shadow: 0 0 8px rgba(188, 66, 255, 0.2);
     }
 
     .preset-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.35;
       cursor: not-allowed;
     }
 
@@ -795,6 +1146,7 @@
       height: 12px;
       border-radius: 50%;
       flex-shrink: 0;
+      box-shadow: 0 0 4px rgba(255,255,255,0.2);
     }
 
     .toggle-row {
@@ -833,7 +1185,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0,0,0,0.8);
+      background: rgba(0,0,0,0.85);
       display: none;
       align-items: center;
       justify-content: center;
@@ -857,8 +1209,8 @@
 
     .modal-title {
       margin: 0 0 var(--space-2) 0;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 800;
       color: #fff;
     }
 
@@ -871,7 +1223,7 @@
     .modal-textarea {
       width: 100%;
       height: 150px;
-      background: var(--bg);
+      background: #080a0f;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: #fff;
@@ -909,9 +1261,10 @@
       background: var(--surface-alt);
       border-left: 4px solid var(--accent);
       color: var(--ink);
-      padding: 10px 16px;
+      padding: 12px 18px;
       border-radius: var(--radius-sm);
       font-size: 12px;
+      font-weight: 600;
       box-shadow: var(--shadow);
       display: flex;
       align-items: center;
@@ -932,17 +1285,22 @@
     /* Status indicator on strip */
     .item-edited-badge {
       position: absolute;
-      bottom: 2px;
-      left: 2px;
+      bottom: 4px;
+      left: 4px;
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: var(--success);
-      border: 1px solid var(--surface);
+      border: 1px solid var(--bg);
+      box-shadow: 0 0 6px var(--success);
     }
   </style>
 </head>
 <body>
+
+  <!-- Ambient lights background -->
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
 
   <!-- Header -->
   <header class="app-header">
@@ -955,28 +1313,28 @@
       </div>
       <div>
         <h1 class="brand-title">
-          สตูดิโอแต่งรูปภาพแบบหลายภาพ
-          <span class="brand-badge">Pro v2.5</span>
+          สตูดิโอแต่งรูปภาพอัจฉริยะ
+          <span class="brand-badge">Voice Pro AI v3.0</span>
         </h1>
-        <p class="brand-subtitle">หน้าชัดหลังเบลอขั้นสูง • ปรับแสงคมชัดละเอียด • แต่งใบหน้าเฉพาะจุด • บันทึกและใช้สูตรสำเร็จรูป</p>
+        <p class="brand-subtitle">หน้าชัดหลังเบลอขั้นสูง • สั่งงานด้วยเสียงและข้อความ • ประมวลผลทีละหลายภาพ • เซฟสูตรแต่งสี</p>
       </div>
     </div>
 
     <div class="header-actions">
       <input type="file" id="fileInput" class="file-input-hidden" accept="image/*" multiple>
       <button type="button" class="btn btn-primary" id="uploadBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
           <polyline points="17 8 12 3 7 8"/>
           <line x1="12" y1="3" x2="12" y2="15"/>
         </svg>
-        อัปโหลดรูปภาพ (เลือกหลายไฟล์ได้)
+        อัปโหลดรูปภาพ
       </button>
       <button type="button" class="btn btn-secondary" id="compareBtn" disabled>
         เทียบต้นฉบับ (ค้างไว้)
       </button>
       <button type="button" class="btn btn-accent" id="applyAllBtn" disabled>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M2 22h20M12 2v16M8 14l4 4 4-4"/>
         </svg>
         ใช้สูตรนี้กับทุกภาพ
@@ -1000,14 +1358,14 @@
               <rect x="3" y="3" width="18" height="18" rx="2"/>
               <path d="M21 15l-5-5L5 21"/>
             </svg>
-            <span>คอลเลกชันรูปภาพที่จะแต่ง</span>
+            <span style="margin-left: 6px;">คอลเลกชันรูปภาพทั้งหมด</span>
             <span class="gallery-counter" id="galleryCounter">0 รูป</span>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" id="addMoreBtn">
+            <button type="button" class="btn btn-secondary" style="padding: 5px 12px; font-size: 11px;" id="addMoreBtn">
               + เพิ่มรูปเพิ่ม
             </button>
-            <button type="button" class="btn btn-accent" style="padding: 4px 10px; font-size: 11px;" id="batchDownloadBtn">
+            <button type="button" class="btn btn-accent" style="padding: 5px 12px; font-size: 11px;" id="batchDownloadBtn">
               ดาวน์โหลดรูปทั้งหมด
             </button>
           </div>
@@ -1026,7 +1384,7 @@
               <line x1="12" y1="16" x2="12" y2="12"/>
               <line x1="12" y1="8" x2="12.01" y2="8"/>
             </svg>
-            <span id="stageHintText">อัปโหลดรูปภาพหนึ่งรูปหรือหลายรูปเพื่อเริ่มปรับแต่งภาพทีละเยอะๆ</span>
+            <span id="stageHintText">อัปโหลดรูปภาพหนึ่งรูปหรือหลายรูป หรือกดใช้ชุดภาพตัวอย่างเพื่อเริ่มต้นแต่งภาพ</span>
           </div>
           <div id="focusCoordLabel">จุดโฟกัส: กึ่งกลางภาพ (50%, 45%)</div>
         </div>
@@ -1035,7 +1393,7 @@
           <!-- Empty State -->
           <div class="empty-state" id="emptyState">
             <div class="empty-icon" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                 <circle cx="8.5" cy="8.5" r="1.5"/>
                 <polyline points="21 15 16 10 5 21"/>
@@ -1043,7 +1401,7 @@
             </div>
             <h2 class="empty-title">อัปโหลดภาพของคุณเพื่อแต่งภาพ</h2>
             <p class="empty-desc">
-              รองรับการอัปโหลดทีละหลายๆ ไฟล์เพื่อประมวลผลเป็นกลุ่ม สลับเลือกแก้ไข และแชร์สูตรแต่งภาพในคลิกเดียว
+              แต่งภาพระดับโปรด้วยระบบ สั่งงานด้วยเสียงอัจฉริยะ (พูดเพื่อแต่งรูป) ประมวลผลกลุ่มแบบหลายภาพ และบันทึกสูตรแต่งสีส่วนตัวได้ในที่เดียว
             </p>
             <div class="empty-actions">
               <button type="button" class="btn btn-primary" id="emptyUploadBtn">เลือกหนึ่งรูปหรือหลายรูป</button>
@@ -1062,8 +1420,9 @@
       </section>
     </div>
 
-    <!-- Right: Editing Options Panel & Recipe Manager -->
+    <!-- Right: Editing Options Panel & Recipe Manager & AI Voice Controller -->
     <aside class="controls-card" aria-label="ตัวเลือกการแต่งรูป">
+      
       <nav class="tabs-nav" role="tablist">
         <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="panel-blur">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1110,7 +1469,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="blurStrength">ระดับความเบลอฉากหลัง</label>
+            <label class="control-label" for="blurStrength">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-blur);"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              ระดับความเบลอฉากหลัง
+            </label>
             <span class="control-value" id="blurStrengthVal">0%</span>
           </div>
           <input type="range" id="blurStrength" min="0" max="100" value="0" disabled>
@@ -1118,7 +1480,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="focusRadius">ขนาดพื้นที่ระยะชัด (Focus Zone)</label>
+            <label class="control-label" for="focusRadius">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-blur);"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>
+              ขนาดพื้นที่ระยะชัด (Focus Zone)
+            </label>
             <span class="control-value" id="focusRadiusVal">35%</span>
           </div>
           <input type="range" id="focusRadius" min="10" max="80" value="35" disabled>
@@ -1126,16 +1491,21 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="focusFeather">ความนุ่มนวลขอบเบลอ (Feather)</label>
+            <label class="control-label" for="focusFeather">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-blur);"><path d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5z"/><path d="M12 8v8M8 12h8"/></svg>
+              ความนุ่มนวลขอบเบลอ (Feather)
+            </label>
             <span class="control-value" id="focusFeatherVal">40%</span>
           </div>
           <input type="range" id="focusFeather" min="10" max="90" value="40" disabled>
         </div>
 
-        <!-- Advanced Bokeh shape -->
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label">ความสว่างแสงโบเก้ (Bokeh Highlight)</label>
+            <label class="control-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-blur);"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              ความสว่างแสงโบเก้ (Bokeh Highlight)
+            </label>
             <span class="control-value" id="bokehHighlightVal">0%</span>
           </div>
           <input type="range" id="bokehHighlight" min="0" max="100" value="0" disabled>
@@ -1148,11 +1518,14 @@
           <h2 class="panel-title">ปรับความคมชัดและมิติแสง</h2>
           <button type="button" class="link-reset" data-reset-group="sharp" disabled>รีเซ็ต</button>
         </div>
-        <p class="panel-desc">ปรับรายละเอียดความคมชัดและควบคุมแสงเงาเพื่อเน้นส่วนลึกของภาพ</p>
+        <p class="panel-desc">ปรับรายละเอียดความคมชัดและควบคุมแสงเงาเพื่อเน้นส่วนลึก of ภาพ</p>
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="sharpenAmount">ความคมชัดขอบภาพ (Sharpen)</label>
+            <label class="control-label" for="sharpenAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-sharp);"><polygon points="12 2 2 22 22 22 12 2"/></svg>
+              ความคมชัดขอบภาพ (Sharpen)
+            </label>
             <span class="control-value" id="sharpenAmountVal">0%</span>
           </div>
           <input type="range" id="sharpenAmount" min="0" max="100" value="0" disabled>
@@ -1160,7 +1533,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="clarityAmount">มิติรายละเอียดส่วนกลาง (Clarity)</label>
+            <label class="control-label" for="clarityAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-sharp);"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v12M6 12h12"/></svg>
+              มิติรายละเอียดส่วนกลาง (Clarity)
+            </label>
             <span class="control-value" id="clarityAmountVal">0%</span>
           </div>
           <input type="range" id="clarityAmount" min="-50" max="100" value="0" disabled>
@@ -1168,7 +1544,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="brightnessAmount">ความสว่างพื้นฐาน (Exposure)</label>
+            <label class="control-label" for="brightnessAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-sharp);"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              ความสว่างพื้นฐาน (Exposure)
+            </label>
             <span class="control-value" id="brightnessAmountVal">0</span>
           </div>
           <input type="range" id="brightnessAmount" min="-50" max="50" value="0" disabled>
@@ -1176,16 +1555,21 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="contrastAmount">คอนทราสต์ (Contrast)</label>
+            <label class="control-label" for="contrastAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-sharp);"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 18a6 6 0 1 0 0-12v12z"/></svg>
+              คอนทราสต์ (Contrast)
+            </label>
             <span class="control-value" id="contrastAmountVal">0</span>
           </div>
           <input type="range" id="contrastAmount" min="-50" max="50" value="0" disabled>
         </div>
 
-        <!-- NEW ADVANCED SLIDERS -->
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="highlightsAmount">ดึงรายละเอียดไฮไลท์ (Highlights)</label>
+            <label class="control-label" for="highlightsAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-sharp);"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10M12 22a10 10 0 0 1-10-10"/></svg>
+              ดึงรายละเอียดไฮไลท์ (Highlights)
+            </label>
             <span class="control-value" id="highlightsAmountVal">0</span>
           </div>
           <input type="range" id="highlightsAmount" min="-50" max="50" value="0" disabled>
@@ -1193,7 +1577,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="shadowsAmount">เปิดรายละเอียดเงา (Shadows)</label>
+            <label class="control-label" for="shadowsAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-sharp);"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/></svg>
+              เปิดรายละเอียดเงา (Shadows)
+            </label>
             <span class="control-value" id="shadowsAmountVal">0</span>
           </div>
           <input type="range" id="shadowsAmount" min="-50" max="50" value="0" disabled>
@@ -1201,7 +1588,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="glowAmount">เอฟเฟกต์ภาพฟุ้งละมุน (Soft Glow)</label>
+            <label class="control-label" for="glowAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-sharp);"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              เอฟเฟกต์ภาพฟุ้งละมุน (Soft Glow)
+            </label>
             <span class="control-value" id="glowAmountVal">0%</span>
           </div>
           <input type="range" id="glowAmount" min="0" max="100" value="0" disabled>
@@ -1218,7 +1608,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="skinSmooth">ผิวเนียนนุ่มนวล (Skin Smooth)</label>
+            <label class="control-label" for="skinSmooth">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-face);"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              ผิวเนียนนุ่มนวล (Skin Smooth)
+            </label>
             <span class="control-value" id="skinSmoothVal">0%</span>
           </div>
           <input type="range" id="skinSmooth" min="0" max="100" value="0" disabled>
@@ -1226,7 +1619,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="skinBright">ผิวสว่างใส (Skin Brighten)</label>
+            <label class="control-label" for="skinBright">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-face);"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              ผิวสว่างใส (Skin Brighten)
+            </label>
             <span class="control-value" id="skinBrightVal">0%</span>
           </div>
           <input type="range" id="skinBright" min="0" max="100" value="0" disabled>
@@ -1234,7 +1630,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="faceWarmth">แก้มอมชมพูธรรมชาติ</label>
+            <label class="control-label" for="faceWarmth">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-face);"><path d="M12 2a10 10 0 0 0-10 10h20a10 10 0 0 0-10-10zM2 12a10 10 0 0 0 10 10v-20A10 10 0 0 0 2 12z"/></svg>
+              แก้มอมชมพูธรรมชาติ
+            </label>
             <span class="control-value" id="faceWarmthVal">0%</span>
           </div>
           <input type="range" id="faceWarmth" min="0" max="100" value="0" disabled>
@@ -1242,7 +1641,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="faceSlim">ปรับโครงรูปหน้าเรียว (Face Slim)</label>
+            <label class="control-label" for="faceSlim">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-face);"><path d="M12 2a10 10 0 0 0-10 10c0 5.523 4.477 10 10 10s10-4.477 10-10A10 10 0 0 0 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+              ปรับโครงรูปหน้าเรียว (Face Slim)
+            </label>
             <span class="control-value" id="faceSlimVal">0%</span>
           </div>
           <input type="range" id="faceSlim" min="0" max="100" value="0" disabled>
@@ -1250,16 +1652,21 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="eyePop">จุดประกายและแววตา (Eye Sparkle)</label>
+            <label class="control-label" for="eyePop">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-face);"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              จุดประกายและแววตา (Eye Sparkle)
+            </label>
             <span class="control-value" id="eyePopVal">0%</span>
           </div>
           <input type="range" id="eyePop" min="0" max="100" value="0" disabled>
         </div>
 
-        <!-- NEW ADVANCED SLIDERS FOR FACE -->
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="teethWhitening">ฟันขาวใสสว่าง (Teeth Whitening)</label>
+            <label class="control-label" for="teethWhitening">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-face);"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="M8 11.5s1.5 2 4 2 4-2 4-2"/></svg>
+              ฟันขาวใสสว่าง (Teeth Whitening)
+            </label>
             <span class="control-value" id="teethWhiteningVal">0%</span>
           </div>
           <input type="range" id="teethWhitening" min="0" max="100" value="0" disabled>
@@ -1267,7 +1674,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="underEyeBright">ลดรอยคล้ำใต้ดวงตา (Anti-Dark Circle)</label>
+            <label class="control-label" for="underEyeBright">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-face);"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/></svg>
+              ลดรอยคล้ำใต้ดวงตา (Anti-Dark Circle)
+            </label>
             <span class="control-value" id="underEyeBrightVal">0%</span>
           </div>
           <input type="range" id="underEyeBright" min="0" max="100" value="0" disabled>
@@ -1353,7 +1763,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="saturationAmount">ความอิ่มสีเข้มข้น (Saturation)</label>
+            <label class="control-label" for="saturationAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-style);"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><circle cx="12" cy="12" r="4"/></svg>
+              ความอิ่มสีเข้มข้น (Saturation)
+            </label>
             <span class="control-value" id="saturationAmountVal">0</span>
           </div>
           <input type="range" id="saturationAmount" min="-100" max="100" value="0" disabled>
@@ -1361,7 +1774,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="vibranceAmount">ความสดใสสีธรรมชาติ (Vibrance)</label>
+            <label class="control-label" for="vibranceAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-style);"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/></svg>
+              ความสดใสสีธรรมชาติ (Vibrance)
+            </label>
             <span class="control-value" id="vibranceAmountVal">0</span>
           </div>
           <input type="range" id="vibranceAmount" min="-100" max="100" value="0" disabled>
@@ -1369,7 +1785,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="tempAmount">อุณหภูมิสี (Warm / Cool)</label>
+            <label class="control-label" for="tempAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-style);"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              อุณหภูมิสี (Warm / Cool)
+            </label>
             <span class="control-value" id="tempAmountVal">0</span>
           </div>
           <input type="range" id="tempAmount" min="-50" max="50" value="0" disabled>
@@ -1377,7 +1796,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="tintAmount">สีเหลือบสีย้อม (Tint Green/Pink)</label>
+            <label class="control-label" for="tintAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-style);"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/></svg>
+              สีเหลือบสีย้อม (Tint Green/Pink)
+            </label>
             <span class="control-value" id="tintAmountVal">0</span>
           </div>
           <input type="range" id="tintAmount" min="-50" max="50" value="0" disabled>
@@ -1385,7 +1807,10 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="vignetteAmount">ระดับขอบมืดเน้นจุดสนใจ (Vignette)</label>
+            <label class="control-label" for="vignetteAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-style);"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/></svg>
+              ระดับขอบมืดเน้นจุดสนใจ (Vignette)
+            </label>
             <span class="control-value" id="vignetteAmountVal">0%</span>
           </div>
           <input type="range" id="vignetteAmount" min="0" max="100" value="0" disabled>
@@ -1393,10 +1818,41 @@
 
         <div class="control-group">
           <div class="control-label-row">
-            <label class="control-label" for="filmGrainAmount">ระดับเกรนเนื้อฟิล์ม (Film Grain)</label>
+            <label class="control-label" for="filmGrainAmount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-style);"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v12M6 12h12"/></svg>
+              ระดับเกรนเนื้อฟิล์ม (Film Grain)
+            </label>
             <span class="control-value" id="filmGrainAmountVal">0%</span>
           </div>
           <input type="range" id="filmGrainAmount" min="0" max="100" value="0" disabled>
+        </div>
+      </div>
+      
+      <!-- AI SMART COMMAND ASSISTANT (NEW FEATURE) - MOVED TO BOTTOM OF THE SIDEBAR -->
+      <div class="ai-assistant-card">
+        <div class="ai-assistant-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="ai-sparkle-icon">✨</span>
+            <h3 style="margin: 0; font-size: 13px; font-weight: 700; color: #fff;">ผู้ช่วย AI สั่งงานด้วยเสียง & พิมพ์สั่ง</h3>
+          </div>
+          <span class="ai-status-indicator" id="aiStatus">พร้อมรับคำสั่ง</span>
+        </div>
+        <div class="ai-input-wrapper">
+          <input type="text" id="aiCommandInput" placeholder="พิมพ์หรือกดปุ่มพูดสั่ง เช่น 'ผิวเนียน ละลายหลัง คมชัด'..." disabled>
+          <button type="button" class="ai-voice-btn" id="aiVoiceBtn" title="คลิกเพื่อพูดคำสั่งแต่งรูปด้วยเสียงภาษาไทย" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v4M8 23h8"/>
+            </svg>
+          </button>
+        </div>
+        <div class="ai-transcript" id="aiTranscript" style="display: none;"></div>
+        <div class="ai-suggestions">
+          <span class="suggestion-tag" data-cmd="ผิวเนียนอมชมพูดวงตาคมชัด">✨ ผิวเนียนชมพูตาโต</span>
+          <span class="suggestion-tag" data-cmd="ละลายหลังเยอะๆ">📸 ละลายหลังเนียน</span>
+          <span class="suggestion-tag" data-cmd="ขอโทนฟิล์มวินเทจ">🎞️ วินเทจฟิล์ม</span>
+          <span class="suggestion-tag" data-cmd="เพิ่มความสว่าง ดึงรายละเอียดเงา">🔆 ดึงไฮไลท์เปิดเงา</span>
+          <span class="suggestion-tag" data-cmd="แต่งฟันขาวและลดรอยคล้ำใต้ตา">🐼 ฟันขาว+ลดใต้ตาดำ</span>
         </div>
       </div>
     </aside>
@@ -1453,6 +1909,13 @@
       const noPresetsHint = document.getElementById('noPresetsHint');
       const exportPresetBtn = document.getElementById('exportPresetBtn');
       const importPresetBtn = document.getElementById('importPresetBtn');
+
+      // AI Speech/Text Elements
+      const aiCommandInput = document.getElementById('aiCommandInput');
+      const aiVoiceBtn = document.getElementById('aiVoiceBtn');
+      const aiStatus = document.getElementById('aiStatus');
+      const aiTranscript = document.getElementById('aiTranscript');
+      const suggestionTags = document.querySelectorAll('.suggestion-tag');
 
       // Modals
       const presetModal = document.getElementById('presetModal');
@@ -1580,7 +2043,7 @@
         if (type === 'success') {
           toast.style.borderLeftColor = 'var(--success)';
         } else if (type === 'error') {
-          toast.style.borderLeftColor = '#ef4444';
+          toast.style.borderLeftColor = '#ff4a85';
         }
         toast.textContent = message;
         toastContainer.appendChild(toast);
@@ -1604,6 +2067,8 @@
         applyAllBtn.disabled = !enabled;
         newPresetName.disabled = !enabled;
         savePresetBtn.disabled = !enabled;
+        aiCommandInput.disabled = !enabled;
+        aiVoiceBtn.disabled = !enabled;
       }
 
       // Sync UI from the active image's settings
@@ -2001,7 +2466,6 @@
       }
 
       function renderCustomPresetsUI() {
-        // Clear previous except the default hint
         customPresetsList.innerHTML = '';
         if (customPresets.length === 0) {
           customPresetsList.appendChild(noPresetsHint);
@@ -2131,6 +2595,235 @@
           }
         }
       });
+
+      // AI Speech Recognition & Parsing Logic
+      let recognition = null;
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRec();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'th-TH'; // default Thai speech
+
+        recognition.onstart = () => {
+          aiStatus.textContent = 'กำลังฟังคำสั่งเสียงของคุณ...';
+          aiStatus.classList.add('listening');
+          aiVoiceBtn.classList.add('active');
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          aiTranscript.style.display = 'block';
+          aiTranscript.innerHTML = `<strong>คุณสั่งว่า:</strong> "${transcript}"`;
+          aiCommandInput.value = transcript;
+          processAICommand(transcript);
+        };
+
+        recognition.onerror = (event) => {
+          console.error('Speech recognition error', event);
+          showToast('ไม่สามารถจับสัญญาณเสียงได้ หรือไม่ได้เปิดสิทธิ์ไมโครโฟน', 'error');
+          aiStatus.textContent = 'เกิดข้อผิดพลาด';
+          aiStatus.classList.remove('listening');
+          aiVoiceBtn.classList.remove('active');
+        };
+
+        recognition.onend = () => {
+          aiStatus.textContent = 'พร้อมรับคำสั่ง';
+          aiStatus.classList.remove('listening');
+          aiVoiceBtn.classList.remove('active');
+        };
+      } else {
+        aiVoiceBtn.title = 'อุปกรณ์/เบราว์เซอร์นี้ไม่รองรับระบบเสียง กรุณาใช้วิธีพิมพ์สั่งงานแทน';
+      }
+
+      aiVoiceBtn.addEventListener('click', () => {
+        if (!recognition) {
+          showToast('เบราว์เซอร์นี้ไม่รองรับระบบสั่งด้วยเสียง กรุณาพิมพ์สั่งงานในกล่องข้อความแทนได้เลยครับ', 'info');
+          return;
+        }
+        try {
+          recognition.start();
+        } catch (e) {
+          recognition.stop();
+        }
+      });
+
+      // Handle typed commands on Enter
+      aiCommandInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const text = aiCommandInput.value.trim();
+          if (text) {
+            aiTranscript.style.display = 'block';
+            aiTranscript.innerHTML = `<strong>รันคำสั่ง:</strong> "${text}"`;
+            processAICommand(text);
+          }
+        }
+      });
+
+      // Click on suggestions
+      suggestionTags.forEach(tag => {
+        tag.addEventListener('click', () => {
+          const cmd = tag.getAttribute('data-cmd');
+          aiCommandInput.value = cmd;
+          aiTranscript.style.display = 'block';
+          aiTranscript.innerHTML = `<strong>รันคำสั่งพรีเซ็ต:</strong> "${cmd}"`;
+          processAICommand(cmd);
+        });
+      });
+
+      // NATURAL LANGUAGE PARSING ENGINE FOR PHOTO RETOUCHING
+      function processAICommand(text) {
+        if (activeImageIndex === -1) {
+          showToast('กรุณาอัปโหลดหรือเลือกรูปภาพก่อนใช้ผู้ช่วย AI', 'info');
+          return;
+        }
+        const cleanText = text.toLowerCase();
+        let feedbackMessages = [];
+        const currentSettings = imagesList[activeImageIndex].settings;
+
+        imagesList[activeImageIndex].isEdited = true;
+        markThumbnailEdited(activeImageIndex);
+
+        // Rule 1: Presets
+        if (cleanText.includes('ขาวดำ') || cleanText.includes('ขาว-ดำ') || cleanText.includes('mono') || cleanText.includes('b&w')) {
+          applyPresetToActiveImage('monoClassic');
+          feedbackMessages.push('🖤 โทนขาวดำคลาสสิก');
+        } else if (cleanText.includes('บิวตี้') || cleanText.includes('ผิวใส') || cleanText.includes('ละมุน') || cleanText.includes('beauty') || cleanText.includes('ชมพู')) {
+          applyPresetToActiveImage('softBeauty');
+          feedbackMessages.push('🌸 โทนบิวตี้ผิวใสละมุน');
+        } else if (cleanText.includes('ฟิล์ม') || cleanText.includes('วินเทจ') || cleanText.includes('vintage') || cleanText.includes('film')) {
+          applyPresetToActiveImage('vintageFilm');
+          feedbackMessages.push('🎞️ โทนฟิล์มวินเทจ');
+        } else if (cleanText.includes('อุ่น') || cleanText.includes('ส้ม') || cleanText.includes('ทอง') || cleanText.includes('warm') || cleanText.includes('golden')) {
+          applyPresetToActiveImage('warmGlow');
+          feedbackMessages.push('☀️ โทนอุ่นละมุน (Golden Glow)');
+        } else if (cleanText.includes('คูล') || cleanText.includes('เย็น') || cleanText.includes('ฟ้า') || cleanText.includes('cool')) {
+          applyPresetToActiveImage('coolStudio');
+          feedbackMessages.push('❄️ โทนคูลสตูดิโอ (Cool Tone)');
+        } else if (cleanText.includes('คมชัดลึก') || cleanText.includes('hdr') || cleanText.includes('crisp')) {
+          applyPresetToActiveImage('hdrCrisp');
+          feedbackMessages.push('✨ โทนภาพคมชัดลึก (HDR)');
+        } else if (cleanText.includes('พอร์ตเทรต') || cleanText.includes('portrait')) {
+          applyPresetToActiveImage('portraitPro');
+          feedbackMessages.push('👤 โทนพอร์ตเทรตหน้าชัดหลังเบลอ');
+        } else if (cleanText.includes('ปกติ') || cleanText.includes('ธรรมชาติ') || cleanText.includes('เดิม') || cleanText.includes('normal') || cleanText.includes('original')) {
+          applyPresetToActiveImage('normal');
+          feedbackMessages.push('🍃 โทนธรรมชาติ (Original)');
+        }
+
+        // Rule 2: Blur/Bokeh
+        if (cleanText.includes('เบลอ') || cleanText.includes('ละลาย') || cleanText.includes('bokeh')) {
+          if (cleanText.includes('เยอะ') || cleanText.includes('มาก') || cleanText.includes('สุด') || cleanText.includes('เพิ่ม')) {
+            currentSettings.blurStrength = 80;
+            currentSettings.focusRadius = 25;
+            currentSettings.focusFeather = 45;
+            feedbackMessages.push('📸 ละลายหลังเน้นวัตถุสูงสุด');
+          } else if (cleanText.includes('น้อย') || cleanText.includes('เบา') || cleanText.includes('ลด')) {
+            currentSettings.blurStrength = 25;
+            feedbackMessages.push('📸 ละลายหลังอ่อนๆ');
+          } else {
+            currentSettings.blurStrength = 55;
+            feedbackMessages.push('📸 ปรับหน้าชัดหลังเบลอ');
+          }
+        } else if (cleanText.includes('ไม่เบลอ') || cleanText.includes('ปิดเบลอ') || cleanText.includes('ยกเลิกเบลอ')) {
+          currentSettings.blurStrength = 0;
+          feedbackMessages.push('📸 ปิดระบบเบลอหลัง');
+        }
+
+        // Rule 3: Skin Smooth & Brighten
+        if (cleanText.includes('ผิวเนียน') || cleanText.includes('เนียน') || cleanText.includes('ปรับผิว')) {
+          if (cleanText.includes('มาก') || cleanText.includes('เยอะ') || cleanText.includes('สุด')) {
+            currentSettings.skinSmooth = 85;
+            feedbackMessages.push('✨ ปรับผิวเนียนระดับสูงสุด');
+          } else {
+            currentSettings.skinSmooth = 50;
+            feedbackMessages.push('✨ ปรับผิวเนียนใส');
+          }
+        }
+        if (cleanText.includes('ผิวสว่าง') || cleanText.includes('ขาว') || cleanText.includes('สว่างใส')) {
+          currentSettings.skinBright = 45;
+          feedbackMessages.push('☀️ ปรับผิวสว่างใสขึ้น');
+        }
+        if (cleanText.includes('อมชมพู') || cleanText.includes('แก้ม')) {
+          currentSettings.faceWarmth = 35;
+          feedbackMessages.push('😊 ปรับโทนแก้มอมชมพูระเรื่อ');
+        }
+
+        // Rule 4: Face Slim
+        if (cleanText.includes('หน้าเรียว') || cleanText.includes('เรียว') || cleanText.includes('ลดกราม')) {
+          currentSettings.faceSlim = 30;
+          feedbackMessages.push('👤 โครงรูปหน้าเรียววีเชพ');
+        }
+
+        // Rule 5: Eye Sparkle
+        if (cleanText.includes('ตาคม') || cleanText.includes('ตาโต') || cleanText.includes('แววตา') || cleanText.includes('ดวงตา')) {
+          currentSettings.eyePop = 45;
+          feedbackMessages.push('👁️ แววตาคมใสกลมโต');
+        }
+
+        // Rule 6: Teeth Whiten & Under Eye
+        if (cleanText.includes('ฟันขาว') || cleanText.includes('ฟัน')) {
+          currentSettings.teethWhitening = 55;
+          feedbackMessages.push('🦷 ปรับฟันขาวใสสว่าง');
+        }
+        if (cleanText.includes('รอยดำ') || cleanText.includes('ใต้ตา') || cleanText.includes('ขอบตา') || cleanText.includes('แพนด้า')) {
+          currentSettings.underEyeBright = 60;
+          feedbackMessages.push('🐼 ลดรอยคล้ำใต้ดวงตา');
+        }
+
+        // Rule 7: Basic Adjustments (Brightness, Sharpen, Contrast, Saturation)
+        if (cleanText.includes('สว่าง') || cleanText.includes('เพิ่มแสง')) {
+          currentSettings.brightnessAmount = 15;
+          feedbackMessages.push('🔆 เพิ่มความสว่างภาพ');
+        } else if (cleanText.includes('มืด') || cleanText.includes('ลดแสง') || cleanText.includes('ทึบ')) {
+          currentSettings.brightnessAmount = -15;
+          feedbackMessages.push('🌙 ลดแสงภาพ');
+        }
+
+        if (cleanText.includes('คม') || cleanText.includes('ชัด') || cleanText.includes('รายละเอียด')) {
+          currentSettings.sharpenAmount = 50;
+          currentSettings.clarityAmount = 30;
+          feedbackMessages.push('📐 เพิ่มรายละเอียดความคมชัด');
+        }
+
+        if (cleanText.includes('คอนทราสต์') || cleanText.includes('เข้ม')) {
+          currentSettings.contrastAmount = 15;
+          feedbackMessages.push('🌓 ดึงคอนทราสต์สูงขึ้น');
+        }
+
+        if (cleanText.includes('สีสด') || cleanText.includes('อิ่มสี') || cleanText.includes('สดใส')) {
+          currentSettings.saturationAmount = 25;
+          currentSettings.vibranceAmount = 20;
+          feedbackMessages.push('🎨 เพิ่มความสดอิ่มเข้มสีสัน');
+        } else if (cleanText.includes('สีซีด') || cleanText.includes('ลดสี')) {
+          currentSettings.saturationAmount = -45;
+          feedbackMessages.push('🎨 ลดสีสันจางลง');
+        }
+
+        if (cleanText.includes('ขอบมืด') || cleanText.includes('vignette')) {
+          currentSettings.vignetteAmount = 35;
+          feedbackMessages.push(' Vignette ดึงขอบมืดละมุน');
+        }
+
+        if (cleanText.includes('เกรน') || cleanText.includes('grain')) {
+          currentSettings.filmGrainAmount = 35;
+          feedbackMessages.push('🎞️ เพิ่มเม็ดเกรนกลิ่นอายฟิล์ม');
+        }
+
+        if (cleanText.includes('ฟุ้ง') || cleanText.includes('glow') || cleanText.includes('ละมุนภาพ')) {
+          currentSettings.glowAmount = 40;
+          feedbackMessages.push('🌟 เพิ่มประกายภาพฟุ้งละมุน');
+        }
+
+        if (feedbackMessages.length > 0) {
+          showToast('ปรับใช้สำเร็จ: ' + feedbackMessages.join(', '), 'success');
+        } else {
+          showToast('รับคำสั่งแล้ว แต่ระบบไม่พบคำสำคัญ (Keywords) เพื่อแต่งภาพ ลองคำสั่ง เช่น "ผิวเนียน ละลายหลัง ขอโทนวินเทจ"', 'info');
+        }
+
+        syncUIFromActiveImage();
+        requestRender();
+      }
 
       // Compare Original Button (Hold)
       function startCompare() {
@@ -2328,7 +3021,7 @@
         }
       }
 
-      // Initialize the active image on workspace
+      // Initialize active image
       function initActiveImageOnCanvas() {
         if (activeImageIndex === -1 || !imagesList[activeImageIndex]) return;
         const activeItem = imagesList[activeImageIndex];
@@ -2370,21 +3063,17 @@
         requestRender();
       }
 
-      // High-Quality Batch Download of edited images (Standard prompt and safe execution)
+      // High-Quality Batch Download of edited images
       batchDownloadBtn.addEventListener('click', () => {
         if (imagesList.length === 0) return;
         showToast(`กำลังเตรียมบันทึกและดาวน์โหลดภาพจำนวน ${imagesList.length} ภาพ...`, 'info');
         
-        // We will loop over each image, render it, and download it
         imagesList.forEach((item, index) => {
-          // Temporarily set render settings to this item's settings to output the pixel data
           const tempCanvas = document.createElement('canvas');
           tempCanvas.width = item.img.naturalWidth || item.img.width;
           tempCanvas.height = item.img.naturalHeight || item.img.height;
           const tctx = tempCanvas.getContext('2d');
           
-          // Render item to temp canvas at full native high resolution!
-          // (Let's run the exact pipeline on a temporary full resolution state)
           renderHighResItem(item, tempCanvas, tctx);
 
           // Download trigger
@@ -2398,10 +3087,10 @@
             link.click();
             document.body.removeChild(link);
           } catch (e) {
-            console.error("Download failed in sandbox environment", e);
+            console.error("Download failed in sandbox", e);
           }
         });
-        showToast('ดาวน์โหลดรูปภาพทั้งหมดเสร็จสิ้นแล้ว! (โปรแกรมดาวน์โหลดจะทำงานสมบูรณ์แบบนอก Sandboxed iframe)', 'success');
+        showToast('ดาวน์โหลดรูปภาพทั้งหมดเสร็จสิ้นแล้ว!', 'success');
       });
 
       function renderHighResItem(item, canvas, tctx) {
@@ -2495,7 +3184,7 @@
         const faceWarmthFactor = (item.settings.faceWarmth / 100) * 24;
         const faceRegionRadius = fRadiusPx * 1.15;
 
-        // Compositing
+        // Compositing Loop
         for (let y = 0; y < h; y++) {
           const dy = y - fy;
           const normY = (y / h) - 0.5;
@@ -2512,11 +3201,9 @@
             // Local face features
             if (distFromFocus < faceRegionRadius) {
               const faceMask = Math.max(0, 1 - distFromFocus / faceRegionRadius);
-              // Detect skin-like tones (mid-range red and lower blue/green)
               const isSkinTone = (r > g && g > b * 0.85 && r > 60) ? 1.0 : 0.45;
               const weight = faceMask * isSkinTone;
 
-              // Skin smoothing
               if (smoothData && skinSmoothFactor > 0) {
                 const sr = smoothData[idx];
                 const sg = smoothData[idx + 1];
@@ -2529,7 +3216,6 @@
                 b += (sb - b) * blend;
               }
 
-              // Skin brightening
               if (skinBrightFactor > 0) {
                 const lift = skinBrightFactor * weight;
                 r += lift;
@@ -2537,7 +3223,6 @@
                 b += lift * 0.94;
               }
 
-              // Rosy cheeks / Warmth
               if (faceWarmthFactor > 0) {
                 const rosy = faceWarmthFactor * weight;
                 r += rosy;
@@ -2545,7 +3230,6 @@
                 b += rosy * 0.25;
               }
 
-              // Teeth Whitening inside focus zone
               if (teethWhiteningFactor > 0) {
                 const isYellowish = (r > 120 && g > 110 && b < r * 0.9 && Math.abs(r - g) < 40);
                 if (isYellowish) {
@@ -2553,609 +3237,7 @@
                   const mid = (r + g + b) / 3;
                   r += (mid - r) * wt + 15 * wt;
                   g += (mid - g) * wt + 15 * wt;
-                  b += (mid - b) * wt + 25 * wt; // lift blue to offset yellow
-                }
-              }
-
-              // Under eye brightness
-              if (underEyeBrightFactor > 0) {
-                // Brighten lower luminance under the eyes
-                const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-                if (luma < 140) {
-                  const lift = underEyeBrightFactor * 30 * faceMask;
-                  r += lift; g += lift; b += lift;
-                }
-              }
-            }
-
-            // Depth of field Bokeh blend
-            if (blurData && distFromFocus > fRadiusPx) {
-              const t = Math.min(1, (distFromFocus - fRadiusPx) / featherPx);
-              const blurMask = t * t * (3 - 2 * t);
-              
-              let br = blurData[idx];
-              let bg = blurData[idx + 1];
-              let bb = blurData[idx + 2];
-
-              // Bokeh Highlight pop on blurred background pixels
-              if (bokehHighlightFactor > 0) {
-                const bLuma = 0.299 * br + 0.587 * bg + 0.114 * bb;
-                if (bLuma > 150) {
-                  const boost = (bLuma - 150) * bokehHighlightFactor * 1.5;
-                  br += boost * 1.2;
-                  bg += boost;
-                  bb += boost * 0.8;
-                }
-              }
-
-              r += (br - r) * blurMask;
-              g += (bg - g) * blurMask;
-              b += (bb - b) * blurMask;
-            }
-
-            // Highlight and shadows recovery
-            const currentLuma = 0.299 * r + 0.587 * g + 0.114 * b;
-            if (highLimit !== 0 && currentLuma > 160) {
-              const hWeight = (currentLuma - 160) / 95; // 0 to 1
-              const compress = highLimit * hWeight * 0.9;
-              r += compress; g += compress; b += compress;
-            }
-            if (shadowLimit !== 0 && currentLuma < 100) {
-              const sWeight = (100 - currentLuma) / 100; // 0 to 1
-              const boost = shadowLimit * sWeight * 1.1;
-              r += boost; g += boost; b += boost;
-            }
-
-            // Brightness & Contrast
-            if (brightOffset !== 0) {
-              r += brightOffset;
-              g += brightOffset;
-              b += brightOffset;
-            }
-            if (contrastFactor !== 1) {
-              r = (r - 128) * contrastFactor + 128;
-              g = (g - 128) * contrastFactor + 128;
-              b = (b - 128) * contrastFactor + 128;
-            }
-
-            // Color Temp & Tint
-            if (tempShift !== 0) {
-              r += tempShift;
-              b -= tempShift;
-            }
-            if (tintShift !== 0) {
-              g -= tintShift * 0.5;
-              r += tintShift * 0.3;
-              b += tintShift * 0.3;
-            }
-
-            // Vibrance
-            if (vibranceFactor !== 0) {
-              const avg = (r + g + b) / 3;
-              const max = Math.max(r, g, b);
-              const saturation = (max - avg) / (max || 1);
-              const vibAmt = vibranceFactor * (1 - saturation);
-              r += (r - avg) * vibAmt;
-              g += (g - avg) * vibAmt;
-              b += (b - avg) * vibAmt;
-            }
-
-            // Saturation
-            if (satFactor !== 1) {
-              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-              r = luma + (r - luma) * satFactor;
-              g = luma + (g - luma) * satFactor;
-              b = luma + (b - luma) * satFactor;
-            }
-
-            // Soft Glow Bloom simulation
-            if (bloomStrength > 0 && currentLuma > 140) {
-              const glow = (currentLuma - 140) * bloomStrength * 0.45;
-              r += glow * 1.1;
-              g += glow;
-              b += glow * 0.95;
-            }
-
-            // Vignette
-            if (vigStrength > 0) {
-              const normX = (x / w) - 0.5;
-              const dCenterSq = normX * normX + normY * normY;
-              const vig = Math.max(0, 1 - dCenterSq * 2.2 * vigStrength);
-              r *= vig;
-              g *= vig;
-              b *= vig;
-            }
-
-            // Film Grain noise generator
-            if (grainStrength > 0) {
-              const noise = (Math.random() - 0.5) * grainStrength * 48;
-              r += noise; g += noise; b += noise;
-            }
-
-            data[idx] = r < 0 ? 0 : r > 255 ? 255 : r;
-            data[idx + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
-            data[idx + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
-          }
-        }
-
-        tctx.putImageData(imgData, 0, 0);
-      }
-
-      // Load batch of sample portrait images (ชุดภาพตัวอย่างสำหรับทดลอง)
-      samplePortraitBtn.addEventListener('click', () => {
-        const samples = [
-          { name: 'Model_A_Portrait.png', primaryColor: '#2a4d69', hairColor: '#1f1a1c', dxOffset: -3 },
-          { name: 'Model_B_Studio.png', primaryColor: '#5c3d28', hairColor: '#3d2516', dxOffset: 4 },
-          { name: 'Model_C_Outdoor.png', primaryColor: '#1c311c', hairColor: '#2b1a13', dxOffset: 0 }
-        ];
-
-        showToast('กำลังจำลองเจเนอเรตชุดรูปภาพตัวอย่าง 3 แบบ...', 'info');
-
-        samples.forEach((sample, sampleIdx) => {
-          const tempCanvas = document.createElement('canvas');
-          const w = 800;
-          const h = 600;
-          tempCanvas.width = w;
-          tempCanvas.height = h;
-          const tctx = tempCanvas.getContext('2d');
-
-          // Background environment gradient
-          const bgGrad = tctx.createLinearGradient(0, 0, w, h);
-          bgGrad.addColorStop(0, sample.primaryColor);
-          bgGrad.addColorStop(1, '#0e121a');
-          tctx.fillStyle = bgGrad;
-          tctx.fillRect(0, 0, w, h);
-
-          // Scenic background light sources to test Bokeh
-          for (let i = 0; i < 24; i++) {
-            const bx = (i * 123) % w;
-            const by = (i * 73) % h;
-            const br = 15 + (i % 6) * 12;
-            tctx.fillStyle = i % 2 === 0 ? 'rgba(253, 224, 71, 0.25)' : 'rgba(244, 114, 182, 0.18)';
-            tctx.beginPath();
-            tctx.arc(bx, by, br, 0, Math.PI * 2);
-            tctx.fill();
-          }
-
-          // Lattice background grids
-          tctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-          tctx.lineWidth = 1.5;
-          for (let x = 40; x < w; x += 80) {
-            tctx.beginPath();
-            tctx.moveTo(x, 0);
-            tctx.lineTo(x, h);
-            tctx.stroke();
-          }
-
-          const cx = w * 0.5 + sample.dxOffset * 15;
-          const cy = h * 0.44;
-
-          // Drawing hair
-          tctx.fillStyle = sample.hairColor;
-          tctx.beginPath();
-          tctx.ellipse(cx, cy + 15, 125, 160, 0, 0, Math.PI * 2);
-          tctx.fill();
-
-          // Body jacket/suit
-          tctx.fillStyle = '#1e293b';
-          tctx.beginPath();
-          tctx.moveTo(cx - 180, h);
-          tctx.quadraticCurveTo(cx - 160, cy + 140, cx, cy + 140);
-          tctx.quadraticCurveTo(cx + 160, cy + 140, cx + 180, h);
-          tctx.closePath();
-          tctx.fill();
-
-          // Neck
-          tctx.fillStyle = '#dca380';
-          tctx.fillRect(cx - 36, cy + 90, 72, 70);
-
-          // Face
-          const faceGrad = tctx.createRadialGradient(cx - 20, cy - 20, 10, cx, cy, 120);
-          faceGrad.addColorStop(0, '#fbd9bf');
-          faceGrad.addColorStop(1, '#cca285');
-          tctx.fillStyle = faceGrad;
-          tctx.beginPath();
-          tctx.ellipse(cx, cy, 95, 120, 0, 0, Math.PI * 2);
-          tctx.fill();
-
-          // Freckles / pores (Texture)
-          tctx.fillStyle = 'rgba(145, 85, 58, 0.25)';
-          const spots = [
-            [-45, 18], [-38, 25], [-52, 24], [-30, 20], [45, 18], [38, 25], [52, 24], [30, 20],
-            [-15, 14], [15, 14], [0, 10], [-34, 34], [34, 34]
-          ];
-          spots.forEach(([dx, dy]) => {
-            tctx.beginPath();
-            tctx.arc(cx + dx, cy + dy, 1.8, 0, Math.PI * 2);
-            tctx.fill();
-          });
-
-          // Eyebrows
-          tctx.strokeStyle = '#2b1a13';
-          tctx.lineWidth = 4;
-          tctx.lineCap = 'round';
-          tctx.beginPath();
-          tctx.quadraticCurveTo(cx - 45, cy - 40, cx - 20, cy - 32);
-          tctx.moveTo(cx - 65, cy - 32);
-          tctx.quadraticCurveTo(cx - 45, cy - 40, cx - 20, cy - 32);
-          tctx.stroke();
-
-          tctx.beginPath();
-          tctx.moveTo(cx + 20, cy - 32);
-          tctx.quadraticCurveTo(cx + 45, cy - 40, cx + 65, cy - 32);
-          tctx.stroke();
-
-          // Eyes
-          [-40, 40].forEach((offsetX) => {
-            const ex = cx + offsetX;
-            const ey = cy - 14;
-            tctx.fillStyle = '#ffffff';
-            tctx.beginPath();
-            tctx.ellipse(ex, ey, 16, 9, 0, 0, Math.PI * 2);
-            tctx.fill();
-
-            tctx.fillStyle = '#4a2f1b';
-            tctx.beginPath();
-            tctx.arc(ex, ey, 7.5, 0, Math.PI * 2);
-            tctx.fill();
-
-            tctx.fillStyle = '#0a0d14';
-            tctx.beginPath();
-            tctx.arc(ex, ey, 3.5, 0, Math.PI * 2);
-            tctx.fill();
-
-            tctx.fillStyle = '#ffffff';
-            tctx.beginPath();
-            tctx.arc(ex - 2, ey - 2, 2, 0, Math.PI * 2);
-            tctx.fill();
-          });
-
-          // Nose & mouth lips
-          tctx.strokeStyle = 'rgba(150, 90, 60, 0.5)';
-          tctx.lineWidth = 2.5;
-          tctx.beginPath();
-          tctx.moveTo(cx, cy - 10);
-          tctx.lineTo(cx - 4, cy + 22);
-          tctx.quadraticCurveTo(cx, cy + 28, cx + 6, cy + 22);
-          tctx.stroke();
-
-          // Lips
-          tctx.fillStyle = '#cd5c5c';
-          tctx.beginPath();
-          tctx.moveTo(cx - 24, cy + 54);
-          tctx.quadraticCurveTo(cx, cy + 45, cx + 24, cy + 54);
-          tctx.quadraticCurveTo(cx, cy + 68, cx - 24, cy + 54);
-          tctx.fill();
-
-          // Teeth
-          tctx.fillStyle = '#fbf0d9'; // slightly yellow teeth to test teeth whitening slider!
-          tctx.beginPath();
-          tctx.ellipse(cx, cy + 53, 10, 3, 0, 0, Math.PI * 2);
-          tctx.fill();
-
-          // Hair bangs
-          tctx.fillStyle = sample.hairColor;
-          tctx.beginPath();
-          tctx.moveTo(cx - 95, cy - 15);
-          tctx.quadraticCurveTo(cx - 80, cy - 120, cx, cy - 118);
-          tctx.quadraticCurveTo(cx + 80, cy - 120, cx + 95, cy - 15);
-          tctx.quadraticCurveTo(cx - 10, cy - 60, cx - 95, cy - 15);
-          tctx.fill();
-
-          const img = new Image();
-          img.onload = () => {
-            addImageToCollection(img, sample.name, true);
-          };
-          img.src = tempCanvas.toDataURL('image/png');
-        });
-      });
-
-      // Click / Drag on Canvas to move Focus Center
-      function handleCanvasPointer(e) {
-        if (activeImageIndex === -1) return;
-        const rect = editorCanvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        
-        imagesList[activeImageIndex].focusX = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / rect.width));
-        imagesList[activeImageIndex].focusY = Math.max(0.05, Math.min(0.95, (clientY - rect.top) / rect.height));
-        
-        imagesList[activeImageIndex].isEdited = true;
-        markThumbnailEdited(activeImageIndex);
-
-        updateFocusCoordText();
-        updateFocusIndicatorUI();
-        requestRender();
-      }
-
-      let isDraggingFocus = false;
-      editorCanvas.addEventListener('mousedown', (e) => {
-        isDraggingFocus = true;
-        handleCanvasPointer(e);
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (isDraggingFocus) handleCanvasPointer(e);
-      });
-      window.addEventListener('mouseup', () => {
-        isDraggingFocus = false;
-      });
-
-      editorCanvas.addEventListener('touchstart', (e) => {
-        isDraggingFocus = true;
-        handleCanvasPointer(e);
-      }, { passive: true });
-      editorCanvas.addEventListener('touchmove', (e) => {
-        if (isDraggingFocus) handleCanvasPointer(e);
-      }, { passive: true });
-      editorCanvas.addEventListener('touchend', () => {
-        isDraggingFocus = false;
-      });
-
-      function updateFocusCoordText() {
-        if (activeImageIndex === -1) return;
-        const activeItem = imagesList[activeImageIndex];
-        const px = Math.round(activeItem.focusX * 100);
-        const py = Math.round(activeItem.focusY * 100);
-        focusCoordLabel.textContent = `จุดโฟกัส: (${px}%, ${py}%)`;
-      }
-
-      function updateFocusIndicatorUI() {
-        if (activeImageIndex === -1) {
-          focusIndicator.classList.remove('visible');
-          return;
-        }
-        const activeItem = imagesList[activeImageIndex];
-        if (!activeItem.settings.showFocusRing) {
-          focusIndicator.classList.remove('visible');
-          return;
-        }
-        const rect = editorCanvas.getBoundingClientRect();
-        if (rect.width === 0) return;
-        const minSide = Math.min(rect.width, rect.height);
-        const diameter = Math.max(40, (activeItem.settings.focusRadius / 100) * minSide * 1.4);
-
-        focusIndicator.style.width = diameter + 'px';
-        focusIndicator.style.height = diameter + 'px';
-        focusIndicator.style.left = (activeItem.focusX * 100) + '%';
-        focusIndicator.style.top = (activeItem.focusY * 100) + '%';
-        focusIndicator.classList.add('visible');
-      }
-
-      window.addEventListener('resize', updateFocusIndicatorUI);
-
-      // Render Pipeline Request
-      function requestRender() {
-        if (activeImageIndex === -1 || renderQueued) return;
-        renderQueued = true;
-        requestAnimationFrame(() => {
-          renderQueued = false;
-          renderPipeline();
-          updateFocusIndicatorUI();
-        });
-      }
-
-      // Separable Fast 3x3 Sharpen & Unsharp
-      function applySharpenAndClarity(imageData, w, h, sharpenStrength, clarityStrength, eyePopStrength, fx, fy, fRadiusPx) {
-        const src = new Uint8ClampedArray(imageData.data);
-        const dst = imageData.data;
-
-        const sFactor = (sharpenStrength / 100) * 1.6;
-        const cFactor = (clarityStrength / 100) * 0.65;
-        const eFactor = (eyePopStrength / 100) * 1.4;
-        const eyeRadiusSq = Math.pow(fRadiusPx * 0.75, 2);
-
-        for (let y = 1; y < h - 1; y++) {
-          const rowOffset = y * w;
-          const dy = y - fy;
-          const dySq = dy * dy;
-
-          for (let x = 1; x < w - 1; x++) {
-            const idx = (rowOffset + x) * 4;
-
-            let localSharp = sFactor + cFactor;
-            if (eFactor > 0) {
-              const dx = x - fx;
-              const distSq = dx * dx + dySq;
-              if (distSq < eyeRadiusSq) {
-                const falloff = 1 - distSq / eyeRadiusSq;
-                localSharp += eFactor * falloff;
-              }
-            }
-
-            if (Math.abs(localSharp) < 0.01) continue;
-
-            const up = ((y - 1) * w + x) * 4;
-            const down = ((y + 1) * w + x) * 4;
-            const left = (rowOffset + (x - 1)) * 4;
-            const right = (rowOffset + (x + 1)) * 4;
-
-            for (let c = 0; c < 3; c++) {
-              const center = src[idx + c];
-              const neighbors = (src[up + c] + src[down + c] + src[left + c] + src[right + c]) * 0.25;
-              const diff = center - neighbors;
-              let val = center + diff * localSharp;
-              dst[idx + c] = val < 0 ? 0 : val > 255 ? 255 : val;
-            }
-          }
-        }
-      }
-
-      // Localized Liquid/Slimming Warp
-      function applyFaceSlimWarp(srcData, dstData, w, h, fx, fy, radiusPx, slimStrength) {
-        const strength = (slimStrength / 100) * 0.22;
-        const maxDistSq = radiusPx * radiusPx;
-
-        for (let y = 0; y < h; y++) {
-          const dy = y - fy;
-          const verticalWeight = Math.exp(-Math.pow((dy - radiusPx * 0.12) / (radiusPx * 0.75), 2));
-          if (verticalWeight < 0.02) continue;
-
-          for (let x = 0; x < w; x++) {
-            const dx = x - fx;
-            const distSq = dx * dx + dy * dy;
-            if (distSq >= maxDistSq) continue;
-
-            const dist = Math.sqrt(distSq);
-            const radialFalloff = Math.pow(1 - dist / radiusPx, 1.5);
-            const pull = strength * radialFalloff * verticalWeight;
-
-            const sampleX = Math.min(w - 1, Math.max(0, Math.round(fx + dx * (1 + pull))));
-            const dstIdx = (y * w + x) * 4;
-            const srcIdx = (y * w + sampleX) * 4;
-
-            dstData[dstIdx] = srcData[srcIdx];
-            dstData[dstIdx + 1] = srcData[srcIdx + 1];
-            dstData[dstIdx + 2] = srcData[srcIdx + 2];
-          }
-        }
-      }
-
-      // Interactive Editor Rendering Pipeline
-      function renderPipeline() {
-        if (activeImageIndex === -1 || !imagesList[activeImageIndex]) return;
-        const activeItem = imagesList[activeImageIndex];
-        const w = srcCanvas.width;
-        const h = srcCanvas.height;
-
-        if (isComparing) {
-          ctx.clearRect(0, 0, w, h);
-          ctx.drawImage(srcCanvas, 0, 0);
-          return;
-        }
-
-        const fx = activeItem.focusX * w;
-        const fy = activeItem.focusY * h;
-        const minDim = Math.min(w, h);
-        const fRadiusPx = (activeItem.settings.focusRadius / 100) * minDim * 0.75;
-        const featherPx = Math.max(10, (activeItem.settings.focusFeather / 100) * minDim * 0.65);
-
-        // Step 1: Base original copy
-        workCtx.clearRect(0, 0, w, h);
-        workCtx.drawImage(srcCanvas, 0, 0);
-
-        let imgData = workCtx.getImageData(0, 0, w, h);
-        let data = imgData.data;
-
-        // Step 2: Face Slimming Warp
-        if (activeItem.settings.faceSlim > 0) {
-          const copyBeforeWarp = new Uint8ClampedArray(data);
-          applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, activeItem.settings.faceSlim);
-          workCtx.putImageData(imgData, 0, 0);
-        }
-
-        // Step 3: Face Skin Smoothing layer
-        let smoothData = null;
-        if (activeItem.settings.skinSmooth > 0) {
-          const smoothBlurPx = Math.max(2, (activeItem.settings.skinSmooth / 100) * 8);
-          smoothCtx.clearRect(0, 0, w, h);
-          smoothCtx.filter = `blur(${smoothBlurPx.toFixed(1)}px)`;
-          smoothCtx.drawImage(workCanvas, 0, 0);
-          smoothCtx.filter = 'none';
-          smoothData = smoothCtx.getImageData(0, 0, w, h).data;
-        }
-
-        // Step 4: Background Bokeh Blur Layer
-        let blurData = null;
-        if (activeItem.settings.blurStrength > 0) {
-          const blurPx = (activeItem.settings.blurStrength / 100) * 18;
-          blurCtx.clearRect(0, 0, w, h);
-          blurCtx.filter = `blur(${blurPx.toFixed(1)}px)`;
-          blurCtx.drawImage(workCanvas, 0, 0);
-          blurCtx.filter = 'none';
-          blurData = blurCtx.getImageData(0, 0, w, h).data;
-        }
-
-        // Step 5: Contrast detail recovery
-        if (activeItem.settings.sharpenAmount > 0 || activeItem.settings.clarityAmount !== 0 || activeItem.settings.eyePop > 0) {
-          applySharpenAndClarity(
-            imgData,
-            w,
-            h,
-            activeItem.settings.sharpenAmount,
-            activeItem.settings.clarityAmount,
-            activeItem.settings.eyePop,
-            fx,
-            fy,
-            fRadiusPx
-          );
-          data = imgData.data;
-        }
-
-        // Global factors
-        const brightOffset = activeItem.settings.brightnessAmount * 1.8;
-        const contrastFactor = Math.pow((activeItem.settings.contrastAmount + 100) / 100, 2);
-        const satFactor = (activeItem.settings.saturationAmount + 100) / 100;
-        const tempShift = activeItem.settings.tempAmount * 0.9;
-        const tintShift = activeItem.settings.tintAmount * 0.7;
-        const vigStrength = activeItem.settings.vignetteAmount / 100;
-        const vibranceFactor = (activeItem.settings.vibranceAmount / 100) * 1.5;
-        const grainStrength = activeItem.settings.filmGrainAmount / 100;
-        const highLimit = activeItem.settings.highlightsAmount * 1.5;
-        const shadowLimit = activeItem.settings.shadowsAmount * 1.5;
-        const bloomStrength = activeItem.settings.glowAmount / 100;
-        const teethWhiteningFactor = activeItem.settings.teethWhitening / 100;
-        const underEyeBrightFactor = activeItem.settings.underEyeBright / 100;
-        const bokehHighlightFactor = activeItem.settings.bokehHighlight / 100;
-
-        const skinSmoothFactor = (activeItem.settings.skinSmooth / 100) * 0.78;
-        const skinBrightFactor = (activeItem.settings.skinBright / 100) * 36;
-        const faceWarmthFactor = (activeItem.settings.faceWarmth / 100) * 24;
-        const faceRegionRadius = fRadiusPx * 1.15;
-
-        // Step 6: Per-Pixel Compositing loop
-        for (let y = 0; y < h; y++) {
-          const dy = y - fy;
-          const normY = (y / h) - 0.5;
-
-          for (let x = 0; x < w; x++) {
-            const idx = (y * w + x) * 4;
-            const dx = x - fx;
-            const distFromFocus = Math.sqrt(dx * dx + dy * dy);
-
-            let r = data[idx];
-            let g = data[idx + 1];
-            let b = data[idx + 2];
-
-            // Local face features
-            if (distFromFocus < faceRegionRadius) {
-              const faceMask = Math.max(0, 1 - distFromFocus / faceRegionRadius);
-              const isSkinTone = (r > g && g > b * 0.85 && r > 60) ? 1.0 : 0.45;
-              const weight = faceMask * isSkinTone;
-
-              if (smoothData && skinSmoothFactor > 0) {
-                const sr = smoothData[idx];
-                const sg = smoothData[idx + 1];
-                const sb = smoothData[idx + 2];
-                const diff = (Math.abs(r - sr) + Math.abs(g - sg) + Math.abs(b - sb)) / 3;
-                const edgeGuard = Math.max(0, 1 - diff / 48);
-                const blend = skinSmoothFactor * weight * edgeGuard;
-                r += (sr - r) * blend;
-                g += (sg - g) * blend;
-                b += (sb - b) * blend;
-              }
-
-              if (skinBrightFactor > 0) {
-                const lift = skinBrightFactor * weight;
-                r += lift;
-                g += lift * 0.96;
-                b += lift * 0.94;
-              }
-
-              if (faceWarmthFactor > 0) {
-                const rosy = faceWarmthFactor * weight;
-                r += rosy;
-                g -= rosy * 0.15;
-                b += rosy * 0.25;
-              }
-
-              if (teethWhiteningFactor > 0) {
-                const isYellowish = (r > 120 && g > 110 && b < r * 0.9 && Math.abs(r - g) < 40);
-                if (isYellowish) {
-                  const wt = teethWhiteningFactor * faceMask;
-                  const luma = (r + g + b) / 3;
-                  r += (luma - r) * wt + 15 * wt;
-                  g += (luma - g) * wt + 15 * wt;
-                  b += (luma - b) * wt + 25 * wt;
+                  b += (mid - b) * wt + 25 * wt;
                 }
               }
 
@@ -3217,7 +3299,7 @@
               b = (b - 128) * contrastFactor + 128;
             }
 
-            // Temp & Tint color shift
+            // Color Temp & Tint
             if (tempShift !== 0) {
               r += tempShift;
               b -= tempShift;
@@ -3277,7 +3359,7 @@
           }
         }
 
-        ctx.putImageData(imgData, 0, 0);
+        tctx.putImageData(imgData, 0, 0);
       }
     })();
   </script>
