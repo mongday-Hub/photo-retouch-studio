@@ -100,6 +100,12 @@
       position: sticky;
       top: 0;
       z-index: 100;
+      transition: transform 0.2s ease;
+    }
+
+    .app-header.preview-hidden {
+      transform: translateY(-110%);
+      pointer-events: none;
     }
 
     .brand-group {
@@ -352,6 +358,40 @@
         display: none;
       }
 
+    }
+
+    @media (max-width: 1023px) {
+      .stage-pin-anchor {
+        width: 100%;
+      }
+
+      .stage-card.preview-fixed {
+        position: fixed;
+        top: env(safe-area-inset-top, 0px);
+        left: 50%;
+        z-index: 110;
+        width: min(calc(100vw - 16px), 900px);
+        max-width: none;
+        margin: 0;
+        transform: translateX(-50%);
+        background: rgba(16, 20, 31, 0.97);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+      }
+
+      .stage-card.preview-fixed .stage-toolbar,
+      .stage-card.preview-fixed .canvas-tools {
+        display: none !important;
+      }
+
+      .stage-card.preview-fixed .stage-body {
+        min-height: 0;
+        height: clamp(160px, 36svh, 320px);
+        padding: var(--space-2);
+      }
+
+      .stage-card.preview-fixed #editorCanvas {
+        max-height: 32svh;
+      }
     }
 
     /* Batch Images Gallery Strip */
@@ -2224,6 +2264,13 @@
       const galleryStrip = document.getElementById('galleryStrip');
       const galleryCounter = document.getElementById('galleryCounter');
 
+      const appHeader = document.querySelector('.app-header');
+      const stageCard = document.querySelector('.stage-card');
+      const stagePinAnchor = document.createElement('div');
+      stagePinAnchor.className = 'stage-pin-anchor';
+      stagePinAnchor.setAttribute('aria-hidden', 'true');
+      stageCard.parentNode.insertBefore(stagePinAnchor, stageCard);
+
       const emptyState = document.getElementById('emptyState');
       const canvasWrapper = document.getElementById('canvasWrapper');
       const canvasTools = document.getElementById('canvasTools');
@@ -2310,6 +2357,9 @@
       let panY = 0;
       let isPanning = false;
       let panStart = null;
+      let isPreviewPinned = false;
+      let previewUpdateQueued = false;
+      let previewUnpinScrollY = 0;
 
       const defaultSettings = {
         // Blur
@@ -3465,6 +3515,7 @@
           updateCanvasTransform();
           updateZoomUI();
           updateEditorToolUI();
+          updatePinnedPreview();
           return;
         }
 
@@ -3607,6 +3658,7 @@
 
         sampleBadge.classList.toggle('visible', !!activeItem.isSample);
         setEditorTool(activeEditorTool);
+        updatePinnedPreview();
 
         syncUIFromActiveImage();
         requestRender();
@@ -4097,6 +4149,42 @@
         zoomRange.disabled = !hasImage;
       }
 
+      function setPreviewPinned(pinned) {
+        if (isPreviewPinned === pinned) return;
+        isPreviewPinned = pinned;
+        if (pinned) {
+          previewUnpinScrollY = stagePinAnchor.getBoundingClientRect().top + window.scrollY - 100;
+          stageCard.classList.add('preview-fixed');
+          stagePinAnchor.style.height = `${stageCard.offsetHeight}px`;
+          appHeader.classList.add('preview-hidden');
+        } else {
+          stageCard.classList.remove('preview-fixed');
+          appHeader.classList.remove('preview-hidden');
+          stagePinAnchor.style.height = '0px';
+          previewUnpinScrollY = 0;
+        }
+      }
+
+      function updatePinnedPreview() {
+        const canPin = activeImageIndex !== -1 &&
+          window.matchMedia('(max-width: 1023px)').matches;
+        const shouldPin = canPin && (isPreviewPinned
+          ? window.scrollY > previewUnpinScrollY
+          : stagePinAnchor.getBoundingClientRect().top <= 0);
+        setPreviewPinned(shouldPin);
+      }
+
+      function schedulePinnedPreviewUpdate() {
+        if (previewUpdateQueued) return;
+        previewUpdateQueued = true;
+        requestAnimationFrame(() => {
+          previewUpdateQueued = false;
+          updatePinnedPreview();
+        });
+      }
+
+      window.addEventListener('scroll', schedulePinnedPreviewUpdate, { passive: true });
+
       function constrainPan() {
         const stageStyle = window.getComputedStyle(dropZone);
         const viewportWidth = dropZone.clientWidth -
@@ -4481,6 +4569,7 @@
       window.addEventListener('resize', () => {
         updateCanvasTransform();
         updateFocusIndicatorUI();
+        schedulePinnedPreviewUpdate();
       });
 
       // Render Pipeline Request
