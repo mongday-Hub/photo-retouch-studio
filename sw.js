@@ -1,4 +1,4 @@
-const CACHE_NAME = 'photo-studio-cache-v6';
+const CACHE_NAME = 'photo-studio-cache-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -38,22 +38,37 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) =>
+          caches.open(CACHE_NAME)
+            .then((cache) => cache.put(event.request, response.clone()))
+            .then(() => response)
+        )
+        .catch((error) =>
+          caches.match(event.request).then((cachedResponse) => {
+            if (cachedResponse) {
+              return cachedResponse;
+            }
+            return caches.match('./index.html').then((offlinePage) => {
+              if (offlinePage) {
+                return offlinePage;
+              }
+              throw error;
+            });
+          })
+        )
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
         return cachedResponse;
       }
-      return fetch(event.request).catch((error) => {
-        if (event.request.mode === 'navigate') {
-          return caches.match('./index.html').then((offlinePage) => {
-            if (offlinePage) {
-              return offlinePage;
-            }
-            throw error;
-          });
-        }
-        throw error;
-      });
+      return fetch(event.request);
     })
   );
 });
