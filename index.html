@@ -1,0 +1,3685 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สตูดิโอแต่งรูปภาพอัจฉริยะ — สั่งงานด้วยเสียง แต่งหลายรูป และบันทึกสูตร</title>
+  <style>
+    :root {
+      --bg: #0b0d11;
+      --surface: #131720;
+      --surface-alt: #1c212d;
+      --surface-hover: #262e3e;
+      --border: #28303f;
+      --border-accent: #3b82f6;
+      --ink: #f3f5f8;
+      --muted: #9aa3b2;
+      --brand: #2563eb;
+      --brand-hover: #1d4ed8;
+      --brand-ink: #ffffff;
+      --accent: #60a5fa;
+      --success: #10b981;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-3) var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .brand-badge {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+      user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: #3f4a5f;
+    }
+
+    .btn-accent {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    /* Main Layout */
+    .workspace {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--space-4);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 380px;
+        align-items: start;
+      }
+    }
+
+    /* Left Side: Images & Gallery & Stage */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    /* Batch Images Gallery Strip */
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .gallery-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gallery-counter {
+      background: var(--surface-alt);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .gallery-strip {
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      padding: var(--space-1) 0;
+      scroll-behavior: smooth;
+    }
+
+    /* Custom scrollbar for gallery strip */
+    .gallery-strip::-webkit-scrollbar {
+      height: 6px;
+    }
+    .gallery-strip::-webkit-scrollbar-track {
+      background: var(--surface-alt);
+      border-radius: 99px;
+    }
+    .gallery-strip::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 99px;
+    }
+    .gallery-strip::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    .gallery-item {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+      background: #000;
+    }
+
+    .gallery-item:hover {
+      border-color: var(--muted);
+      transform: scale(1.03);
+    }
+
+    .gallery-item.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 8px rgba(96, 165, 250, 0.4);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gallery-item-remove {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.85);
+      color: #fff;
+      border: none;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .gallery-item:hover .gallery-item-remove {
+      opacity: 1;
+    }
+
+    .gallery-item-remove:hover {
+      background: #ef4444;
+      transform: scale(1.1);
+    }
+
+    /* Canvas Stage */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stage-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      background:
+        radial-gradient(circle at center, #181d26 0%, #0d0f14 100%);
+      position: relative;
+      min-height: 480px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      display: none;
+      max-width: 100%;
+      max-height: 70vh;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      border-radius: 6px;
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .canvas-wrapper.active {
+      display: inline-block;
+    }
+
+    #editorCanvas {
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Focus Ring Indicator Overlay */
+    .focus-indicator {
+      position: absolute;
+      border: 2px dashed rgba(96, 165, 250, 0.9);
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .focus-indicator.visible {
+      opacity: 1;
+    }
+
+    .focus-indicator::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: #60a5fa;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .badge-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 17, 21, 0.85);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      display: none;
+      z-index: 10;
+    }
+
+    .badge-overlay.visible {
+      display: inline-block;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      max-width: 450px;
+      padding: var(--space-8) var(--space-4);
+    }
+
+    .empty-state.hidden {
+      display: none;
+    }
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto var(--space-4);
+      color: var(--accent);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .empty-title {
+      margin: 0 0 var(--space-2);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .empty-desc {
+      margin: 0 0 var(--space-6);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .empty-actions {
+      display: flex;
+      gap: var(--space-3);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Controls Sidebar */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: sticky;
+      top: 80px;
+    }
+
+    /* AI Assistant Card Styling */
+    .ai-assistant-card {
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px dashed rgba(59, 130, 246, 0.35);
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-4);
+      margin: var(--space-4);
+      box-shadow: inset 0 0 12px rgba(59, 130, 246, 0.04);
+    }
+
+    .ai-assistant-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-2);
+    }
+
+    .ai-sparkle-icon {
+      animation: pulse 1.5s infinite alternate;
+      font-size: 14px;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .ai-status-indicator {
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 99px;
+      transition: all 0.2s ease;
+    }
+
+    .ai-status-indicator.listening {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
+      animation: listeningGlow 1s infinite alternate;
+    }
+
+    @keyframes listeningGlow {
+      0% { box-shadow: 0 0 4px rgba(239, 68, 68, 0.15); }
+      100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
+    }
+
+    .ai-input-wrapper {
+      display: flex;
+      gap: 6px;
+      position: relative;
+    }
+
+    .ai-input-wrapper input {
+      flex: 1;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 36px 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #fff;
+      transition: border-color 0.15s ease;
+    }
+
+    .ai-input-wrapper input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .ai-voice-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.15s ease;
+      width: 26px;
+      height: 26px;
+    }
+
+    .ai-voice-btn:hover {
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .ai-voice-btn.active {
+      color: #fff;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+    }
+
+    .ai-transcript {
+      margin-top: var(--space-2);
+      font-size: 11px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px 10px;
+      border-radius: 4px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .ai-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: var(--space-2);
+    }
+
+    .suggestion-tag {
+      font-size: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 3px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .suggestion-tag:hover {
+      border-color: var(--accent);
+      color: #fff;
+      background: var(--surface-hover);
+    }
+
+    /* Tabs list underneath AI Card */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--brand);
+      background: var(--surface);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .tab-panel {
+      display: none;
+      padding: var(--space-4);
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Scrollbar for panel */
+    .tab-panel::-webkit-scrollbar {
+      width: 4px;
+    }
+    .tab-panel::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-2);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .panel-desc {
+      margin: 0 0 var(--space-4);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Custom Presets / สูตรแต่งรูปของฉัน */
+    .custom-presets-section {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .presets-sub-title {
+      margin: 0 0 var(--space-2) 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .custom-presets-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: var(--space-3);
+    }
+
+    .custom-preset-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .custom-preset-chip:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .custom-preset-chip.active {
+      background: rgba(96, 165, 250, 0.15);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .delete-preset-btn {
+      border: none;
+      background: none;
+      color: #f87171;
+      font-size: 10px;
+      cursor: pointer;
+      padding: 0 2px;
+      display: flex;
+      align-items: center;
+    }
+
+    .delete-preset-btn:hover {
+      color: #ef4444;
+      transform: scale(1.1);
+    }
+
+    .preset-composer {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .preset-composer input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .preset-composer input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Sliders & Controls */
+    .control-group {
+      margin-bottom: var(--space-3);
+      background: rgba(255, 255, 255, 0.01);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+
+    .control-group:hover {
+      border-color: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .control-label {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .control-value {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--brand);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      background: var(--accent);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--brand);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Preset Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-2);
+    }
+
+    .preset-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .preset-btn:hover:not(:disabled) {
+      border-color: #4b5563;
+      background: var(--surface-hover);
+    }
+
+    .preset-btn.active {
+      border-color: var(--brand);
+      background: rgba(59, 130, 246, 0.14);
+      color: #ffffff;
+    }
+
+    .preset-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .preset-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-3);
+      font-size: 12px;
+    }
+
+    /* Utility Select */
+    .custom-select {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px var(--space-3);
+      border-radius: var(--radius-sm);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .custom-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Modal dialog */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: var(--space-4);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 500px;
+      width: 100%;
+      padding: var(--space-6);
+      box-shadow: var(--shadow);
+    }
+
+    .modal-title {
+      margin: 0 0 var(--space-2) 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .modal-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: var(--space-4);
+    }
+
+    .modal-textarea {
+      width: 100%;
+      height: 150px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 10px;
+      resize: none;
+      margin-bottom: var(--space-4);
+    }
+
+    .modal-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    /* Toast notification */
+    .toast-container {
+      position: fixed;
+      bottom: var(--space-6);
+      right: var(--space-6);
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      transform: translateY(20px);
+      opacity: 0;
+      animation: toastIn 0.3s forwards;
+      pointer-events: auto;
+    }
+
+    @keyframes toastIn {
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Status indicator on strip */
+    .item-edited-badge {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      border: 1px solid var(--surface);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">
+          สตูดิโอแต่งรูปภาพอัจฉริยะ
+          <span class="brand-badge">Voice Pro AI v3.0</span>
+        </h1>
+        <p class="brand-subtitle">หน้าชัดหลังเบลอขั้นสูง • สั่งงานด้วยเสียงและข้อความ • ประมวลผลทีละหลายภาพ • เซฟสูตรแต่งสี</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <input type="file" id="fileInput" class="file-input-hidden" accept="image/*" multiple>
+      <button type="button" class="btn btn-primary" id="uploadBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        อัปโหลดรูปภาพ
+      </button>
+      <button type="button" class="btn btn-secondary" id="compareBtn" disabled>
+        เทียบต้นฉบับ (ค้างไว้)
+      </button>
+      <button type="button" class="btn btn-accent" id="applyAllBtn" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 22h20M12 2v16M8 14l4 4 4-4"/>
+        </svg>
+        ใช้สูตรนี้กับทุกภาพ
+      </button>
+      <button type="button" class="btn btn-secondary" id="resetAllBtn" disabled>
+        รีเซ็ตทั้งหมด
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left: Canvas Preview Stage & Gallery Strip -->
+    <div class="stage-column">
+      
+      <!-- Multi-image Gallery card -->
+      <section class="gallery-card" id="gallerySection" style="display: none;">
+        <div class="gallery-header">
+          <div class="gallery-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+            <span>คอลเลกชันรูปภาพทั้งหมด</span>
+            <span class="gallery-counter" id="galleryCounter">0 รูป</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" id="addMoreBtn">
+              + เพิ่มรูปเพิ่ม
+            </button>
+            <button type="button" class="btn btn-accent" style="padding: 4px 10px; font-size: 11px;" id="batchDownloadBtn">
+              ดาวน์โหลดรูปทั้งหมด
+            </button>
+          </div>
+        </div>
+        <div class="gallery-strip" id="galleryStrip">
+          <!-- Thumbnail list will be generated dynamically -->
+        </div>
+      </section>
+
+      <!-- Canvas Stage -->
+      <section class="stage-card" aria-label="พื้นที่แสดงรูปภาพ">
+        <div class="stage-toolbar">
+          <div class="stage-hint" id="stageHint">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span id="stageHintText">อัปโหลดรูปภาพหนึ่งรูปหรือหลายรูป หรือกดใช้ชุดภาพตัวอย่างเพื่อเริ่มต้นแต่งภาพ</span>
+          </div>
+          <div id="focusCoordLabel">จุดโฟกัส: กึ่งกลางภาพ (50%, 45%)</div>
+        </div>
+
+        <div class="stage-body" id="dropZone">
+          <!-- Empty State -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </div>
+            <h2 class="empty-title">อัปโหลดภาพของคุณเพื่อแต่งภาพ</h2>
+            <p class="empty-desc">
+              แต่งภาพระดับโปรด้วยระบบ สั่งงานด้วยเสียงอัจฉริยะ (พูดเพื่อแต่งรูป) ประมวลผลกลุ่มแบบหลายภาพ และบันทึกสูตรแต่งสีส่วนตัวได้ในที่เดียว
+            </p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" id="emptyUploadBtn">เลือกหนึ่งรูปหรือหลายรูป</button>
+              <button type="button" class="btn btn-secondary" id="samplePortraitBtn">ทดลองด้วยภาพชุดตัวอย่าง (Sample Batch)</button>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="editorCanvas"></canvas>
+            <div class="focus-indicator" id="focusIndicator"></div>
+            <div class="badge-overlay" id="sampleBadge">ชุดภาพตัวอย่างสำหรับทดลอง (Sample Batch)</div>
+            <div class="badge-overlay" id="compareBadge" style="left: auto; right: 12px;">กำลังแสดงภาพต้นฉบับ</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right: Editing Options Panel & Recipe Manager & AI Voice Controller -->
+    <aside class="controls-card" aria-label="ตัวเลือกการแต่งรูป">
+      
+      <!-- AI SMART COMMAND ASSISTANT (NEW FEATURE) -->
+      <div class="ai-assistant-card">
+        <div class="ai-assistant-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="ai-sparkle-icon">✨</span>
+            <h3 style="margin: 0; font-size: 13px; font-weight: 700; color: #fff;">ผู้ช่วย AI สั่งงานด้วยเสียง & พิมพ์สั่ง</h3>
+          </div>
+          <span class="ai-status-indicator" id="aiStatus">พร้อมรับคำสั่ง</span>
+        </div>
+        <div class="ai-input-wrapper">
+          <input type="text" id="aiCommandInput" placeholder="พิมพ์หรือกดปุ่มพูดสั่ง เช่น 'ผิวเนียน ละลายหลัง คมชัด'..." disabled>
+          <button type="button" class="ai-voice-btn" id="aiVoiceBtn" title="คลิกเพื่อพูดคำสั่งแต่งรูปด้วยเสียงภาษาไทย" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v4M8 23h8"/>
+            </svg>
+          </button>
+        </div>
+        <div class="ai-transcript" id="aiTranscript" style="display: none;"></div>
+        <div class="ai-suggestions">
+          <span class="suggestion-tag" data-cmd="ผิวเนียนอมชมพูดวงตาคมชัด">✨ ผิวเนียนชมพูตาโต</span>
+          <span class="suggestion-tag" data-cmd="ละลายหลังเยอะๆ">📸 ละลายหลังเนียน</span>
+          <span class="suggestion-tag" data-cmd="ขอโทนฟิล์มวินเทจ">🎞️ วินเทจฟิล์ม</span>
+          <span class="suggestion-tag" data-cmd="เพิ่มความสว่าง ดึงรายละเอียดเงา">🔆 ดึงไฮไลท์เปิดเงา</span>
+          <span class="suggestion-tag" data-cmd="แต่งฟันขาวและลดรอยคล้ำใต้ตา">🐼 ฟันขาว+ลดใต้ตาดำ</span>
+        </div>
+      </div>
+
+      <nav class="tabs-nav" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="panel-blur">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>
+          </svg>
+          <span>เบลอหลัง</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="panel-sharp">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 22 22 22 12 2"/>
+          </svg>
+          <span>แสงคมชัด</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="panel-face">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+            <line x1="9" y1="9" x2="9.01" y2="9"/>
+            <line x1="15" y1="9" x2="15.01" y2="9"/>
+          </svg>
+          <span>แต่งใบหน้า</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="panel-style">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+          </svg>
+          <span>สูตร & โทนสี</span>
+        </button>
+      </nav>
+
+      <!-- Tab 1: Portrait Blur (หน้าชัดหลังเบลอ) -->
+      <div class="tab-panel active" id="panel-blur" role="tabpanel">
+        <div class="panel-header">
+          <h2 class="panel-title">หน้าชัดหลังเบลอ (Depth Bokeh)</h2>
+          <button type="button" class="link-reset" data-reset-group="blur" disabled>รีเซ็ต</button>
+        </div>
+        <p class="panel-desc">คลิกบนรูปภาพเพื่อเลือกจุดโฟกัส หรือปรับการเบลอไล่ระดับด้านหลัง</p>
+
+        <div class="toggle-row">
+          <span>แสดงวงและจุดโฟกัสบนรูปภาพ</span>
+          <input type="checkbox" id="showFocusRing" checked disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="blurStrength">ระดับความเบลอฉากหลัง</label>
+            <span class="control-value" id="blurStrengthVal">0%</span>
+          </div>
+          <input type="range" id="blurStrength" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="focusRadius">ขนาดพื้นที่ระยะชัด (Focus Zone)</label>
+            <span class="control-value" id="focusRadiusVal">35%</span>
+          </div>
+          <input type="range" id="focusRadius" min="10" max="80" value="35" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="focusFeather">ความนุ่มนวลขอบเบลอ (Feather)</label>
+            <span class="control-value" id="focusFeatherVal">40%</span>
+          </div>
+          <input type="range" id="focusFeather" min="10" max="90" value="40" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label">ความสว่างแสงโบเก้ (Bokeh Highlight)</label>
+            <span class="control-value" id="bokehHighlightVal">0%</span>
+          </div>
+          <input type="range" id="bokehHighlight" min="0" max="100" value="0" disabled>
+        </div>
+      </div>
+
+      <!-- Tab 2: Sharpness, Clarity & Lighting (ปรับแสงละเอียด) -->
+      <div class="tab-panel" id="panel-sharp" role="tabpanel">
+        <div class="panel-header">
+          <h2 class="panel-title">ปรับความคมชัดและมิติแสง</h2>
+          <button type="button" class="link-reset" data-reset-group="sharp" disabled>รีเซ็ต</button>
+        </div>
+        <p class="panel-desc">ปรับรายละเอียดความคมชัดและควบคุมแสงเงาเพื่อเน้นส่วนลึกของภาพ</p>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="sharpenAmount">ความคมชัดขอบภาพ (Sharpen)</label>
+            <span class="control-value" id="sharpenAmountVal">0%</span>
+          </div>
+          <input type="range" id="sharpenAmount" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="clarityAmount">มิติรายละเอียดส่วนกลาง (Clarity)</label>
+            <span class="control-value" id="clarityAmountVal">0%</span>
+          </div>
+          <input type="range" id="clarityAmount" min="-50" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="brightnessAmount">ความสว่างพื้นฐาน (Exposure)</label>
+            <span class="control-value" id="brightnessAmountVal">0</span>
+          </div>
+          <input type="range" id="brightnessAmount" min="-50" max="50" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="contrastAmount">คอนทราสต์ (Contrast)</label>
+            <span class="control-value" id="contrastAmountVal">0</span>
+          </div>
+          <input type="range" id="contrastAmount" min="-50" max="50" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="highlightsAmount">ดึงรายละเอียดไฮไลท์ (Highlights)</label>
+            <span class="control-value" id="highlightsAmountVal">0</span>
+          </div>
+          <input type="range" id="highlightsAmount" min="-50" max="50" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="shadowsAmount">เปิดรายละเอียดเงา (Shadows)</label>
+            <span class="control-value" id="shadowsAmountVal">0</span>
+          </div>
+          <input type="range" id="shadowsAmount" min="-50" max="50" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="glowAmount">เอฟเฟกต์ภาพฟุ้งละมุน (Soft Glow)</label>
+            <span class="control-value" id="glowAmountVal">0%</span>
+          </div>
+          <input type="range" id="glowAmount" min="0" max="100" value="0" disabled>
+        </div>
+      </div>
+
+      <!-- Tab 3: Face Retouch (แต่งใบหน้าละเอียด) -->
+      <div class="tab-panel" id="panel-face" role="tabpanel">
+        <div class="panel-header">
+          <h2 class="panel-title">แต่งผิวและปรับใบหน้าเฉพาะจุด</h2>
+          <button type="button" class="link-reset" data-reset-group="face" disabled>รีเซ็ต</button>
+        </div>
+        <p class="panel-desc">ฟิลเตอร์อัจฉริยะปรับใช้เฉพาะจุดรอบแกนและจุดโฟกัสวัตถุ</p>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="skinSmooth">ผิวเนียนนุ่มนวล (Skin Smooth)</label>
+            <span class="control-value" id="skinSmoothVal">0%</span>
+          </div>
+          <input type="range" id="skinSmooth" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="skinBright">ผิวสว่างใส (Skin Brighten)</label>
+            <span class="control-value" id="skinBrightVal">0%</span>
+          </div>
+          <input type="range" id="skinBright" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="faceWarmth">แก้มอมชมพูธรรมชาติ</label>
+            <span class="control-value" id="faceWarmthVal">0%</span>
+          </div>
+          <input type="range" id="faceWarmth" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="faceSlim">ปรับโครงรูปหน้าเรียว (Face Slim)</label>
+            <span class="control-value" id="faceSlimVal">0%</span>
+          </div>
+          <input type="range" id="faceSlim" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="eyePop">จุดประกายและแววตา (Eye Sparkle)</label>
+            <span class="control-value" id="eyePopVal">0%</span>
+          </div>
+          <input type="range" id="eyePop" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="teethWhitening">ฟันขาวใสสว่าง (Teeth Whitening)</label>
+            <span class="control-value" id="teethWhiteningVal">0%</span>
+          </div>
+          <input type="range" id="teethWhitening" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="underEyeBright">ลดรอยคล้ำใต้ดวงตา (Anti-Dark Circle)</label>
+            <span class="control-value" id="underEyeBrightVal">0%</span>
+          </div>
+          <input type="range" id="underEyeBright" min="0" max="100" value="0" disabled>
+        </div>
+      </div>
+
+      <!-- Tab 4: Styles, Recipes & Colors (สูตรสำเร็จรูปและโทนสี) -->
+      <div class="tab-panel" id="panel-style" role="tabpanel">
+        
+        <!-- SAVE RECIPES SECTION -->
+        <div class="custom-presets-section">
+          <div class="presets-sub-title">
+            <span>สูตรแต่งรูปของฉัน (My Presets)</span>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="link-reset" style="padding: 0; font-size: 11px;" id="exportPresetBtn">
+                ส่งออกสูตร
+              </button>
+              <button type="button" class="link-reset" style="padding: 0; font-size: 11px;" id="importPresetBtn">
+                นำเข้าสูตร
+              </button>
+            </div>
+          </div>
+          
+          <div class="custom-presets-list" id="customPresetsList">
+            <span style="color: var(--muted); font-size: 11px; padding: var(--space-1) 0; display: block;" id="noPresetsHint">
+              ยังไม่มีสูตรแต่งภาพที่คุณเซฟไว้
+            </span>
+          </div>
+          
+          <div class="preset-composer">
+            <input type="text" id="newPresetName" placeholder="ตั้งชื่อสูตรของคุณ เช่น คาเฟ่อุ่น..." disabled>
+            <button type="button" class="btn btn-primary" id="savePresetBtn" style="padding: 6px 10px; font-size: 11px;" disabled>
+              เซฟสูตรนี้
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-header">
+          <h2 class="panel-title">ฟิลเตอร์ด่วน 8 สไตล์</h2>
+          <button type="button" class="link-reset" data-reset-group="style" disabled>รีเซ็ต</button>
+        </div>
+
+        <div class="control-group">
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" class="preset-btn active" data-preset="normal" disabled>
+              <span>ธรรมชาติ (Original)</span>
+              <span class="preset-swatch" style="background: #94a3b8;"></span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="portraitPro" disabled>
+              <span>พอร์ตเทรตหน้าชัด</span>
+              <span class="preset-swatch" style="background: #3b82f6;"></span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="softBeauty" disabled>
+              <span>บิวตี้ผิวใสละมุน</span>
+              <span class="preset-swatch" style="background: #f472b6;"></span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="hdrCrisp" disabled>
+              <span>คมชัดลึก (HDR Crisp)</span>
+              <span class="preset-swatch" style="background: #10b981;"></span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="warmGlow" disabled>
+              <span>โทนอุ่นละมุน (Golden)</span>
+              <span class="preset-swatch" style="background: #f59e0b;"></span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="coolStudio" disabled>
+              <span>คูลสตูดิโอ (Cool)</span>
+              <span class="preset-swatch" style="background: #06b6d4;"></span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="vintageFilm" disabled>
+              <span>ฟิล์มวินเทจ (Film)</span>
+              <span class="preset-swatch" style="background: #d97706;"></span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="monoClassic" disabled>
+              <span>ขาวดำคลาสสิก (B&W)</span>
+              <span class="preset-swatch" style="background: #e5e7eb;"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-header" style="margin-top: 16px;">
+          <h2 class="panel-title">เกลี่ยโทนสีและแต่งมูดรูปภาพ</h2>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="saturationAmount">ความอิ่มสีเข้มข้น (Saturation)</label>
+            <span class="control-value" id="saturationAmountVal">0</span>
+          </div>
+          <input type="range" id="saturationAmount" min="-100" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="vibranceAmount">ความสดใสสีธรรมชาติ (Vibrance)</label>
+            <span class="control-value" id="vibranceAmountVal">0</span>
+          </div>
+          <input type="range" id="vibranceAmount" min="-100" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="tempAmount">อุณหภูมิสี (Warm / Cool)</label>
+            <span class="control-value" id="tempAmountVal">0</span>
+          </div>
+          <input type="range" id="tempAmount" min="-50" max="50" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="tintAmount">สีเหลือบสีย้อม (Tint Green/Pink)</label>
+            <span class="control-value" id="tintAmountVal">0</span>
+          </div>
+          <input type="range" id="tintAmount" min="-50" max="50" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="vignetteAmount">ระดับขอบมืดเน้นจุดสนใจ (Vignette)</label>
+            <span class="control-value" id="vignetteAmountVal">0%</span>
+          </div>
+          <input type="range" id="vignetteAmount" min="0" max="100" value="0" disabled>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label class="control-label" for="filmGrainAmount">ระดับเกรนเนื้อฟิล์ม (Film Grain)</label>
+            <span class="control-value" id="filmGrainAmountVal">0%</span>
+          </div>
+          <input type="range" id="filmGrainAmount" min="0" max="100" value="0" disabled>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Export/Import Presets Dialog -->
+  <div class="modal-overlay" id="presetModal">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle">ส่งออกสูตรแต่งรูปภาพ</h3>
+      <p class="modal-desc" id="modalDesc">คัดลอกรหัสข้อความนี้ไว้ แล้วนำไปเปิดใช้งานเพื่อนำเข้าสูตรภายหลังได้ทุกเครื่อง</p>
+      <textarea class="modal-textarea" id="modalTextarea" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">ปิดหน้าต่าง</button>
+        <button type="button" class="btn btn-primary" id="modalActionBtn">คัดลอกข้อความ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (function () {
+      // DOM Elements
+      const fileInput = document.getElementById('fileInput');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const addMoreBtn = document.getElementById('addMoreBtn');
+      const emptyUploadBtn = document.getElementById('emptyUploadBtn');
+      const samplePortraitBtn = document.getElementById('samplePortraitBtn');
+      const compareBtn = document.getElementById('compareBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const applyAllBtn = document.getElementById('applyAllBtn');
+      const batchDownloadBtn = document.getElementById('batchDownloadBtn');
+
+      const gallerySection = document.getElementById('gallerySection');
+      const galleryStrip = document.getElementById('galleryStrip');
+      const galleryCounter = document.getElementById('galleryCounter');
+
+      const emptyState = document.getElementById('emptyState');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+      const editorCanvas = document.getElementById('editorCanvas');
+      const ctx = editorCanvas.getContext('2d', { willReadFrequently: true });
+      const focusIndicator = document.getElementById('focusIndicator');
+      const sampleBadge = document.getElementById('sampleBadge');
+      const compareBadge = document.getElementById('compareBadge');
+      const stageHintText = document.getElementById('stageHintText');
+      const focusCoordLabel = document.getElementById('focusCoordLabel');
+      const dropZone = document.getElementById('dropZone');
+
+      // Preset saving elements
+      const newPresetName = document.getElementById('newPresetName');
+      const savePresetBtn = document.getElementById('savePresetBtn');
+      const customPresetsList = document.getElementById('customPresetsList');
+      const noPresetsHint = document.getElementById('noPresetsHint');
+      const exportPresetBtn = document.getElementById('exportPresetBtn');
+      const importPresetBtn = document.getElementById('importPresetBtn');
+
+      // AI Speech/Text Elements
+      const aiCommandInput = document.getElementById('aiCommandInput');
+      const aiVoiceBtn = document.getElementById('aiVoiceBtn');
+      const aiStatus = document.getElementById('aiStatus');
+      const aiTranscript = document.getElementById('aiTranscript');
+      const suggestionTags = document.querySelectorAll('.suggestion-tag');
+
+      // Modals
+      const presetModal = document.getElementById('presetModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const modalTextarea = document.getElementById('modalTextarea');
+      const modalCancelBtn = document.getElementById('modalCancelBtn');
+      const modalActionBtn = document.getElementById('modalActionBtn');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // Offscreen buffers
+      const srcCanvas = document.createElement('canvas');
+      const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      const workCanvas = document.createElement('canvas');
+      const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+      const blurCanvas = document.createElement('canvas');
+      const blurCtx = blurCanvas.getContext('2d');
+      const smoothCanvas = document.createElement('canvas');
+      const smoothCtx = smoothCanvas.getContext('2d');
+
+      // Application State
+      let imagesList = []; // elements: { id, name, img (HTMLImageElement), focusX, focusY, isSample, isEdited, settings }
+      let activeImageIndex = -1;
+      let isComparing = false;
+      let renderQueued = false;
+      let customPresets = []; // user-defined presets
+
+      const defaultSettings = {
+        // Blur
+        blurStrength: 0,
+        focusRadius: 35,
+        focusFeather: 40,
+        bokehHighlight: 0,
+        showFocusRing: true,
+        // Sharp / Light
+        sharpenAmount: 0,
+        clarityAmount: 0,
+        contrastAmount: 0,
+        brightnessAmount: 0,
+        highlightsAmount: 0,
+        shadowsAmount: 0,
+        glowAmount: 0,
+        // Face
+        skinSmooth: 0,
+        skinBright: 0,
+        faceWarmth: 0,
+        faceSlim: 0,
+        eyePop: 0,
+        teethWhitening: 0,
+        underEyeBright: 0,
+        // Style
+        preset: 'normal',
+        saturationAmount: 0,
+        vibranceAmount: 0,
+        tempAmount: 0,
+        tintAmount: 0,
+        vignetteAmount: 0,
+        filmGrainAmount: 0
+      };
+
+      // Sliders Map for sync & handling
+      const sliderIds = [
+        { id: 'blurStrength', unit: '%' },
+        { id: 'focusRadius', unit: '%' },
+        { id: 'focusFeather', unit: '%' },
+        { id: 'bokehHighlight', unit: '%' },
+        { id: 'sharpenAmount', unit: '%' },
+        { id: 'clarityAmount', unit: '%' },
+        { id: 'contrastAmount', unit: '' },
+        { id: 'brightnessAmount', unit: '' },
+        { id: 'highlightsAmount', unit: '' },
+        { id: 'shadowsAmount', unit: '' },
+        { id: 'glowAmount', unit: '%' },
+        { id: 'skinSmooth', unit: '%' },
+        { id: 'skinBright', unit: '%' },
+        { id: 'faceWarmth', unit: '%' },
+        { id: 'faceSlim', unit: '%' },
+        { id: 'eyePop', unit: '%' },
+        { id: 'teethWhitening', unit: '%' },
+        { id: 'underEyeBright', unit: '%' },
+        { id: 'saturationAmount', unit: '' },
+        { id: 'vibranceAmount', unit: '' },
+        { id: 'tempAmount', unit: '' },
+        { id: 'tintAmount', unit: '' },
+        { id: 'vignetteAmount', unit: '%' },
+        { id: 'filmGrainAmount', unit: '%' }
+      ];
+
+      const showFocusRingEl = document.getElementById('showFocusRing');
+      const presetButtons = document.querySelectorAll('.preset-btn');
+      const resetGroupButtons = document.querySelectorAll('.link-reset');
+
+      // Tabs Navigation
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+          tabButtons.forEach((b) => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          tabPanels.forEach((p) => {
+            p.classList.toggle('active', p.id === targetId);
+          });
+          updateFocusIndicatorUI();
+        });
+      });
+
+      // Load saved custom presets from LocalStorage
+      try {
+        const saved = localStorage.getItem('photo_studio_custom_presets');
+        if (saved) {
+          customPresets = JSON.parse(saved);
+          renderCustomPresetsUI();
+        }
+      } catch (e) {
+        console.warn("Could not read presets from localStorage", e);
+      }
+
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast`;
+        if (type === 'success') {
+          toast.style.borderLeftColor = 'var(--success)';
+        } else if (type === 'error') {
+          toast.style.borderLeftColor = '#ef4444';
+        }
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.animation = 'none';
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      // Enable / Disable UI Controls
+      function setControlsEnabled(enabled) {
+        sliderIds.forEach(({ id }) => {
+          document.getElementById(id).disabled = !enabled;
+        });
+        showFocusRingEl.disabled = !enabled;
+        presetButtons.forEach((b) => (b.disabled = !enabled));
+        resetGroupButtons.forEach((b) => (b.disabled = !enabled));
+        compareBtn.disabled = !enabled;
+        resetAllBtn.disabled = !enabled;
+        applyAllBtn.disabled = !enabled;
+        newPresetName.disabled = !enabled;
+        savePresetBtn.disabled = !enabled;
+        aiCommandInput.disabled = !enabled;
+        aiVoiceBtn.disabled = !enabled;
+      }
+
+      // Sync UI from the active image's settings
+      function syncUIFromActiveImage() {
+        if (activeImageIndex === -1) return;
+        const currentSettings = imagesList[activeImageIndex].settings;
+
+        sliderIds.forEach(({ id, unit }) => {
+          const input = document.getElementById(id);
+          const valSpan = document.getElementById(id + 'Val');
+          input.value = currentSettings[id];
+          valSpan.textContent = (currentSettings[id] > 0 ? '+' : '') + currentSettings[id] + unit;
+        });
+        showFocusRingEl.checked = currentSettings.showFocusRing;
+        presetButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-preset') === currentSettings.preset);
+        });
+        updateFocusIndicatorUI();
+        updateFocusCoordText();
+      }
+
+      // Attach slider events
+      sliderIds.forEach(({ id, unit }) => {
+        const input = document.getElementById(id);
+        const valSpan = document.getElementById(id + 'Val');
+        input.addEventListener('input', () => {
+          if (activeImageIndex === -1) return;
+          const currentSettings = imagesList[activeImageIndex].settings;
+          currentSettings[id] = Number(input.value);
+          valSpan.textContent = (currentSettings[id] > 0 ? '+' : '') + currentSettings[id] + unit;
+          
+          // Mark active image as edited
+          imagesList[activeImageIndex].isEdited = true;
+          markThumbnailEdited(activeImageIndex);
+
+          if (id === 'focusRadius') {
+            updateFocusIndicatorUI();
+          }
+          requestRender();
+        });
+      });
+
+      showFocusRingEl.addEventListener('change', () => {
+        if (activeImageIndex === -1) return;
+        imagesList[activeImageIndex].settings.showFocusRing = showFocusRingEl.checked;
+        updateFocusIndicatorUI();
+      });
+
+      // Presets Configuration (Advanced & Expanded settings)
+      const presetDefinitions = {
+        normal: {
+          blurStrength: 0,
+          bokehHighlight: 0,
+          sharpenAmount: 0,
+          clarityAmount: 0,
+          contrastAmount: 0,
+          brightnessAmount: 0,
+          highlightsAmount: 0,
+          shadowsAmount: 0,
+          glowAmount: 0,
+          skinSmooth: 0,
+          skinBright: 0,
+          faceWarmth: 0,
+          faceSlim: 0,
+          eyePop: 0,
+          teethWhitening: 0,
+          underEyeBright: 0,
+          saturationAmount: 0,
+          vibranceAmount: 0,
+          tempAmount: 0,
+          tintAmount: 0,
+          vignetteAmount: 0,
+          filmGrainAmount: 0
+        },
+        portraitPro: {
+          blurStrength: 65,
+          focusRadius: 34,
+          focusFeather: 45,
+          bokehHighlight: 30,
+          sharpenAmount: 35,
+          clarityAmount: 15,
+          contrastAmount: 8,
+          brightnessAmount: 4,
+          highlightsAmount: -10,
+          shadowsAmount: 15,
+          glowAmount: 15,
+          skinSmooth: 45,
+          skinBright: 25,
+          faceWarmth: 20,
+          faceSlim: 15,
+          eyePop: 40,
+          teethWhitening: 30,
+          underEyeBright: 35,
+          saturationAmount: 8,
+          vibranceAmount: 12,
+          tempAmount: 6,
+          tintAmount: 2,
+          vignetteAmount: 25,
+          filmGrainAmount: 0
+        },
+        softBeauty: {
+          blurStrength: 45,
+          focusRadius: 38,
+          focusFeather: 55,
+          bokehHighlight: 50,
+          sharpenAmount: 15,
+          clarityAmount: -10,
+          contrastAmount: -6,
+          brightnessAmount: 12,
+          highlightsAmount: -15,
+          shadowsAmount: 20,
+          glowAmount: 40,
+          skinSmooth: 75,
+          skinBright: 50,
+          faceWarmth: 40,
+          faceSlim: 30,
+          eyePop: 35,
+          teethWhitening: 60,
+          underEyeBright: 60,
+          saturationAmount: 6,
+          vibranceAmount: 20,
+          tempAmount: 10,
+          tintAmount: 12,
+          vignetteAmount: 10,
+          filmGrainAmount: 0
+        },
+        hdrCrisp: {
+          blurStrength: 0,
+          bokehHighlight: 0,
+          sharpenAmount: 80,
+          clarityAmount: 70,
+          contrastAmount: 18,
+          brightnessAmount: 2,
+          highlightsAmount: -25,
+          shadowsAmount: 35,
+          glowAmount: 5,
+          skinSmooth: 0,
+          skinBright: 0,
+          faceWarmth: 0,
+          faceSlim: 0,
+          eyePop: 35,
+          teethWhitening: 10,
+          underEyeBright: 10,
+          saturationAmount: 18,
+          vibranceAmount: 25,
+          tempAmount: -4,
+          tintAmount: -6,
+          vignetteAmount: 30,
+          filmGrainAmount: 25
+        },
+        warmGlow: {
+          blurStrength: 35,
+          focusRadius: 40,
+          focusFeather: 50,
+          bokehHighlight: 45,
+          sharpenAmount: 20,
+          clarityAmount: 10,
+          contrastAmount: 6,
+          brightnessAmount: 8,
+          highlightsAmount: -10,
+          shadowsAmount: 12,
+          glowAmount: 25,
+          skinSmooth: 30,
+          skinBright: 25,
+          faceWarmth: 35,
+          faceSlim: 10,
+          eyePop: 20,
+          teethWhitening: 20,
+          underEyeBright: 20,
+          saturationAmount: 16,
+          vibranceAmount: 18,
+          tempAmount: 32,
+          tintAmount: 4,
+          vignetteAmount: 18,
+          filmGrainAmount: 10
+        },
+        coolStudio: {
+          blurStrength: 30,
+          focusRadius: 32,
+          focusFeather: 40,
+          bokehHighlight: 25,
+          sharpenAmount: 35,
+          clarityAmount: 25,
+          contrastAmount: 12,
+          brightnessAmount: 4,
+          highlightsAmount: 5,
+          shadowsAmount: 5,
+          glowAmount: 15,
+          skinSmooth: 25,
+          skinBright: 30,
+          faceWarmth: -10,
+          faceSlim: 15,
+          eyePop: 30,
+          teethWhitening: 45,
+          underEyeBright: 40,
+          saturationAmount: -12,
+          vibranceAmount: 10,
+          tempAmount: -28,
+          tintAmount: -12,
+          vignetteAmount: 22,
+          filmGrainAmount: 5
+        },
+        vintageFilm: {
+          blurStrength: 25,
+          focusRadius: 45,
+          focusFeather: 60,
+          bokehHighlight: 60,
+          sharpenAmount: 10,
+          clarityAmount: -15,
+          contrastAmount: -10,
+          brightnessAmount: 6,
+          highlightsAmount: -20,
+          shadowsAmount: 24,
+          glowAmount: 35,
+          skinSmooth: 20,
+          skinBright: 10,
+          faceWarmth: 20,
+          faceSlim: 0,
+          eyePop: 10,
+          teethWhitening: 10,
+          underEyeBright: 15,
+          saturationAmount: -25,
+          vibranceAmount: 12,
+          tempAmount: 24,
+          tintAmount: 18,
+          vignetteAmount: 45,
+          filmGrainAmount: 45
+        },
+        monoClassic: {
+          blurStrength: 40,
+          focusRadius: 35,
+          focusFeather: 45,
+          bokehHighlight: 20,
+          sharpenAmount: 50,
+          clarityAmount: 45,
+          contrastAmount: 25,
+          brightnessAmount: 4,
+          highlightsAmount: -15,
+          shadowsAmount: 20,
+          glowAmount: 20,
+          skinSmooth: 20,
+          skinBright: 15,
+          faceWarmth: 0,
+          faceSlim: 10,
+          eyePop: 35,
+          teethWhitening: 20,
+          underEyeBright: 20,
+          saturationAmount: -100,
+          vibranceAmount: -100,
+          tempAmount: 0,
+          tintAmount: 0,
+          vignetteAmount: 35,
+          filmGrainAmount: 15
+        }
+      };
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (activeImageIndex === -1) return;
+          const presetKey = btn.getAttribute('data-preset');
+          applyPresetToActiveImage(presetKey);
+        });
+      });
+
+      function applyPresetToActiveImage(presetKey) {
+        if (activeImageIndex === -1) return;
+        const p = presetDefinitions[presetKey];
+        if (!p) return;
+
+        const currentSettings = imagesList[activeImageIndex].settings;
+        currentSettings.preset = presetKey;
+        Object.keys(p).forEach((k) => {
+          currentSettings[k] = p[k];
+        });
+
+        imagesList[activeImageIndex].isEdited = true;
+        markThumbnailEdited(activeImageIndex);
+        syncUIFromActiveImage();
+        requestRender();
+      }
+
+      // Reset individual groups
+      resetGroupButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (activeImageIndex === -1) return;
+          const group = btn.getAttribute('data-reset-group');
+          const currentSettings = imagesList[activeImageIndex].settings;
+
+          if (group === 'blur') {
+            currentSettings.blurStrength = defaultSettings.blurStrength;
+            currentSettings.focusRadius = defaultSettings.focusRadius;
+            currentSettings.focusFeather = defaultSettings.focusFeather;
+            currentSettings.bokehHighlight = defaultSettings.bokehHighlight;
+          } else if (group === 'sharp') {
+            currentSettings.sharpenAmount = defaultSettings.sharpenAmount;
+            currentSettings.clarityAmount = defaultSettings.clarityAmount;
+            currentSettings.contrastAmount = defaultSettings.contrastAmount;
+            currentSettings.brightnessAmount = defaultSettings.brightnessAmount;
+            currentSettings.highlightsAmount = defaultSettings.highlightsAmount;
+            currentSettings.shadowsAmount = defaultSettings.shadowsAmount;
+            currentSettings.glowAmount = defaultSettings.glowAmount;
+          } else if (group === 'face') {
+            currentSettings.skinSmooth = defaultSettings.skinSmooth;
+            currentSettings.skinBright = defaultSettings.skinBright;
+            currentSettings.faceWarmth = defaultSettings.faceWarmth;
+            currentSettings.faceSlim = defaultSettings.faceSlim;
+            currentSettings.eyePop = defaultSettings.eyePop;
+            currentSettings.teethWhitening = defaultSettings.teethWhitening;
+            currentSettings.underEyeBright = defaultSettings.underEyeBright;
+          } else if (group === 'style') {
+            currentSettings.preset = 'normal';
+            currentSettings.saturationAmount = defaultSettings.saturationAmount;
+            currentSettings.vibranceAmount = defaultSettings.vibranceAmount;
+            currentSettings.tempAmount = defaultSettings.tempAmount;
+            currentSettings.tintAmount = defaultSettings.tintAmount;
+            currentSettings.vignetteAmount = defaultSettings.vignetteAmount;
+            currentSettings.filmGrainAmount = defaultSettings.filmGrainAmount;
+          }
+
+          syncUIFromActiveImage();
+          requestRender();
+        });
+      });
+
+      // Reset All settings of active image
+      resetAllBtn.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        imagesList[activeImageIndex].settings = Object.assign({}, defaultSettings);
+        imagesList[activeImageIndex].focusX = 0.5;
+        imagesList[activeImageIndex].focusY = 0.44;
+        imagesList[activeImageIndex].isEdited = false;
+        
+        markThumbnailEdited(activeImageIndex, false);
+        syncUIFromActiveImage();
+        requestRender();
+        showToast('รีเซ็ตการตั้งค่ารูปนี้เป็นค่าเริ่มต้นแล้ว');
+      });
+
+      // Batch Apply Settings to All Images (ใช้สูตรนี้กับทุกรูป)
+      applyAllBtn.addEventListener('click', () => {
+        if (activeImageIndex === -1 || imagesList.length <= 1) return;
+        const srcSettings = Object.assign({}, imagesList[activeImageIndex].settings);
+        const srcFocusX = imagesList[activeImageIndex].focusX;
+        const srcFocusY = imagesList[activeImageIndex].focusY;
+
+        imagesList.forEach((item, index) => {
+          if (index !== activeImageIndex) {
+            item.settings = Object.assign({}, srcSettings);
+            // Also copy focus point so that bokeh and face-retouch line up similarly
+            item.focusX = srcFocusX;
+            item.focusY = srcFocusY;
+            item.isEdited = true;
+            markThumbnailEdited(index);
+          }
+        });
+
+        showToast(`นำสูตรแต่งรูปไปปรับใช้กับภาพอื่นจำนวน ${imagesList.length - 1} ภาพเรียบร้อยแล้ว`, 'success');
+        requestRender();
+      });
+
+      // Saving Custom Recipes / Presets
+      savePresetBtn.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        const name = newPresetName.value.trim();
+        if (!name) {
+          showToast('กรุณากรอกชื่อสูตรเพื่อบันทึก', 'error');
+          return;
+        }
+
+        const activeSettings = Object.assign({}, imagesList[activeImageIndex].settings);
+        // Exclude UI state from preset
+        delete activeSettings.preset;
+
+        // Check if name already exists to override
+        const existingIdx = customPresets.findIndex(p => p.name === name);
+        if (existingIdx !== -1) {
+          customPresets[existingIdx].settings = activeSettings;
+          showToast(`บันทึกทับสูตร "${name}" เรียบร้อยแล้ว`, 'success');
+        } else {
+          customPresets.push({ name, settings: activeSettings });
+          showToast(`บันทึกสูตรแต่งรูป "${name}" ใหม่แล้ว`, 'success');
+        }
+
+        newPresetName.value = '';
+        saveCustomPresetsToStorage();
+        renderCustomPresetsUI();
+      });
+
+      function saveCustomPresetsToStorage() {
+        try {
+          localStorage.setItem('photo_studio_custom_presets', JSON.stringify(customPresets));
+        } catch (e) {
+          console.warn("Could not save to localStorage", e);
+        }
+      }
+
+      function renderCustomPresetsUI() {
+        // Clear previous except the default hint
+        customPresetsList.innerHTML = '';
+        if (customPresets.length === 0) {
+          customPresetsList.appendChild(noPresetsHint);
+          return;
+        }
+
+        customPresets.forEach((preset, index) => {
+          const chip = document.createElement('div');
+          chip.className = 'custom-preset-chip';
+          chip.title = 'คลิกเพื่อดาวน์โหลดหรือเรียกสูตรนี้มาใช้';
+          
+          const titleSpan = document.createElement('span');
+          titleSpan.textContent = preset.name;
+          titleSpan.addEventListener('click', () => {
+            if (activeImageIndex === -1) {
+              showToast('กรุณาอัปโหลดรูปภาพก่อนใช้สูตรแต่งรูป', 'info');
+              return;
+            }
+            // Apply preset
+            imagesList[activeImageIndex].settings = Object.assign({}, defaultSettings, preset.settings);
+            imagesList[activeImageIndex].isEdited = true;
+            markThumbnailEdited(activeImageIndex);
+            
+            // Deactivate standard presets visual state
+            presetButtons.forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.custom-preset-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+
+            syncUIFromActiveImage();
+            requestRender();
+            showToast(`เปิดใช้งานสูตร "${preset.name}" แล้ว`);
+          });
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'delete-preset-btn';
+          deleteBtn.innerHTML = '&#x2715;';
+          deleteBtn.title = 'ลบสูตรนี้';
+          deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (confirm(`คุณต้องการลบสูตรแต่งภาพ "${preset.name}" ใช่หรือไม่?`)) {
+              customPresets.splice(index, 1);
+              saveCustomPresetsToStorage();
+              renderCustomPresetsUI();
+              showToast('ลบสูตรแต่งภาพแล้ว');
+            }
+          });
+
+          chip.appendChild(titleSpan);
+          chip.appendChild(deleteBtn);
+          customPresetsList.appendChild(chip);
+        });
+      }
+
+      // Export Presets JSON
+      exportPresetBtn.addEventListener('click', () => {
+        if (customPresets.length === 0) {
+          showToast('คุณยังไม่มีสูตรแต่งภาพให้ส่งออก', 'info');
+          return;
+        }
+        modalTitle.textContent = 'ส่งออกสูตรแต่งรูปภาพ (Export Presets)';
+        modalDesc.textContent = 'คัดลอกรหัสข้อความ JSON นี้เพื่อนำไปบันทึกเก็บไว้หรือนำเข้าในโปรแกรมแต่งรูปภาพอื่น';
+        modalTextarea.value = JSON.stringify(customPresets, null, 2);
+        modalTextarea.readOnly = true;
+        modalActionBtn.textContent = 'คัดลอกรหัสสูตร';
+        modalActionBtn.style.display = 'inline-flex';
+        presetModal.classList.add('active');
+      });
+
+      // Import Presets JSON
+      importPresetBtn.addEventListener('click', () => {
+        modalTitle.textContent = 'นำเข้าสูตรแต่งรูปภาพ (Import Presets)';
+        modalDesc.textContent = 'วางรหัสข้อความ JSON ของสูตรแต่งภาพที่เคยส่งออกไว้ที่นี่ แล้วกดยืนยัน';
+        modalTextarea.value = '';
+        modalTextarea.readOnly = false;
+        modalTextarea.placeholder = 'วางรหัสสูตร JSON ตรงนี้...';
+        modalActionBtn.textContent = 'ยืนยันนำเข้าสูตร';
+        modalActionBtn.style.display = 'inline-flex';
+        presetModal.classList.add('active');
+      });
+
+      modalCancelBtn.addEventListener('click', () => {
+        presetModal.classList.remove('active');
+      });
+
+      modalActionBtn.addEventListener('click', () => {
+        if (modalTextarea.readOnly) {
+          // Copy operation
+          modalTextarea.select();
+          try {
+            document.execCommand('copy');
+            showToast('คัดลอกรหัสสูตรสำเร็จแล้ว!', 'success');
+          } catch (e) {
+            showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากด Ctrl+C เพื่อคัดลอกเอง', 'error');
+          }
+          presetModal.classList.remove('active');
+        } else {
+          // Import operation
+          const text = modalTextarea.value.trim();
+          if (!text) return;
+          try {
+            const imported = JSON.parse(text);
+            if (Array.isArray(imported)) {
+              // Simple validation
+              const valid = imported.every(p => p.name && p.settings);
+              if (valid) {
+                // Merge
+                imported.forEach(imp => {
+                  const existingIdx = customPresets.findIndex(x => x.name === imp.name);
+                  if (existingIdx !== -1) {
+                    customPresets[existingIdx] = imp;
+                  } else {
+                    customPresets.push(imp);
+                  }
+                });
+                saveCustomPresetsToStorage();
+                renderCustomPresetsUI();
+                showToast(`นำเข้าสูตรแต่งภาพสำเร็จจำนวน ${imported.length} สูตร!`, 'success');
+                presetModal.classList.remove('active');
+              } else {
+                showToast('รูปแบบสูตรไม่ถูกต้อง กรุณาใช้โค้ดที่ถูกต้องจากเมนูส่งออก', 'error');
+              }
+            } else {
+              showToast('ข้อมูลต้องเป็นรูปแบบแผงรายการสูตร (Array)', 'error');
+            }
+          } catch (e) {
+            showToast('รหัสสูตรไม่ถูกต้อง ไม่สามารถถอดรหัส JSON ได้', 'error');
+          }
+        }
+      });
+
+      // AI Speech Recognition & Parsing Logic
+      let recognition = null;
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRec();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'th-TH'; // default Thai speech
+
+        recognition.onstart = () => {
+          aiStatus.textContent = 'กำลังฟังคำสั่งเสียงของคุณ...';
+          aiStatus.classList.add('listening');
+          aiVoiceBtn.classList.add('active');
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          aiTranscript.style.display = 'block';
+          aiTranscript.innerHTML = `<strong>คุณสั่งว่า:</strong> "${transcript}"`;
+          aiCommandInput.value = transcript;
+          processAICommand(transcript);
+        };
+
+        recognition.onerror = (event) => {
+          console.error('Speech recognition error', event);
+          showToast('ไม่สามารถจับสัญญาณเสียงได้ หรือไม่ได้เปิดสิทธิ์ไมโครโฟน', 'error');
+          aiStatus.textContent = 'เกิดข้อผิดพลาด';
+          aiStatus.classList.remove('listening');
+          aiVoiceBtn.classList.remove('active');
+        };
+
+        recognition.onend = () => {
+          aiStatus.textContent = 'พร้อมรับคำสั่ง';
+          aiStatus.classList.remove('listening');
+          aiVoiceBtn.classList.remove('active');
+        };
+      } else {
+        aiVoiceBtn.title = 'อุปกรณ์/เบราว์เซอร์นี้ไม่รองรับระบบเสียง กรุณาใช้วิธีพิมพ์สั่งงานแทน';
+      }
+
+      aiVoiceBtn.addEventListener('click', () => {
+        if (!recognition) {
+          showToast('เบราว์เซอร์นี้ไม่รองรับระบบสั่งด้วยเสียง กรุณาพิมพ์สั่งงานในกล่องข้อความแทนได้เลยครับ', 'info');
+          return;
+        }
+        try {
+          recognition.start();
+        } catch (e) {
+          recognition.stop();
+        }
+      });
+
+      // Handle typed commands on Enter
+      aiCommandInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const text = aiCommandInput.value.trim();
+          if (text) {
+            aiTranscript.style.display = 'block';
+            aiTranscript.innerHTML = `<strong>รันคำสั่ง:</strong> "${text}"`;
+            processAICommand(text);
+          }
+        }
+      });
+
+      // Click on suggestions
+      suggestionTags.forEach(tag => {
+        tag.addEventListener('click', () => {
+          const cmd = tag.getAttribute('data-cmd');
+          aiCommandInput.value = cmd;
+          aiTranscript.style.display = 'block';
+          aiTranscript.innerHTML = `<strong>รันคำสั่งพรีเซ็ต:</strong> "${cmd}"`;
+          processAICommand(cmd);
+        });
+      });
+
+      // NATURAL LANGUAGE PARSING ENGINE FOR PHOTO RETOUCHING
+      function processAICommand(text) {
+        if (activeImageIndex === -1) {
+          showToast('กรุณาอัปโหลดหรือเลือกรูปภาพก่อนใช้ผู้ช่วย AI', 'info');
+          return;
+        }
+        const cleanText = text.toLowerCase();
+        let feedbackMessages = [];
+        const currentSettings = imagesList[activeImageIndex].settings;
+
+        imagesList[activeImageIndex].isEdited = true;
+        markThumbnailEdited(activeImageIndex);
+
+        // Rule 1: Presets
+        if (cleanText.includes('ขาวดำ') || cleanText.includes('ขาว-ดำ') || cleanText.includes('mono') || cleanText.includes('b&w')) {
+          applyPresetToActiveImage('monoClassic');
+          feedbackMessages.push('🖤 โทนขาวดำคลาสสิก');
+        } else if (cleanText.includes('บิวตี้') || cleanText.includes('ผิวใส') || cleanText.includes('ละมุน') || cleanText.includes('beauty') || cleanText.includes('ชมพู')) {
+          applyPresetToActiveImage('softBeauty');
+          feedbackMessages.push('🌸 โทนบิวตี้ผิวใสละมุน');
+        } else if (cleanText.includes('ฟิล์ม') || cleanText.includes('วินเทจ') || cleanText.includes('vintage') || cleanText.includes('film')) {
+          applyPresetToActiveImage('vintageFilm');
+          feedbackMessages.push('🎞️ โทนฟิล์มวินเทจ');
+        } else if (cleanText.includes('อุ่น') || cleanText.includes('ส้ม') || cleanText.includes('ทอง') || cleanText.includes('warm') || cleanText.includes('golden')) {
+          applyPresetToActiveImage('warmGlow');
+          feedbackMessages.push('☀️ โทนอุ่นละมุน (Golden Glow)');
+        } else if (cleanText.includes('คูล') || cleanText.includes('เย็น') || cleanText.includes('ฟ้า') || cleanText.includes('cool')) {
+          applyPresetToActiveImage('coolStudio');
+          feedbackMessages.push('❄️ โทนคูลสตูดิโอ (Cool Tone)');
+        } else if (cleanText.includes('คมชัดลึก') || cleanText.includes('hdr') || cleanText.includes('crisp')) {
+          applyPresetToActiveImage('hdrCrisp');
+          feedbackMessages.push('✨ โทนภาพคมชัดลึก (HDR)');
+        } else if (cleanText.includes('พอร์ตเทรต') || cleanText.includes('portrait')) {
+          applyPresetToActiveImage('portraitPro');
+          feedbackMessages.push('👤 โทนพอร์ตเทรตหน้าชัดหลังเบลอ');
+        } else if (cleanText.includes('ปกติ') || cleanText.includes('ธรรมชาติ') || cleanText.includes('เดิม') || cleanText.includes('normal') || cleanText.includes('original')) {
+          applyPresetToActiveImage('normal');
+          feedbackMessages.push('🍃 โทนธรรมชาติ (Original)');
+        }
+
+        // Rule 2: Blur/Bokeh
+        if (cleanText.includes('เบลอ') || cleanText.includes('ละลาย') || cleanText.includes('bokeh')) {
+          if (cleanText.includes('เยอะ') || cleanText.includes('มาก') || cleanText.includes('สุด') || cleanText.includes('เพิ่ม')) {
+            currentSettings.blurStrength = 80;
+            currentSettings.focusRadius = 25;
+            currentSettings.focusFeather = 45;
+            feedbackMessages.push('📸 ละลายหลังเน้นวัตถุสูงสุด');
+          } else if (cleanText.includes('น้อย') || cleanText.includes('เบา') || cleanText.includes('ลด')) {
+            currentSettings.blurStrength = 25;
+            feedbackMessages.push('📸 ละลายหลังอ่อนๆ');
+          } else {
+            currentSettings.blurStrength = 55;
+            feedbackMessages.push('📸 ปรับหน้าชัดหลังเบลอ');
+          }
+        } else if (cleanText.includes('ไม่เบลอ') || cleanText.includes('ปิดเบลอ') || cleanText.includes('ยกเลิกเบลอ')) {
+          currentSettings.blurStrength = 0;
+          feedbackMessages.push('📸 ปิดระบบเบลอหลัง');
+        }
+
+        // Rule 3: Skin Smooth & Brighten
+        if (cleanText.includes('ผิวเนียน') || cleanText.includes('เนียน') || cleanText.includes('ปรับผิว')) {
+          if (cleanText.includes('มาก') || cleanText.includes('เยอะ') || cleanText.includes('สุด')) {
+            currentSettings.skinSmooth = 85;
+            feedbackMessages.push('✨ ปรับผิวเนียนระดับสูงสุด');
+          } else {
+            currentSettings.skinSmooth = 50;
+            feedbackMessages.push('✨ ปรับผิวเนียนใส');
+          }
+        }
+        if (cleanText.includes('ผิวสว่าง') || cleanText.includes('ขาว') || cleanText.includes('สว่างใส')) {
+          currentSettings.skinBright = 45;
+          feedbackMessages.push('☀️ ปรับผิวสว่างใสขึ้น');
+        }
+        if (cleanText.includes('อมชมพู') || cleanText.includes('แก้ม')) {
+          currentSettings.faceWarmth = 35;
+          feedbackMessages.push('😊 ปรับโทนแก้มอมชมพูระเรื่อ');
+        }
+
+        // Rule 4: Face Slim
+        if (cleanText.includes('หน้าเรียว') || cleanText.includes('เรียว') || cleanText.includes('ลดกราม')) {
+          currentSettings.faceSlim = 30;
+          feedbackMessages.push('👤 โครงรูปหน้าเรียววีเชพ');
+        }
+
+        // Rule 5: Eye Sparkle
+        if (cleanText.includes('ตาคม') || cleanText.includes('ตาโต') || cleanText.includes('แววตา') || cleanText.includes('ดวงตา')) {
+          currentSettings.eyePop = 45;
+          feedbackMessages.push('👁️ แววตาคมใสกลมโต');
+        }
+
+        // Rule 6: Teeth Whiten & Under Eye
+        if (cleanText.includes('ฟันขาว') || cleanText.includes('ฟัน')) {
+          currentSettings.teethWhitening = 55;
+          feedbackMessages.push('🦷 ปรับฟันขาวใสสว่าง');
+        }
+        if (cleanText.includes('รอยดำ') || cleanText.includes('ใต้ตา') || cleanText.includes('ขอบตา') || cleanText.includes('แพนด้า')) {
+          currentSettings.underEyeBright = 60;
+          feedbackMessages.push('🐼 ลดรอยคล้ำใต้ดวงตา');
+        }
+
+        // Rule 7: Basic Adjustments (Brightness, Sharpen, Contrast, Saturation)
+        if (cleanText.includes('สว่าง') || cleanText.includes('เพิ่มแสง')) {
+          currentSettings.brightnessAmount = 15;
+          feedbackMessages.push('🔆 เพิ่มความสว่างภาพ');
+        } else if (cleanText.includes('มืด') || cleanText.includes('ลดแสง') || cleanText.includes('ทึบ')) {
+          currentSettings.brightnessAmount = -15;
+          feedbackMessages.push('🌙 ลดแสงภาพ');
+        }
+
+        if (cleanText.includes('คม') || cleanText.includes('ชัด') || cleanText.includes('รายละเอียด')) {
+          currentSettings.sharpenAmount = 50;
+          currentSettings.clarityAmount = 30;
+          feedbackMessages.push('📐 เพิ่มรายละเอียดความคมชัด');
+        }
+
+        if (cleanText.includes('คอนทราสต์') || cleanText.includes('เข้ม')) {
+          currentSettings.contrastAmount = 15;
+          feedbackMessages.push('🌓 ดึงคอนทราสต์สูงขึ้น');
+        }
+
+        if (cleanText.includes('สีสด') || cleanText.includes('อิ่มสี') || cleanText.includes('สดใส')) {
+          currentSettings.saturationAmount = 25;
+          currentSettings.vibranceAmount = 20;
+          feedbackMessages.push('🎨 เพิ่มความสดอิ่มเข้มสีสัน');
+        } else if (cleanText.includes('สีซีด') || cleanText.includes('ลดสี')) {
+          currentSettings.saturationAmount = -45;
+          feedbackMessages.push('🎨 ลดสีสันจางลง');
+        }
+
+        if (cleanText.includes('ขอบมืด') || cleanText.includes('vignette')) {
+          currentSettings.vignetteAmount = 35;
+          feedbackMessages.push(' Vignette ดึงขอบมืดละมุน');
+        }
+
+        if (cleanText.includes('เกรน') || cleanText.includes('grain')) {
+          currentSettings.filmGrainAmount = 35;
+          feedbackMessages.push('🎞️ เพิ่มเม็ดเกรนกลิ่นอายฟิล์ม');
+        }
+
+        if (cleanText.includes('ฟุ้ง') || cleanText.includes('glow') || cleanText.includes('ละมุนภาพ')) {
+          currentSettings.glowAmount = 40;
+          feedbackMessages.push('🌟 เพิ่มประกายภาพฟุ้งละมุน');
+        }
+
+        // Apply feedback
+        if (feedbackMessages.length > 0) {
+          showToast('ปรับใช้สำเร็จ: ' + feedbackMessages.join(', '), 'success');
+        } else {
+          showToast('รับคำสั่งแล้ว แต่ระบบไม่พบคำสำคัญ (Keywords) เพื่อแต่งภาพ ลองคำสั่ง เช่น "ผิวเนียน ละลายหลัง ขอโทนวินเทจ"', 'info');
+        }
+
+        syncUIFromActiveImage();
+        requestRender();
+      }
+
+      // Compare Original Button (Hold)
+      function startCompare() {
+        if (activeImageIndex === -1) return;
+        isComparing = true;
+        compareBadge.classList.add('visible');
+        requestRender();
+      }
+      function endCompare() {
+        if (activeImageIndex === -1 || !isComparing) return;
+        isComparing = false;
+        compareBadge.classList.remove('visible');
+        requestRender();
+      }
+
+      compareBtn.addEventListener('mousedown', startCompare);
+      compareBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        startCompare();
+      });
+      window.addEventListener('mouseup', endCompare);
+      window.addEventListener('touchend', endCompare);
+
+      // File Upload & Gallery List Logic
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      emptyUploadBtn.addEventListener('click', () => fileInput.click());
+      addMoreBtn.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', (e) => {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+          loadImagesFromFiles(files);
+        }
+        fileInput.value = '';
+      });
+
+      // Drag and drop support
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          const imageFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+          if (imageFiles.length > 0) {
+            loadImagesFromFiles(imageFiles);
+          }
+        }
+      });
+
+      function loadImagesFromFiles(files) {
+        let loadedCount = 0;
+        const totalToLoad = files.length;
+
+        Array.from(files).forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              addImageToCollection(img, file.name, false);
+              loadedCount++;
+              if (loadedCount === totalToLoad) {
+                showToast(`โหลดรูปภาพเข้ามาเรียบร้อย ${totalToLoad} รูปแล้ว`, 'success');
+              }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function addImageToCollection(img, name, isSample) {
+        const id = 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        
+        // Generate miniature square thumbnail in background
+        const thumbCanvas = document.createElement('canvas');
+        thumbCanvas.width = 72;
+        thumbCanvas.height = 72;
+        const tctx = thumbCanvas.getContext('2d');
+        const minDim = Math.min(img.width, img.height);
+        const sx = (img.width - minDim) / 2;
+        const sy = (img.height - minDim) / 2;
+        tctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, 72, 72);
+        const thumbnailSrc = thumbCanvas.toDataURL('image/jpeg', 0.7);
+
+        const newImageItem = {
+          id: id,
+          name: name,
+          img: img,
+          thumbnail: thumbnailSrc,
+          focusX: 0.5,
+          focusY: 0.44,
+          isSample: isSample,
+          isEdited: false,
+          settings: Object.assign({}, defaultSettings)
+        };
+
+        imagesList.push(newImageItem);
+        activeImageIndex = imagesList.length - 1; // set recently added as active
+
+        updateGalleryUI();
+        initActiveImageOnCanvas();
+      }
+
+      function updateGalleryUI() {
+        if (imagesList.length > 0) {
+          gallerySection.style.display = 'block';
+          emptyState.classList.add('hidden');
+          canvasWrapper.classList.add('active');
+          galleryCounter.textContent = `${imagesList.length} รูป`;
+          setControlsEnabled(true);
+        } else {
+          gallerySection.style.display = 'none';
+          emptyState.classList.remove('hidden');
+          canvasWrapper.classList.remove('active');
+          setControlsEnabled(false);
+          activeImageIndex = -1;
+          return;
+        }
+
+        galleryStrip.innerHTML = '';
+        imagesList.forEach((item, index) => {
+          const itemEl = document.createElement('div');
+          itemEl.className = `gallery-item ${index === activeImageIndex ? 'active' : ''}`;
+          itemEl.title = item.name;
+
+          const imgEl = document.createElement('img');
+          imgEl.src = item.thumbnail;
+          imgEl.alt = item.name;
+          itemEl.appendChild(imgEl);
+
+          // Edited dot indicator
+          if (item.isEdited) {
+            const dot = document.createElement('div');
+            dot.className = 'item-edited-badge';
+            itemEl.appendChild(dot);
+          }
+
+          // Remove image button
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'gallery-item-remove';
+          removeBtn.innerHTML = '&#x2715;';
+          removeBtn.title = 'ลบภาพนี้ออก';
+          removeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeImageFromCollection(index);
+          });
+          itemEl.appendChild(removeBtn);
+
+          // Click on item to switch active image
+          itemEl.addEventListener('click', () => {
+            if (activeImageIndex === index) return;
+            activeImageIndex = index;
+            document.querySelectorAll('.gallery-item').forEach(el => el.classList.remove('active'));
+            itemEl.classList.add('active');
+            initActiveImageOnCanvas();
+          });
+
+          galleryStrip.appendChild(itemEl);
+        });
+
+        // Enable Apply to all if more than 1 image
+        applyAllBtn.disabled = imagesList.length <= 1;
+      }
+
+      function markThumbnailEdited(index, val = true) {
+        if (index < 0 || index >= imagesList.length) return;
+        imagesList[index].isEdited = val;
+        const thumbnailElements = galleryStrip.children;
+        if (thumbnailElements[index]) {
+          let dot = thumbnailElements[index].querySelector('.item-edited-badge');
+          if (val) {
+            if (!dot) {
+              dot = document.createElement('div');
+              dot.className = 'item-edited-badge';
+              thumbnailElements[index].appendChild(dot);
+            }
+          } else {
+            if (dot) dot.remove();
+          }
+        }
+      }
+
+      function removeImageFromCollection(index) {
+        imagesList.splice(index, 1);
+        if (activeImageIndex >= imagesList.length) {
+          activeImageIndex = imagesList.length - 1;
+        }
+        updateGalleryUI();
+        if (imagesList.length > 0) {
+          initActiveImageOnCanvas();
+        } else {
+          stageHintText.textContent = 'อัปโหลดรูปภาพเพื่อเริ่มต้นแต่งรูป';
+        }
+      }
+
+      // Initialize the active image on workspace
+      function initActiveImageOnCanvas() {
+        if (activeImageIndex === -1 || !imagesList[activeImageIndex]) return;
+        const activeItem = imagesList[activeImageIndex];
+        const img = activeItem.img;
+
+        // Constrain dimensions
+        const maxDim = 960;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+
+        srcCanvas.width = w;
+        srcCanvas.height = h;
+        srcCtx.clearRect(0, 0, w, h);
+        srcCtx.drawImage(img, 0, 0, w, h);
+
+        workCanvas.width = w;
+        workCanvas.height = h;
+        blurCanvas.width = w;
+        blurCanvas.height = h;
+        smoothCanvas.width = w;
+        smoothCanvas.height = h;
+
+        editorCanvas.width = w;
+        editorCanvas.height = h;
+
+        sampleBadge.classList.toggle('visible', !!activeItem.isSample);
+        stageHintText.textContent = 'คลิกบนภาพเพื่อเลือกจุดที่จะให้หน้าชัดหลังเบลอ (โฟกัส) และแต่งผิวหน้าเฉพาะจุดได้ทันที';
+
+        syncUIFromActiveImage();
+        requestRender();
+      }
+
+      // High-Quality Batch Download of edited images (Standard prompt and safe execution)
+      batchDownloadBtn.addEventListener('click', () => {
+        if (imagesList.length === 0) return;
+        showToast(`กำลังเตรียมบันทึกและดาวน์โหลดภาพจำนวน ${imagesList.length} ภาพ...`, 'info');
+        
+        // We will loop over each image, render it, and download it
+        imagesList.forEach((item, index) => {
+          // Temporarily set render settings to this item's settings to output the pixel data
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = item.img.naturalWidth || item.img.width;
+          tempCanvas.height = item.img.naturalHeight || item.img.height;
+          const tctx = tempCanvas.getContext('2d');
+          
+          // Render item to temp canvas at full native high resolution!
+          renderHighResItem(item, tempCanvas, tctx);
+
+          // Download trigger
+          try {
+            const dataUrl = tempCanvas.toDataURL('image/jpeg', 0.95);
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            const originalName = item.name.substring(0, item.name.lastIndexOf('.')) || item.name;
+            link.download = `${originalName}_retouched.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          } catch (e) {
+            console.error("Download failed in sandbox environment", e);
+          }
+        });
+        showToast('ดาวน์โหลดรูปภาพทั้งหมดเสร็จสิ้นแล้ว! (โปรแกรมดาวน์โหลดจะทำงานสมบูรณ์แบบนอก Sandboxed iframe)', 'success');
+      });
+
+      function renderHighResItem(item, canvas, tctx) {
+        const w = canvas.width;
+        const h = canvas.height;
+        tctx.drawImage(item.img, 0, 0, w, h);
+
+        const fx = item.focusX * w;
+        const fy = item.focusY * h;
+        const minDim = Math.min(w, h);
+        const fRadiusPx = (item.settings.focusRadius / 100) * minDim * 0.75;
+        const featherPx = Math.max(10, (item.settings.focusFeather / 100) * minDim * 0.65);
+
+        // Offscreen full-res buffers
+        const wCanvas = document.createElement('canvas');
+        wCanvas.width = w;
+        wCanvas.height = h;
+        const wCtx = wCanvas.getContext('2d');
+        wCtx.drawImage(item.img, 0, 0);
+
+        let imgData = wCtx.getImageData(0, 0, w, h);
+        let data = imgData.data;
+
+        // Slim Warp
+        if (item.settings.faceSlim > 0) {
+          const copyBeforeWarp = new Uint8ClampedArray(data);
+          applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, item.settings.faceSlim);
+          wCtx.putImageData(imgData, 0, 0);
+        }
+
+        // Smooth skin layer
+        let smoothData = null;
+        if (item.settings.skinSmooth > 0) {
+          const sCanvas = document.createElement('canvas');
+          sCanvas.width = w;
+          sCanvas.height = h;
+          const sCtx = sCanvas.getContext('2d');
+          const smoothBlurPx = Math.max(2, (item.settings.skinSmooth / 100) * 8);
+          sCtx.filter = `blur(${smoothBlurPx.toFixed(1)}px)`;
+          sCtx.drawImage(wCanvas, 0, 0);
+          smoothData = sCtx.getImageData(0, 0, w, h).data;
+        }
+
+        // Background blur layer
+        let blurData = null;
+        if (item.settings.blurStrength > 0) {
+          const bCanvas = document.createElement('canvas');
+          bCanvas.width = w;
+          bCanvas.height = h;
+          const bCtx = bCanvas.getContext('2d');
+          const blurPx = (item.settings.blurStrength / 100) * 18;
+          bCtx.filter = `blur(${blurPx.toFixed(1)}px)`;
+          bCtx.drawImage(wCanvas, 0, 0);
+          blurData = bCtx.getImageData(0, 0, w, h).data;
+        }
+
+        // Sharpen & eye pop
+        if (item.settings.sharpenAmount > 0 || item.settings.clarityAmount !== 0 || item.settings.eyePop > 0) {
+          applySharpenAndClarity(
+            imgData,
+            w,
+            h,
+            item.settings.sharpenAmount,
+            item.settings.clarityAmount,
+            item.settings.eyePop,
+            fx,
+            fy,
+            fRadiusPx
+          );
+          data = imgData.data;
+        }
+
+        // Color factors
+        const brightOffset = item.settings.brightnessAmount * 1.8;
+        const contrastFactor = Math.pow((item.settings.contrastAmount + 100) / 100, 2);
+        const satFactor = (item.settings.saturationAmount + 100) / 100;
+        const tempShift = item.settings.tempAmount * 0.9;
+        const tintShift = item.settings.tintAmount * 0.7;
+        const vigStrength = item.settings.vignetteAmount / 100;
+        const vibranceFactor = (item.settings.vibranceAmount / 100) * 1.5;
+        const grainStrength = item.settings.filmGrainAmount / 100;
+        const highLimit = item.settings.highlightsAmount * 1.5;
+        const shadowLimit = item.settings.shadowsAmount * 1.5;
+        const bloomStrength = item.settings.glowAmount / 100;
+        const teethWhiteningFactor = item.settings.teethWhitening / 100;
+        const underEyeBrightFactor = item.settings.underEyeBright / 100;
+        const bokehHighlightFactor = item.settings.bokehHighlight / 100;
+
+        const skinSmoothFactor = (item.settings.skinSmooth / 100) * 0.78;
+        const skinBrightFactor = (item.settings.skinBright / 100) * 36;
+        const faceWarmthFactor = (item.settings.faceWarmth / 100) * 24;
+        const faceRegionRadius = fRadiusPx * 1.15;
+
+        // Compositing
+        for (let y = 0; y < h; y++) {
+          const dy = y - fy;
+          const normY = (y / h) - 0.5;
+
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const dx = x - fx;
+            const distFromFocus = Math.sqrt(dx * dx + dy * dy);
+
+            let r = data[idx];
+            let g = data[idx + 1];
+            let b = data[idx + 2];
+
+            // Local face features
+            if (distFromFocus < faceRegionRadius) {
+              const faceMask = Math.max(0, 1 - distFromFocus / faceRegionRadius);
+              const isSkinTone = (r > g && g > b * 0.85 && r > 60) ? 1.0 : 0.45;
+              const weight = faceMask * isSkinTone;
+
+              // Skin smoothing
+              if (smoothData && skinSmoothFactor > 0) {
+                const sr = smoothData[idx];
+                const sg = smoothData[idx + 1];
+                const sb = smoothData[idx + 2];
+                const diff = (Math.abs(r - sr) + Math.abs(g - sg) + Math.abs(b - sb)) / 3;
+                const edgeGuard = Math.max(0, 1 - diff / 48);
+                const blend = skinSmoothFactor * weight * edgeGuard;
+                r += (sr - r) * blend;
+                g += (sg - g) * blend;
+                b += (sb - b) * blend;
+              }
+
+              // Skin brightening
+              if (skinBrightFactor > 0) {
+                const lift = skinBrightFactor * weight;
+                r += lift;
+                g += lift * 0.96;
+                b += lift * 0.94;
+              }
+
+              // Rosy cheeks / Warmth
+              if (faceWarmthFactor > 0) {
+                const rosy = faceWarmthFactor * weight;
+                r += rosy;
+                g -= rosy * 0.15;
+                b += rosy * 0.25;
+              }
+
+              // Teeth Whitening inside focus zone
+              if (teethWhiteningFactor > 0) {
+                const isYellowish = (r > 120 && g > 110 && b < r * 0.9 && Math.abs(r - g) < 40);
+                if (isYellowish) {
+                  const wt = teethWhiteningFactor * faceMask;
+                  const mid = (r + g + b) / 3;
+                  r += (mid - r) * wt + 15 * wt;
+                  g += (mid - g) * wt + 15 * wt;
+                  b += (mid - b) * wt + 25 * wt; // lift blue to offset yellow
+                }
+              }
+
+              // Under eye brightness
+              if (underEyeBrightFactor > 0) {
+                const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+                if (luma < 140) {
+                  const lift = underEyeBrightFactor * 30 * faceMask;
+                  r += lift; g += lift; b += lift;
+                }
+              }
+            }
+
+            // Depth of field Bokeh blend
+            if (blurData && distFromFocus > fRadiusPx) {
+              const t = Math.min(1, (distFromFocus - fRadiusPx) / featherPx);
+              const blurMask = t * t * (3 - 2 * t);
+              
+              let br = blurData[idx];
+              let bg = blurData[idx + 1];
+              let bb = blurData[idx + 2];
+
+              // Bokeh Highlight pop on blurred background pixels
+              if (bokehHighlightFactor > 0) {
+                const bLuma = 0.299 * br + 0.587 * bg + 0.114 * bb;
+                if (bLuma > 150) {
+                  const boost = (bLuma - 150) * bokehHighlightFactor * 1.5;
+                  br += boost * 1.2;
+                  bg += boost;
+                  bb += boost * 0.8;
+                }
+              }
+
+              r += (br - r) * blurMask;
+              g += (bg - g) * blurMask;
+              b += (bb - b) * blurMask;
+            }
+
+            // Highlight and shadows recovery
+            const currentLuma = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (highLimit !== 0 && currentLuma > 160) {
+              const hWeight = (currentLuma - 160) / 95; // 0 to 1
+              const compress = highLimit * hWeight * 0.9;
+              r += compress; g += compress; b += compress;
+            }
+            if (shadowLimit !== 0 && currentLuma < 100) {
+              const sWeight = (100 - currentLuma) / 100; // 0 to 1
+              const boost = shadowLimit * sWeight * 1.1;
+              r += boost; g += boost; b += boost;
+            }
+
+            // Brightness & Contrast
+            if (brightOffset !== 0) {
+              r += brightOffset;
+              g += brightOffset;
+              b += brightOffset;
+            }
+            if (contrastFactor !== 1) {
+              r = (r - 128) * contrastFactor + 128;
+              g = (g - 128) * contrastFactor + 128;
+              b = (b - 128) * contrastFactor + 128;
+            }
+
+            // Color Temp & Tint
+            if (tempShift !== 0) {
+              r += tempShift;
+              b -= tempShift;
+            }
+            if (tintShift !== 0) {
+              g -= tintShift * 0.5;
+              r += tintShift * 0.3;
+              b += tintShift * 0.3;
+            }
+
+            // Vibrance
+            if (vibranceFactor !== 0) {
+              const avg = (r + g + b) / 3;
+              const max = Math.max(r, g, b);
+              const saturation = (max - avg) / (max || 1);
+              const vibAmt = vibranceFactor * (1 - saturation);
+              r += (r - avg) * vibAmt;
+              g += (g - avg) * vibAmt;
+              b += (b - avg) * vibAmt;
+            }
+
+            // Saturation
+            if (satFactor !== 1) {
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              r = luma + (r - luma) * satFactor;
+              g = luma + (g - luma) * satFactor;
+              b = luma + (b - luma) * satFactor;
+            }
+
+            // Soft Glow Bloom simulation
+            if (bloomStrength > 0 && currentLuma > 140) {
+              const glow = (currentLuma - 140) * bloomStrength * 0.45;
+              r += glow * 1.1;
+              g += glow;
+              b += glow * 0.95;
+            }
+
+            // Vignette
+            if (vigStrength > 0) {
+              const normX = (x / w) - 0.5;
+              const dCenterSq = normX * normX + normY * normY;
+              const vig = Math.max(0, 1 - dCenterSq * 2.2 * vigStrength);
+              r *= vig;
+              g *= vig;
+              b *= vig;
+            }
+
+            // Film Grain noise generator
+            if (grainStrength > 0) {
+              const noise = (Math.random() - 0.5) * grainStrength * 48;
+              r += noise; g += noise; b += noise;
+            }
+
+            data[idx] = r < 0 ? 0 : r > 255 ? 255 : r;
+            data[idx + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+            data[idx + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+          }
+        }
+
+        tctx.putImageData(imgData, 0, 0);
+      }
+
+      // Load batch of sample portrait images (ชุดภาพตัวอย่างสำหรับทดลอง)
+      samplePortraitBtn.addEventListener('click', () => {
+        const samples = [
+          { name: 'Model_A_Portrait.png', primaryColor: '#2a4d69', hairColor: '#1f1a1c', dxOffset: -3 },
+          { name: 'Model_B_Studio.png', primaryColor: '#5c3d28', hairColor: '#3d2516', dxOffset: 4 },
+          { name: 'Model_C_Outdoor.png', primaryColor: '#1c311c', hairColor: '#2b1a13', dxOffset: 0 }
+        ];
+
+        showToast('กำลังจำลองเจเนอเรตชุดรูปภาพตัวอย่าง 3 แบบ...', 'info');
+
+        samples.forEach((sample, sampleIdx) => {
+          const tempCanvas = document.createElement('canvas');
+          const w = 800;
+          const h = 600;
+          tempCanvas.width = w;
+          tempCanvas.height = h;
+          const tctx = tempCanvas.getContext('2d');
+
+          // Background environment gradient
+          const bgGrad = tctx.createLinearGradient(0, 0, w, h);
+          bgGrad.addColorStop(0, sample.primaryColor);
+          bgGrad.addColorStop(1, '#0e121a');
+          tctx.fillStyle = bgGrad;
+          tctx.fillRect(0, 0, w, h);
+
+          // Scenic background light sources to test Bokeh
+          for (let i = 0; i < 24; i++) {
+            const bx = (i * 123) % w;
+            const by = (i * 73) % h;
+            const br = 15 + (i % 6) * 12;
+            tctx.fillStyle = i % 2 === 0 ? 'rgba(253, 224, 71, 0.25)' : 'rgba(244, 114, 182, 0.18)';
+            tctx.beginPath();
+            tctx.arc(bx, by, br, 0, Math.PI * 2);
+            tctx.fill();
+          }
+
+          // Lattice background grids
+          tctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          tctx.lineWidth = 1.5;
+          for (let x = 40; x < w; x += 80) {
+            tctx.beginPath();
+            tctx.moveTo(x, 0);
+            tctx.lineTo(x, h);
+            tctx.stroke();
+          }
+
+          const cx = w * 0.5 + sample.dxOffset * 15;
+          const cy = h * 0.44;
+
+          // Drawing hair
+          tctx.fillStyle = sample.hairColor;
+          tctx.beginPath();
+          tctx.ellipse(cx, cy + 15, 125, 160, 0, 0, Math.PI * 2);
+          tctx.fill();
+
+          // Body jacket/suit
+          tctx.fillStyle = '#1e293b';
+          tctx.beginPath();
+          tctx.moveTo(cx - 180, h);
+          tctx.quadraticCurveTo(cx - 160, cy + 140, cx, cy + 140);
+          tctx.quadraticCurveTo(cx + 160, cy + 140, cx + 180, h);
+          tctx.closePath();
+          tctx.fill();
+
+          // Neck
+          tctx.fillStyle = '#dca380';
+          tctx.fillRect(cx - 36, cy + 90, 72, 70);
+
+          // Face
+          const faceGrad = tctx.createRadialGradient(cx - 20, cy - 20, 10, cx, cy, 120);
+          faceGrad.addColorStop(0, '#fbd9bf');
+          faceGrad.addColorStop(1, '#cca285');
+          tctx.fillStyle = faceGrad;
+          tctx.beginPath();
+          tctx.ellipse(cx, cy, 95, 120, 0, 0, Math.PI * 2);
+          tctx.fill();
+
+          // Freckles / pores (Texture)
+          tctx.fillStyle = 'rgba(145, 85, 58, 0.25)';
+          const spots = [
+            [-45, 18], [-38, 25], [-52, 24], [-30, 20], [45, 18], [38, 25], [52, 24], [30, 20],
+            [-15, 14], [15, 14], [0, 10], [-34, 34], [34, 34]
+          ];
+          spots.forEach(([dx, dy]) => {
+            tctx.beginPath();
+            tctx.arc(cx + dx, cy + dy, 1.8, 0, Math.PI * 2);
+            tctx.fill();
+          });
+
+          // Eyebrows
+          tctx.strokeStyle = '#2b1a13';
+          tctx.lineWidth = 4;
+          tctx.lineCap = 'round';
+          tctx.beginPath();
+          tctx.quadraticCurveTo(cx - 45, cy - 40, cx - 20, cy - 32);
+          tctx.moveTo(cx - 65, cy - 32);
+          tctx.quadraticCurveTo(cx - 45, cy - 40, cx - 20, cy - 32);
+          tctx.stroke();
+
+          tctx.beginPath();
+          tctx.moveTo(cx + 20, cy - 32);
+          tctx.quadraticCurveTo(cx + 45, cy - 40, cx + 65, cy - 32);
+          tctx.stroke();
+
+          // Eyes
+          [-40, 40].forEach((offsetX) => {
+            const ex = cx + offsetX;
+            const ey = cy - 14;
+            tctx.fillStyle = '#ffffff';
+            tctx.beginPath();
+            tctx.ellipse(ex, ey, 16, 9, 0, 0, Math.PI * 2);
+            tctx.fill();
+
+            tctx.fillStyle = '#4a2f1b';
+            tctx.beginPath();
+            tctx.arc(ex, ey, 7.5, 0, Math.PI * 2);
+            tctx.fill();
+
+            tctx.fillStyle = '#0a0d14';
+            tctx.beginPath();
+            tctx.arc(ex, ey, 3.5, 0, Math.PI * 2);
+            tctx.fill();
+
+            tctx.fillStyle = '#ffffff';
+            tctx.beginPath();
+            tctx.arc(ex - 2, ey - 2, 2, 0, Math.PI * 2);
+            tctx.fill();
+          });
+
+          // Nose & mouth lips
+          tctx.strokeStyle = 'rgba(150, 90, 60, 0.5)';
+          tctx.lineWidth = 2.5;
+          tctx.beginPath();
+          tctx.moveTo(cx, cy - 10);
+          tctx.lineTo(cx - 4, cy + 22);
+          tctx.quadraticCurveTo(cx, cy + 28, cx + 6, cy + 22);
+          tctx.stroke();
+
+          // Lips
+          tctx.fillStyle = '#cd5c5c';
+          tctx.beginPath();
+          tctx.moveTo(cx - 24, cy + 54);
+          tctx.quadraticCurveTo(cx, cy + 45, cx + 24, cy + 54);
+          tctx.quadraticCurveTo(cx, cy + 68, cx - 24, cy + 54);
+          tctx.fill();
+
+          // Teeth
+          tctx.fillStyle = '#fbf0d9'; // slightly yellow teeth to test teeth whitening slider!
+          tctx.beginPath();
+          tctx.ellipse(cx, cy + 53, 10, 3, 0, 0, Math.PI * 2);
+          tctx.fill();
+
+          // Hair bangs
+          tctx.fillStyle = sample.hairColor;
+          tctx.beginPath();
+          tctx.moveTo(cx - 95, cy - 15);
+          tctx.quadraticCurveTo(cx - 80, cy - 120, cx, cy - 118);
+          tctx.quadraticCurveTo(cx + 80, cy - 120, cx + 95, cy - 15);
+          tctx.quadraticCurveTo(cx - 10, cy - 60, cx - 95, cy - 15);
+          tctx.fill();
+
+          const img = new Image();
+          img.onload = () => {
+            addImageToCollection(img, sample.name, true);
+          };
+          img.src = tempCanvas.toDataURL('image/png');
+        });
+      });
+
+      // Click / Drag on Canvas to move Focus Center
+      function handleCanvasPointer(e) {
+        if (activeImageIndex === -1) return;
+        const rect = editorCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        
+        imagesList[activeImageIndex].focusX = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / rect.width));
+        imagesList[activeImageIndex].focusY = Math.max(0.05, Math.min(0.95, (clientY - rect.top) / rect.height));
+        
+        imagesList[activeImageIndex].isEdited = true;
+        markThumbnailEdited(activeImageIndex);
+
+        updateFocusCoordText();
+        updateFocusIndicatorUI();
+        requestRender();
+      }
+
+      let isDraggingFocus = false;
+      editorCanvas.addEventListener('mousedown', (e) => {
+        isDraggingFocus = true;
+        handleCanvasPointer(e);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (isDraggingFocus) handleCanvasPointer(e);
+      });
+      window.addEventListener('mouseup', () => {
+        isDraggingFocus = false;
+      });
+
+      editorCanvas.addEventListener('touchstart', (e) => {
+        isDraggingFocus = true;
+        handleCanvasPointer(e);
+      }, { passive: true });
+      editorCanvas.addEventListener('touchmove', (e) => {
+        if (isDraggingFocus) handleCanvasPointer(e);
+      }, { passive: true });
+      editorCanvas.addEventListener('touchend', () => {
+        isDraggingFocus = false;
+      });
+
+      function updateFocusCoordText() {
+        if (activeImageIndex === -1) return;
+        const activeItem = imagesList[activeImageIndex];
+        const px = Math.round(activeItem.focusX * 100);
+        const py = Math.round(activeItem.focusY * 100);
+        focusCoordLabel.textContent = `จุดโฟกัส: (${px}%, ${py}%)`;
+      }
+
+      function updateFocusIndicatorUI() {
+        if (activeImageIndex === -1) {
+          focusIndicator.classList.remove('visible');
+          return;
+        }
+        const activeItem = imagesList[activeImageIndex];
+        if (!activeItem.settings.showFocusRing) {
+          focusIndicator.classList.remove('visible');
+          return;
+        }
+        const rect = editorCanvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        const minSide = Math.min(rect.width, rect.height);
+        const diameter = Math.max(40, (activeItem.settings.focusRadius / 100) * minSide * 1.4);
+
+        focusIndicator.style.width = diameter + 'px';
+        focusIndicator.style.height = diameter + 'px';
+        focusIndicator.style.left = (activeItem.focusX * 100) + '%';
+        focusIndicator.style.top = (activeItem.focusY * 100) + '%';
+        focusIndicator.classList.add('visible');
+      }
+
+      window.addEventListener('resize', updateFocusIndicatorUI);
+
+      // Render Pipeline Request
+      function requestRender() {
+        if (activeImageIndex === -1 || renderQueued) return;
+        renderQueued = true;
+        requestAnimationFrame(() => {
+          renderQueued = false;
+          renderPipeline();
+          updateFocusIndicatorUI();
+        });
+      }
+
+      // Separable Fast 3x3 Sharpen & Unsharp
+      function applySharpenAndClarity(imageData, w, h, sharpenStrength, clarityStrength, eyePopStrength, fx, fy, fRadiusPx) {
+        const src = new Uint8ClampedArray(imageData.data);
+        const dst = imageData.data;
+
+        const sFactor = (sharpenStrength / 100) * 1.6;
+        const cFactor = (clarityStrength / 100) * 0.65;
+        const eFactor = (eyePopStrength / 100) * 1.4;
+        const eyeRadiusSq = Math.pow(fRadiusPx * 0.75, 2);
+
+        for (let y = 1; y < h - 1; y++) {
+          const rowOffset = y * w;
+          const dy = y - fy;
+          const dySq = dy * dy;
+
+          for (let x = 1; x < w - 1; x++) {
+            const idx = (rowOffset + x) * 4;
+
+            let localSharp = sFactor + cFactor;
+            if (eFactor > 0) {
+              const dx = x - fx;
+              const distSq = dx * dx + dySq;
+              if (distSq < eyeRadiusSq) {
+                const falloff = 1 - distSq / eyeRadiusSq;
+                localSharp += eFactor * falloff;
+              }
+            }
+
+            if (Math.abs(localSharp) < 0.01) continue;
+
+            const up = ((y - 1) * w + x) * 4;
+            const down = ((y + 1) * w + x) * 4;
+            const left = (rowOffset + (x - 1)) * 4;
+            const right = (rowOffset + (x + 1)) * 4;
+
+            for (let c = 0; c < 3; c++) {
+              const center = src[idx + c];
+              const neighbors = (src[up + c] + src[down + c] + src[left + c] + src[right + c]) * 0.25;
+              const diff = center - neighbors;
+              let val = center + diff * localSharp;
+              dst[idx + c] = val < 0 ? 0 : val > 255 ? 255 : val;
+            }
+          }
+        }
+      }
+
+      // Localized Liquid/Slimming Warp
+      function applyFaceSlimWarp(srcData, dstData, w, h, fx, fy, radiusPx, slimStrength) {
+        const strength = (slimStrength / 100) * 0.22;
+        const maxDistSq = radiusPx * radiusPx;
+
+        for (let y = 0; y < h; y++) {
+          const dy = y - fy;
+          const verticalWeight = Math.exp(-Math.pow((dy - radiusPx * 0.12) / (radiusPx * 0.75), 2));
+          if (verticalWeight < 0.02) continue;
+
+          for (let x = 0; x < w; x++) {
+            const dx = x - fx;
+            const distSq = dx * dx + dy * dy;
+            if (distSq >= maxDistSq) continue;
+
+            const dist = Math.sqrt(distSq);
+            const radialFalloff = Math.pow(1 - dist / radiusPx, 1.5);
+            const pull = strength * radialFalloff * verticalWeight;
+
+            const sampleX = Math.min(w - 1, Math.max(0, Math.round(fx + dx * (1 + pull))));
+            const dstIdx = (y * w + x) * 4;
+            const srcIdx = (y * w + sampleX) * 4;
+
+            dstData[dstIdx] = srcData[srcIdx];
+            dstData[dstIdx + 1] = srcData[srcIdx + 1];
+            dstData[dstIdx + 2] = srcData[srcIdx + 2];
+          }
+        }
+      }
+
+      // Interactive Editor Rendering Pipeline
+      function renderPipeline() {
+        if (activeImageIndex === -1 || !imagesList[activeImageIndex]) return;
+        const activeItem = imagesList[activeImageIndex];
+        const w = srcCanvas.width;
+        const h = srcCanvas.height;
+
+        if (isComparing) {
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(srcCanvas, 0, 0);
+          return;
+        }
+
+        const fx = activeItem.focusX * w;
+        const fy = activeItem.focusY * h;
+        const minDim = Math.min(w, h);
+        const fRadiusPx = (activeItem.settings.focusRadius / 100) * minDim * 0.75;
+        const featherPx = Math.max(10, (activeItem.settings.focusFeather / 100) * minDim * 0.65);
+
+        // Step 1: Base original copy
+        workCtx.clearRect(0, 0, w, h);
+        workCtx.drawImage(srcCanvas, 0, 0);
+
+        let imgData = workCtx.getImageData(0, 0, w, h);
+        let data = imgData.data;
+
+        // Step 2: Face Slimming Warp
+        if (activeItem.settings.faceSlim > 0) {
+          const copyBeforeWarp = new Uint8ClampedArray(data);
+          applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, activeItem.settings.faceSlim);
+          workCtx.putImageData(imgData, 0, 0);
+        }
+
+        // Step 3: Face Skin Smoothing layer
+        let smoothData = null;
+        if (activeItem.settings.skinSmooth > 0) {
+          const smoothBlurPx = Math.max(2, (activeItem.settings.skinSmooth / 100) * 8);
+          smoothCtx.clearRect(0, 0, w, h);
+          smoothCtx.filter = `blur(${smoothBlurPx.toFixed(1)}px)`;
+          smoothCtx.drawImage(workCanvas, 0, 0);
+          smoothCtx.filter = 'none';
+          smoothData = smoothCtx.getImageData(0, 0, w, h).data;
+        }
+
+        // Step 4: Background Bokeh Blur Layer
+        let blurData = null;
+        if (activeItem.settings.blurStrength > 0) {
+          const blurPx = (activeItem.settings.blurStrength / 100) * 18;
+          blurCtx.clearRect(0, 0, w, h);
+          blurCtx.filter = `blur(${blurPx.toFixed(1)}px)`;
+          blurCtx.drawImage(workCanvas, 0, 0);
+          blurCtx.filter = 'none';
+          blurData = blurCtx.getImageData(0, 0, w, h).data;
+        }
+
+        // Step 5: Contrast detail recovery
+        if (activeItem.settings.sharpenAmount > 0 || activeItem.settings.clarityAmount !== 0 || activeItem.settings.eyePop > 0) {
+          applySharpenAndClarity(
+            imgData,
+            w,
+            h,
+            activeItem.settings.sharpenAmount,
+            activeItem.settings.clarityAmount,
+            activeItem.settings.eyePop,
+            fx,
+            fy,
+            fRadiusPx
+          );
+          data = imgData.data;
+        }
+
+        // Global factors
+        const brightOffset = activeItem.settings.brightnessAmount * 1.8;
+        const contrastFactor = Math.pow((activeItem.settings.contrastAmount + 100) / 100, 2);
+        const satFactor = (activeItem.settings.saturationAmount + 100) / 100;
+        const tempShift = activeItem.settings.tempAmount * 0.9;
+        const tintShift = activeItem.settings.tintAmount * 0.7;
+        const vigStrength = activeItem.settings.vignetteAmount / 100;
+        const vibranceFactor = (activeItem.settings.vibranceAmount / 100) * 1.5;
+        const grainStrength = activeItem.settings.filmGrainAmount / 100;
+        const highLimit = activeItem.settings.highlightsAmount * 1.5;
+        const shadowLimit = activeItem.settings.shadowsAmount * 1.5;
+        const bloomStrength = activeItem.settings.glowAmount / 100;
+        const teethWhiteningFactor = activeItem.settings.teethWhitening / 100;
+        const underEyeBrightFactor = activeItem.settings.underEyeBright / 100;
+        const bokehHighlightFactor = activeItem.settings.bokehHighlight / 100;
+
+        const skinSmoothFactor = (activeItem.settings.skinSmooth / 100) * 0.78;
+        const skinBrightFactor = (activeItem.settings.skinBright / 100) * 36;
+        const faceWarmthFactor = (activeItem.settings.faceWarmth / 100) * 24;
+        const faceRegionRadius = fRadiusPx * 1.15;
+
+        // Step 6: Per-Pixel Compositing loop
+        for (let y = 0; y < h; y++) {
+          const dy = y - fy;
+          const normY = (y / h) - 0.5;
+
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const dx = x - fx;
+            const distFromFocus = Math.sqrt(dx * dx + dy * dy);
+
+            let r = data[idx];
+            let g = data[idx + 1];
+            let b = data[idx + 2];
+
+            // Local face features
+            if (distFromFocus < faceRegionRadius) {
+              const faceMask = Math.max(0, 1 - distFromFocus / faceRegionRadius);
+              const isSkinTone = (r > g && g > b * 0.85 && r > 60) ? 1.0 : 0.45;
+              const weight = faceMask * isSkinTone;
+
+              if (smoothData && skinSmoothFactor > 0) {
+                const sr = smoothData[idx];
+                const sg = smoothData[idx + 1];
+                const sb = smoothData[idx + 2];
+                const diff = (Math.abs(r - sr) + Math.abs(g - sg) + Math.abs(b - sb)) / 3;
+                const edgeGuard = Math.max(0, 1 - diff / 48);
+                const blend = skinSmoothFactor * weight * edgeGuard;
+                r += (sr - r) * blend;
+                g += (sg - g) * blend;
+                b += (sb - b) * blend;
+              }
+
+              if (skinBrightFactor > 0) {
+                const lift = skinBrightFactor * weight;
+                r += lift;
+                g += lift * 0.96;
+                b += lift * 0.94;
+              }
+
+              if (faceWarmthFactor > 0) {
+                const rosy = faceWarmthFactor * weight;
+                r += rosy;
+                g -= rosy * 0.15;
+                b += rosy * 0.25;
+              }
+
+              if (teethWhiteningFactor > 0) {
+                const isYellowish = (r > 120 && g > 110 && b < r * 0.9 && Math.abs(r - g) < 40);
+                if (isYellowish) {
+                  const wt = teethWhiteningFactor * faceMask;
+                  const luma = (r + g + b) / 3;
+                  r += (luma - r) * wt + 15 * wt;
+                  g += (luma - g) * wt + 15 * wt;
+                  b += (luma - b) * wt + 25 * wt;
+                }
+              }
+
+              if (underEyeBrightFactor > 0) {
+                const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+                if (luma < 140) {
+                  const lift = underEyeBrightFactor * 30 * faceMask;
+                  r += lift; g += lift; b += lift;
+                }
+              }
+            }
+
+            // DoF Bokeh blur
+            if (blurData && distFromFocus > fRadiusPx) {
+              const t = Math.min(1, (distFromFocus - fRadiusPx) / featherPx);
+              const blurMask = t * t * (3 - 2 * t);
+              
+              let br = blurData[idx];
+              let bg = blurData[idx + 1];
+              let bb = blurData[idx + 2];
+
+              if (bokehHighlightFactor > 0) {
+                const bLuma = 0.299 * br + 0.587 * bg + 0.114 * bb;
+                if (bLuma > 150) {
+                  const boost = (bLuma - 150) * bokehHighlightFactor * 1.5;
+                  br += boost * 1.2;
+                  bg += boost;
+                  bb += boost * 0.8;
+                }
+              }
+
+              r += (br - r) * blurMask;
+              g += (bg - g) * blurMask;
+              b += (bb - b) * blurMask;
+            }
+
+            // Highlights and shadows recovery
+            const currentLuma = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (highLimit !== 0 && currentLuma > 160) {
+              const hWeight = (currentLuma - 160) / 95;
+              const compress = highLimit * hWeight * 0.9;
+              r += compress; g += compress; b += compress;
+            }
+            if (shadowLimit !== 0 && currentLuma < 100) {
+              const sWeight = (100 - currentLuma) / 100;
+              const boost = shadowLimit * sWeight * 1.1;
+              r += boost; g += boost; b += boost;
+            }
+
+            // Brightness & Contrast
+            if (brightOffset !== 0) {
+              r += brightOffset;
+              g += brightOffset;
+              b += brightOffset;
+            }
+            if (contrastFactor !== 1) {
+              r = (r - 128) * contrastFactor + 128;
+              g = (g - 128) * contrastFactor + 128;
+              b = (b - 128) * contrastFactor + 128;
+            }
+
+            // Temp & Tint color shift
+            if (tempShift !== 0) {
+              r += tempShift;
+              b -= tempShift;
+            }
+            if (tintShift !== 0) {
+              g -= tintShift * 0.5;
+              r += tintShift * 0.3;
+              b += tintShift * 0.3;
+            }
+
+            // Vibrance
+            if (vibranceFactor !== 0) {
+              const avg = (r + g + b) / 3;
+              const max = Math.max(r, g, b);
+              const saturation = (max - avg) / (max || 1);
+              const vibAmt = vibranceFactor * (1 - saturation);
+              r += (r - avg) * vibAmt;
+              g += (g - avg) * vibAmt;
+              b += (b - avg) * vibAmt;
+            }
+
+            // Saturation
+            if (satFactor !== 1) {
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              r = luma + (r - luma) * satFactor;
+              g = luma + (g - luma) * satFactor;
+              b = luma + (b - luma) * satFactor;
+            }
+
+            // Bloom
+            if (bloomStrength > 0 && currentLuma > 140) {
+              const glow = (currentLuma - 140) * bloomStrength * 0.45;
+              r += glow * 1.1;
+              g += glow;
+              b += glow * 0.95;
+            }
+
+            // Vignette
+            if (vigStrength > 0) {
+              const normX = (x / w) - 0.5;
+              const dCenterSq = normX * normX + normY * normY;
+              const vig = Math.max(0, 1 - dCenterSq * 2.2 * vigStrength);
+              r *= vig;
+              g *= vig;
+              b *= vig;
+            }
+
+            // Film Grain noise
+            if (grainStrength > 0) {
+              const noise = (Math.random() - 0.5) * grainStrength * 48;
+              r += noise; g += noise; b += noise;
+            }
+
+            data[idx] = r < 0 ? 0 : r > 255 ? 255 : r;
+            data[idx + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+            data[idx + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+      }
+    })();
+  </script>
+</body>
+</html>
