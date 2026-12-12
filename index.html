@@ -556,6 +556,52 @@
       touch-action: none;
     }
 
+    .canvas-tools {
+      display: none;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      padding: var(--space-2) var(--space-4);
+      border-top: 1px solid var(--border);
+      background: rgba(23, 29, 44, 0.75);
+    }
+
+    .canvas-tools .btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .canvas-tool-active {
+      border-color: var(--color-blur) !important;
+      color: var(--color-blur) !important;
+    }
+
+    .brush-size-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .brush-size-control input {
+      width: 90px;
+    }
+
+    #selectionCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #selectionCanvas.active {
+      pointer-events: auto;
+    }
+
     /* Step Undo/Redo & Confirm action bar */
     .step-control-bar {
       display: flex;
@@ -1404,6 +1450,10 @@
         padding: var(--space-2) var(--space-3);
       }
 
+      .canvas-tools {
+        padding: var(--space-2) var(--space-3);
+      }
+
       .gallery-card {
         padding: var(--space-2) var(--space-3);
       }
@@ -1601,6 +1651,22 @@
           </div>
         </div>
 
+        <div class="canvas-tools" id="canvasTools" aria-label="เครื่องมือบนภาพ">
+          <button type="button" class="btn btn-secondary canvas-tool-active" id="focusToolBtn" aria-pressed="true">
+            จุดโฟกัส
+          </button>
+          <button type="button" class="btn btn-secondary" id="eraseToolBtn" aria-pressed="false">
+            ระบายเลือกวัตถุ
+          </button>
+          <label class="brush-size-control" for="eraseBrushSize">
+            ขนาดแปรง
+            <input type="range" id="eraseBrushSize" min="12" max="120" value="36" disabled>
+            <span id="eraseBrushSizeValue">36 px</span>
+          </label>
+          <button type="button" class="btn btn-accent" id="removeSelectedBtn" disabled>ลบวัตถุที่เลือก</button>
+          <button type="button" class="btn btn-secondary" id="clearSelectionBtn" disabled>ล้างส่วนที่เลือก</button>
+        </div>
+
         <div class="stage-body" id="dropZone">
           <!-- Empty State -->
           <div class="empty-state" id="emptyState">
@@ -1624,6 +1690,7 @@
           <!-- Canvas Container -->
           <div class="canvas-wrapper" id="canvasWrapper">
             <canvas id="editorCanvas"></canvas>
+            <canvas id="selectionCanvas" aria-label="พื้นที่ระบายเลือกวัตถุ"></canvas>
             <div class="focus-indicator" id="focusIndicator"></div>
             <div class="badge-overlay" id="sampleBadge">ชุดภาพตัวอย่างสำหรับทดลอง (Sample Batch)</div>
             <div class="badge-overlay" id="compareBadge" style="left: auto; right: 12px;">กำลังแสดงภาพต้นฉบับ</div>
@@ -2157,7 +2224,16 @@
 
       const emptyState = document.getElementById('emptyState');
       const canvasWrapper = document.getElementById('canvasWrapper');
+      const canvasTools = document.getElementById('canvasTools');
       const editorCanvas = document.getElementById('editorCanvas');
+      const selectionCanvas = document.getElementById('selectionCanvas');
+      const selectionCtx = selectionCanvas.getContext('2d', { willReadFrequently: true });
+      const focusToolBtn = document.getElementById('focusToolBtn');
+      const eraseToolBtn = document.getElementById('eraseToolBtn');
+      const eraseBrushSize = document.getElementById('eraseBrushSize');
+      const eraseBrushSizeValue = document.getElementById('eraseBrushSizeValue');
+      const removeSelectedBtn = document.getElementById('removeSelectedBtn');
+      const clearSelectionBtn = document.getElementById('clearSelectionBtn');
       
       // Highly compatible 2D context retrieval (without unstable parameter overrides)
       const ctx = editorCanvas.getContext('2d');
@@ -2201,6 +2277,8 @@
       // Offscreen buffers
       const srcCanvas = document.createElement('canvas');
       const srcCtx = srcCanvas.getContext('2d');
+      const originalCanvas = document.createElement('canvas');
+      const originalCtx = originalCanvas.getContext('2d');
       const workCanvas = document.createElement('canvas');
       const workCtx = workCanvas.getContext('2d');
       const blurCanvas = document.createElement('canvas');
@@ -2214,6 +2292,11 @@
       let isComparing = false;
       let renderQueued = false;
       let customPresets = []; // user-defined presets
+      let activeEditorTool = 'focus';
+      let isDraggingFocus = false;
+      let isPaintingSelection = false;
+      let hasSelection = false;
+      let lastSelectionPoint = null;
 
       const defaultSettings = {
         // Blur
@@ -2372,6 +2455,9 @@
         savePresetBtn.disabled = !enabled;
         aiCommandInput.disabled = !enabled;
         aiVoiceBtn.disabled = !enabled;
+        eraseBrushSize.disabled = !enabled;
+        canvasTools.style.display = enabled ? 'flex' : 'none';
+        updateEditorToolUI();
       }
 
       // Sync UI from the active image's settings
@@ -2395,19 +2481,41 @@
       }
 
       // History Management Helpers (Step Undo / Redo)
+      function createHistoryState(item) {
+        return {
+          settings: JSON.parse(JSON.stringify(item.settings)),
+          img: item.img,
+          focusX: item.focusX,
+          focusY: item.focusY
+        };
+      }
+
+      function restoreHistoryState(item, state) {
+        item.settings = JSON.parse(JSON.stringify(state.settings));
+        item.img = state.img;
+        item.focusX = state.focusX;
+        item.focusY = state.focusY;
+      }
+
       function pushHistoryState() {
         if (activeImageIndex === -1) return;
         const item = imagesList[activeImageIndex];
-        const stateStr = JSON.stringify(item.settings);
+        const state = createHistoryState(item);
 
         // Don't save duplicates of the same state
-        if (item.historyIndex >= 0 && JSON.stringify(item.history[item.historyIndex]) === stateStr) {
-          return;
+        if (item.historyIndex >= 0) {
+          const previous = item.history[item.historyIndex];
+          if (JSON.stringify(previous.settings) === JSON.stringify(state.settings) &&
+              previous.img === state.img &&
+              previous.focusX === state.focusX &&
+              previous.focusY === state.focusY) {
+            return;
+          }
         }
 
         // Truncate future steps if we had undone and made a new adjustment
         item.history = item.history.slice(0, item.historyIndex + 1);
-        item.history.push(JSON.parse(stateStr));
+        item.history.push(state);
         item.historyIndex++;
         updateHistoryButtonsUI();
       }
@@ -2428,11 +2536,10 @@
         const item = imagesList[activeImageIndex];
         if (item.historyIndex > 0) {
           item.historyIndex--;
-          item.settings = JSON.parse(JSON.stringify(item.history[item.historyIndex]));
+          restoreHistoryState(item, item.history[item.historyIndex]);
           item.isEdited = true;
           markThumbnailEdited(activeImageIndex);
-          syncUIFromActiveImage();
-          requestRender();
+          initActiveImageOnCanvas();
           showToast('ย้อนกลับขั้นตอนแล้ว ↩️');
         }
       });
@@ -2442,11 +2549,10 @@
         const item = imagesList[activeImageIndex];
         if (item.historyIndex < item.history.length - 1) {
           item.historyIndex++;
-          item.settings = JSON.parse(JSON.stringify(item.history[item.historyIndex]));
+          restoreHistoryState(item, item.history[item.historyIndex]);
           item.isEdited = true;
           markThumbnailEdited(activeImageIndex);
-          syncUIFromActiveImage();
-          requestRender();
+          initActiveImageOnCanvas();
           showToast('ทำซ้ำขั้นตอนถัดไป ↪️');
         }
       });
@@ -2793,15 +2899,18 @@
       // Reset All settings of active image
       resetAllBtn.addEventListener('click', () => {
         if (activeImageIndex === -1) return;
-        imagesList[activeImageIndex].settings = Object.assign({}, defaultSettings);
-        imagesList[activeImageIndex].focusX = 0.5;
-        imagesList[activeImageIndex].focusY = 0.44;
-        imagesList[activeImageIndex].isEdited = false;
+        const item = imagesList[activeImageIndex];
+        item.settings = Object.assign({}, defaultSettings);
+        item.img = item.originalImg;
+        item.focusX = 0.5;
+        item.focusY = 0.44;
+        item.isEdited = false;
         
         markThumbnailEdited(activeImageIndex, false);
+        updateThumbnail(activeImageIndex);
         syncUIFromActiveImage();
         pushHistoryState();
-        requestRender();
+        initActiveImageOnCanvas();
         showToast('รีเซ็ตการตั้งค่ารูปนี้เป็นค่าเริ่มต้นแล้ว');
       });
 
@@ -2823,7 +2932,7 @@
             
             // Push state into their respective history stacks
             item.history = item.history.slice(0, item.historyIndex + 1);
-            item.history.push(JSON.parse(JSON.stringify(item.settings)));
+            item.history.push(createHistoryState(item));
             item.historyIndex++;
           }
         });
@@ -3321,6 +3430,7 @@
           id: id,
           name: name,
           img: img,
+          originalImg: img,
           thumbnail: thumbnailSrc,
           focusX: 0.5,
           focusY: 0.44,
@@ -3328,7 +3438,12 @@
           isEdited: false,
           isConfirmed: false,
           settings: currentSettings,
-          history: [JSON.parse(JSON.stringify(currentSettings))],
+          history: [{
+            settings: JSON.parse(JSON.stringify(currentSettings)),
+            img: img,
+            focusX: 0.5,
+            focusY: 0.44
+          }],
           historyIndex: 0
         };
 
@@ -3420,6 +3535,20 @@
         }
       }
 
+      function updateThumbnail(index) {
+        const item = imagesList[index];
+        const thumbnailElement = galleryStrip.children[index]?.querySelector('img');
+        if (!item || !thumbnailElement) return;
+        const thumbnailCanvas = document.createElement('canvas');
+        thumbnailCanvas.width = 72;
+        thumbnailCanvas.height = 72;
+        const thumbnailCtx = thumbnailCanvas.getContext('2d');
+        const thumbSide = Math.min(item.img.width, item.img.height);
+        thumbnailCtx.drawImage(item.img, (item.img.width - thumbSide) / 2, (item.img.height - thumbSide) / 2, thumbSide, thumbSide, 0, 0, 72, 72);
+        item.thumbnail = thumbnailCanvas.toDataURL('image/jpeg', 0.7);
+        thumbnailElement.src = item.thumbnail;
+      }
+
       function removeImageFromCollection(index) {
         imagesList.splice(index, 1);
         if (activeImageIndex >= imagesList.length) {
@@ -3460,6 +3589,10 @@
         srcCanvas.height = h;
         srcCtx.clearRect(0, 0, w, h);
         srcCtx.drawImage(img, 0, 0, w, h);
+        originalCanvas.width = w;
+        originalCanvas.height = h;
+        originalCtx.clearRect(0, 0, w, h);
+        originalCtx.drawImage(activeItem.originalImg, 0, 0, w, h);
 
         workCanvas.width = w;
         workCanvas.height = h;
@@ -3470,9 +3603,12 @@
 
         editorCanvas.width = w;
         editorCanvas.height = h;
+        selectionCanvas.width = w;
+        selectionCanvas.height = h;
+        clearSelection();
 
         sampleBadge.classList.toggle('visible', !!activeItem.isSample);
-        stageHintText.textContent = 'คลิกบนภาพเพื่อเลือกจุดที่จะให้หน้าชัดหลังเบลอ (โฟกัส) และแต่งผิวหน้าเฉพาะจุดได้ทันที';
+        setEditorTool(activeEditorTool);
 
         syncUIFromActiveImage();
         requestRender();
@@ -3952,52 +4088,279 @@
         });
       });
 
-      // Click / Drag on Canvas to move Focus Center
-      function handleCanvasPointer(e) {
-        if (activeImageIndex === -1) return;
-        const rect = editorCanvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        
-        imagesList[activeImageIndex].focusX = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / rect.width));
-        imagesList[activeImageIndex].focusY = Math.max(0.05, Math.min(0.95, (clientY - rect.top) / rect.height));
-        
-        imagesList[activeImageIndex].isEdited = true;
-        markThumbnailEdited(activeImageIndex);
+      function updateEditorToolUI() {
+        const isFocusTool = activeEditorTool === 'focus';
+        focusToolBtn.classList.toggle('canvas-tool-active', isFocusTool);
+        eraseToolBtn.classList.toggle('canvas-tool-active', !isFocusTool);
+        focusToolBtn.setAttribute('aria-pressed', String(isFocusTool));
+        eraseToolBtn.setAttribute('aria-pressed', String(!isFocusTool));
+        selectionCanvas.classList.toggle('active', !isFocusTool && activeImageIndex !== -1);
+        eraseBrushSize.disabled = activeImageIndex === -1 || isFocusTool;
+        removeSelectedBtn.disabled = activeImageIndex === -1 || !hasSelection;
+        clearSelectionBtn.disabled = activeImageIndex === -1 || !hasSelection;
+      }
 
+      function setEditorTool(tool) {
+        activeEditorTool = tool;
+        updateEditorToolUI();
+        stageHintText.textContent = tool === 'focus'
+          ? 'คลิกหรือลากบนภาพเพื่อกำหนดจุดโฟกัส จากนั้นปรับแต่งภาพได้โดยจุดโฟกัสจะคงตำแหน่งเดิม'
+          : 'ระบายทับวัตถุที่ต้องการลบ แล้วกด “ลบวัตถุที่เลือก” (เติมพื้นที่จากพิกเซลรอบข้าง)';
+      }
+
+      focusToolBtn.addEventListener('click', () => setEditorTool('focus'));
+      eraseToolBtn.addEventListener('click', () => setEditorTool('erase'));
+      eraseBrushSize.addEventListener('input', () => {
+        eraseBrushSizeValue.textContent = `${eraseBrushSize.value} px`;
+      });
+
+      function clearSelection() {
+        if (selectionCtx) selectionCtx.clearRect(0, 0, selectionCanvas.width, selectionCanvas.height);
+        hasSelection = false;
+        lastSelectionPoint = null;
+        updateEditorToolUI();
+      }
+
+      clearSelectionBtn.addEventListener('click', clearSelection);
+
+      function getCanvasPoint(e, canvas) {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        };
+      }
+
+      function handleCanvasFocusPointer(e) {
+        if (activeImageIndex === -1) return;
+        const point = getCanvasPoint(e, editorCanvas);
+        if (!point) return;
+        const item = imagesList[activeImageIndex];
+        item.focusX = point.x;
+        item.focusY = point.y;
+        item.isEdited = true;
+        markThumbnailEdited(activeImageIndex);
         updateFocusCoordText();
         updateFocusIndicatorUI();
         requestRender();
       }
 
-      let isDraggingFocus = false;
-      editorCanvas.addEventListener('mousedown', (e) => {
+      editorCanvas.addEventListener('pointerdown', (e) => {
+        if (activeEditorTool !== 'focus' || e.button !== 0) return;
         isDraggingFocus = true;
-        handleCanvasPointer(e);
+        editorCanvas.setPointerCapture(e.pointerId);
+        handleCanvasFocusPointer(e);
       });
-      window.addEventListener('mousemove', (e) => {
-        if (isDraggingFocus) handleCanvasPointer(e);
+      window.addEventListener('pointermove', (e) => {
+        if (isDraggingFocus) handleCanvasFocusPointer(e);
       });
-      window.addEventListener('mouseup', () => {
-        if (isDraggingFocus) {
-          isDraggingFocus = false;
-          pushHistoryState(); // Save history point when releasing focus mouse click
-        }
+      window.addEventListener('pointerup', () => {
+        if (!isDraggingFocus) return;
+        isDraggingFocus = false;
+        pushHistoryState();
       });
 
-      editorCanvas.addEventListener('touchstart', (e) => {
-        isDraggingFocus = true;
-        handleCanvasPointer(e);
-      }, { passive: true });
-      editorCanvas.addEventListener('touchmove', (e) => {
-        if (isDraggingFocus) handleCanvasPointer(e);
-      }, { passive: true });
-      editorCanvas.addEventListener('touchend', () => {
-        if (isDraggingFocus) {
-          isDraggingFocus = false;
-          pushHistoryState(); // Save history point when releasing focus finger tap
+      function paintSelection(e) {
+        const point = getCanvasPoint(e, selectionCanvas);
+        if (!point) return;
+        const x = point.x * selectionCanvas.width;
+        const y = point.y * selectionCanvas.height;
+        const rect = selectionCanvas.getBoundingClientRect();
+        const brushSize = Number(eraseBrushSize.value) * selectionCanvas.width / rect.width;
+
+        selectionCtx.strokeStyle = 'rgba(255, 74, 133, 0.82)';
+        selectionCtx.fillStyle = 'rgba(255, 74, 133, 0.82)';
+        selectionCtx.lineWidth = brushSize;
+        selectionCtx.lineCap = 'round';
+        selectionCtx.lineJoin = 'round';
+        if (lastSelectionPoint) {
+          selectionCtx.beginPath();
+          selectionCtx.moveTo(lastSelectionPoint.x, lastSelectionPoint.y);
+          selectionCtx.lineTo(x, y);
+          selectionCtx.stroke();
+        } else {
+          selectionCtx.beginPath();
+          selectionCtx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+          selectionCtx.fill();
         }
+        lastSelectionPoint = { x, y };
+        hasSelection = true;
+        updateEditorToolUI();
+      }
+
+      selectionCanvas.addEventListener('pointerdown', (e) => {
+        if (activeEditorTool !== 'erase' || e.button !== 0) return;
+        e.preventDefault();
+        isPaintingSelection = true;
+        lastSelectionPoint = null;
+        selectionCanvas.setPointerCapture(e.pointerId);
+        paintSelection(e);
       });
+      window.addEventListener('pointermove', (e) => {
+        if (isPaintingSelection) paintSelection(e);
+      });
+      window.addEventListener('pointerup', () => {
+        if (!isPaintingSelection) return;
+        isPaintingSelection = false;
+        lastSelectionPoint = null;
+      });
+
+      function removeSelectedObjects() {
+        if (activeImageIndex === -1 || !hasSelection) return;
+        const item = imagesList[activeImageIndex];
+        const selection = selectionCtx.getImageData(0, 0, selectionCanvas.width, selectionCanvas.height).data;
+        let minX = selectionCanvas.width;
+        let minY = selectionCanvas.height;
+        let maxX = -1;
+        let maxY = -1;
+        for (let y = 0; y < selectionCanvas.height; y++) {
+          for (let x = 0; x < selectionCanvas.width; x++) {
+            if (selection[(y * selectionCanvas.width + x) * 4 + 3] < 16) continue;
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+          }
+        }
+        if (maxX < minX || maxY < minY) {
+          clearSelection();
+          return;
+        }
+
+        const scaleX = item.img.width / selectionCanvas.width;
+        const scaleY = item.img.height / selectionCanvas.height;
+        const padding = Math.ceil(24 * Math.max(scaleX, scaleY));
+        const left = Math.max(0, Math.floor(minX * scaleX) - padding);
+        const top = Math.max(0, Math.floor(minY * scaleY) - padding);
+        const right = Math.min(item.img.width, Math.ceil((maxX + 1) * scaleX) + padding);
+        const bottom = Math.min(item.img.height, Math.ceil((maxY + 1) * scaleY) + padding);
+        const width = right - left;
+        const height = bottom - top;
+        if (width * height > 4000000) {
+          showToast('พื้นที่ที่เลือกใหญ่เกินไป กรุณาลบเป็นส่วนเล็ก ๆ ทีละส่วน', 'error');
+          return;
+        }
+        const patchCanvas = document.createElement('canvas');
+        patchCanvas.width = width;
+        patchCanvas.height = height;
+        const patchCtx = patchCanvas.getContext('2d', { willReadFrequently: true });
+        patchCtx.drawImage(item.img, left, top, width, height, 0, 0, width, height);
+        const patch = patchCtx.getImageData(0, 0, width, height);
+
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = width;
+        maskCanvas.height = height;
+        const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+        maskCtx.drawImage(
+          selectionCanvas,
+          left / scaleX,
+          top / scaleY,
+          width / scaleX,
+          height / scaleY,
+          0,
+          0,
+          width,
+          height
+        );
+        const mask = maskCtx.getImageData(0, 0, width, height).data;
+        const pixelCount = width * height;
+        const selected = new Uint8Array(pixelCount);
+        const filled = new Uint8Array(pixelCount);
+        const selectedPixels = new Uint32Array(pixelCount);
+        const queue = new Uint32Array(pixelCount);
+        let selectedCount = 0;
+        let queueCount = 0;
+
+        for (let i = 0; i < pixelCount; i++) {
+          if (mask[i * 4 + 3] >= 16) {
+            selected[i] = 1;
+            selectedPixels[selectedCount++] = i;
+          } else {
+            filled[i] = 1;
+          }
+        }
+
+        const neighbors = [
+          [-1, -1], [0, -1], [1, -1],
+          [-1, 0], [1, 0],
+          [-1, 1], [0, 1], [1, 1]
+        ];
+        const neighborColor = (index, requireSelectedFilled) => {
+          const x = index % width;
+          const y = Math.floor(index / width);
+          let red = 0;
+          let green = 0;
+          let blue = 0;
+          let count = 0;
+          for (const [dx, dy] of neighbors) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+            const neighbor = ny * width + nx;
+            if (!filled[neighbor]) continue;
+            if (requireSelectedFilled && !selected[neighbor]) continue;
+            red += patch.data[neighbor * 4];
+            green += patch.data[neighbor * 4 + 1];
+            blue += patch.data[neighbor * 4 + 2];
+            count++;
+          }
+          return count ? [red / count, green / count, blue / count] : null;
+        };
+
+        for (let i = 0; i < selectedCount; i++) {
+          const index = selectedPixels[i];
+          const color = neighborColor(index, false);
+          if (!color) continue;
+          patch.data[index * 4] = color[0];
+          patch.data[index * 4 + 1] = color[1];
+          patch.data[index * 4 + 2] = color[2];
+          filled[index] = 1;
+          queue[queueCount++] = index;
+        }
+
+        for (let cursor = 0; cursor < queueCount; cursor++) {
+          const index = queue[cursor];
+          const x = index % width;
+          const y = Math.floor(index / width);
+          for (const [dx, dy] of neighbors) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || nx >= width || ny < 0 || ny >= height ||
+                !selected[ny * width + nx] || filled[ny * width + nx]) continue;
+            const neighbor = ny * width + nx;
+            const color = neighborColor(neighbor, true);
+            if (!color) continue;
+            patch.data[neighbor * 4] = color[0];
+            patch.data[neighbor * 4 + 1] = color[1];
+            patch.data[neighbor * 4 + 2] = color[2];
+            filled[neighbor] = 1;
+            queue[queueCount++] = neighbor;
+          }
+        }
+        if (queueCount === 0) {
+          showToast('ไม่พบพื้นที่ที่เชื่อมต่อกับขอบภาพ กรุณาเลือกวัตถุใหม่', 'error');
+          return;
+        }
+
+        patchCtx.putImageData(patch, 0, 0);
+        const resultCanvas = document.createElement('canvas');
+        resultCanvas.width = item.img.width;
+        resultCanvas.height = item.img.height;
+        const resultCtx = resultCanvas.getContext('2d');
+        resultCtx.drawImage(item.img, 0, 0);
+        resultCtx.drawImage(patchCanvas, left, top);
+        item.img = resultCanvas;
+        item.isEdited = true;
+        markThumbnailEdited(activeImageIndex);
+        updateThumbnail(activeImageIndex);
+        clearSelection();
+        pushHistoryState();
+        initActiveImageOnCanvas();
+        showToast('ลบวัตถุที่เลือกแล้ว หากต้องการย้อนกลับให้กด Undo', 'success');
+      }
+
+      removeSelectedBtn.addEventListener('click', removeSelectedObjects);
 
       function updateFocusCoordText() {
         if (activeImageIndex === -1) return;
@@ -4018,14 +4381,15 @@
           return;
         }
         const rect = editorCanvas.getBoundingClientRect();
-        if (rect.width === 0) return;
+        const wrapperRect = canvasWrapper.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
         const minSide = Math.min(rect.width, rect.height);
         const diameter = Math.max(40, (activeItem.settings.focusRadius / 100) * minSide * 1.4);
 
         focusIndicator.style.width = diameter + 'px';
         focusIndicator.style.height = diameter + 'px';
-        focusIndicator.style.left = (activeItem.focusX * 100) + '%';
-        focusIndicator.style.top = (activeItem.focusY * 100) + '%';
+        focusIndicator.style.left = `${rect.left - wrapperRect.left + activeItem.focusX * rect.width}px`;
+        focusIndicator.style.top = `${rect.top - wrapperRect.top + activeItem.focusY * rect.height}px`;
         focusIndicator.classList.add('visible');
       }
 
@@ -4129,7 +4493,7 @@
 
         if (isComparing) {
           ctx.clearRect(0, 0, w, h);
-          ctx.drawImage(srcCanvas, 0, 0);
+          ctx.drawImage(originalCanvas, 0, 0);
           return;
         }
 
