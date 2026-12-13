@@ -4,10 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>สตูดิโอแต่งรูปภาพอัจฉริยะ — สั่งงานด้วยเสียง แต่งหลายรูป และบันทึกสูตร</title>
-  <meta name="theme-color" content="#131720">
+  <meta name="theme-color" content="#07090e">
   <link rel="manifest" href="./manifest.json">
   <style>
+    /* Design Tokens for Theme Management */
     :root {
+      /* Dynamic system properties that override per theme */
+      --radius: 16px;
+      --radius-sm: 10px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, Helvetica, Arial, sans-serif;
+
+      /* Vibrant Accent Colors (Unified) */
+      --color-blur: #00f0ff;
+      --color-sharp: #ffb700;
+      --color-face: #ff4a85;
+      --color-style: #bc42ff;
+      --brand-gradient: linear-gradient(135deg, #00f0ff, #bc42ff, #ff4a85);
+      --accent: #bc42ff;
+      --success: #10b981;
+    }
+
+    /* Dark Theme Token Set */
+    [data-theme="dark"] {
       --bg: #07090e;
       --surface: #10141f;
       --surface-alt: #171d2c;
@@ -17,26 +41,57 @@
       --ink: #f8fafc;
       --muted: #94a3b8;
       --brand-ink: #ffffff;
-      
-      /* Vibrant Colors */
-      --color-blur: #00f0ff;
-      --color-sharp: #ffb700;
-      --color-face: #ff4a85;
-      --color-style: #bc42ff;
-      
-      --brand-gradient: linear-gradient(135deg, #00f0ff, #bc42ff, #ff4a85);
-      --accent: #bc42ff;
-      --success: #10b981;
-      --radius: 16px;
-      --radius-sm: 10px;
+      --header-bg: rgba(16, 20, 31, 0.85);
+      --card-bg: rgba(16, 20, 31, 0.7);
+      --stage-bg: radial-gradient(circle at center, #111623 0%, #080a0f 100%);
+      --control-bar-bg: rgba(23, 29, 44, 0.9);
+      --canvas-tools-bg: rgba(23, 29, 44, 0.75);
+      --input-bg: rgba(7, 9, 14, 0.6);
+      --input-border: rgba(188, 66, 255, 0.3);
+      --input-text: #ffffff;
+      --track-bg: #171d2c;
       --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-      --space-1: 4px;
-      --space-2: 8px;
-      --space-3: 12px;
-      --space-4: 16px;
-      --space-6: 24px;
-      --space-8: 32px;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, Helvetica, Arial, sans-serif;
+      --ambient-opacity: 0.12;
+      --glow-1: rgba(188, 66, 255, 0.12);
+      --glow-2: rgba(0, 240, 255, 0.1);
+      --fixed-preview-bg: rgba(16, 20, 31, 0.97);
+      --custom-presets-bg: rgba(23, 29, 44, 0.6);
+      --ai-card-bg: linear-gradient(135deg, rgba(188, 66, 255, 0.15) 0%, rgba(0, 240, 255, 0.12) 100%);
+      --ai-card-border: rgba(188, 66, 255, 0.4);
+      --ai-transcript-bg: rgba(7, 9, 14, 0.5);
+      --btn-secondary-hover-color: #ffffff;
+    }
+
+    /* Light Theme Token Set */
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #edf2f8;
+      --surface-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --border-accent: #2563eb;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand-ink: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.88);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --stage-bg: radial-gradient(circle at center, #edf2f7 0%, #e2e8f0 100%);
+      --control-bar-bg: rgba(248, 250, 252, 0.95);
+      --canvas-tools-bg: rgba(241, 245, 249, 0.9);
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --input-text: #0f172a;
+      --track-bg: #e2e8f0;
+      --shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+      --ambient-opacity: 0.05;
+      --glow-1: rgba(188, 66, 255, 0.06);
+      --glow-2: rgba(0, 240, 255, 0.06);
+      --fixed-preview-bg: rgba(255, 255, 255, 0.98);
+      --custom-presets-bg: #f8fafc;
+      --ai-card-bg: linear-gradient(135deg, rgba(188, 66, 255, 0.08) 0%, rgba(0, 240, 255, 0.08) 100%);
+      --ai-card-border: rgba(188, 66, 255, 0.25);
+      --ai-transcript-bg: #ffffff;
+      --btn-secondary-hover-color: #0f172a;
     }
 
     * {
@@ -49,14 +104,15 @@
       color: var(--ink);
       background: var(--bg);
       background-image: 
-        radial-gradient(circle at 10% 20%, rgba(188, 66, 255, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 40%);
+        radial-gradient(circle at 10% 20%, var(--glow-1) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, var(--glow-2) 0%, transparent 40%);
       line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       position: relative;
       overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease, background-image 0.3s ease;
     }
 
     /* Ambient glow elements */
@@ -66,11 +122,12 @@
       left: 10%;
       width: 300px;
       height: 300px;
-      background: rgba(188, 66, 255, 0.12);
+      background: var(--glow-1);
       filter: blur(120px);
       border-radius: 50%;
       pointer-events: none;
       z-index: -1;
+      transition: background 0.3s ease;
     }
 
     .ambient-glow-2 {
@@ -79,16 +136,17 @@
       right: 10%;
       width: 350px;
       height: 350px;
-      background: rgba(0, 240, 255, 0.1);
+      background: var(--glow-2);
       filter: blur(150px);
       border-radius: 50%;
       pointer-events: none;
       z-index: -1;
+      transition: background 0.3s ease;
     }
 
     /* Header */
     .app-header {
-      background: rgba(16, 20, 31, 0.85);
+      background: var(--header-bg);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: var(--space-3) var(--space-6);
@@ -100,7 +158,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s ease, border-color 0.3s ease;
       will-change: transform;
     }
 
@@ -167,6 +225,88 @@
       flex-wrap: wrap;
     }
 
+    /* Theme Switcher Styles */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--ink);
+    }
+
+    .theme-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    [data-theme="dark"] .theme-btn.active {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Language Switcher Styles */
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--ink);
+    }
+
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    [data-theme="dark"] .lang-btn.active {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
     /* Buttons */
     .btn {
       font: inherit;
@@ -211,8 +351,8 @@
 
     .btn-secondary:hover:not(:disabled) {
       background: var(--surface-hover);
-      border-color: #3b4b6e;
-      color: #fff;
+      border-color: var(--border-accent);
+      color: var(--btn-secondary-hover-color);
     }
 
     .btn-toggle-active {
@@ -222,9 +362,15 @@
 
     .btn-accent {
       background: rgba(0, 240, 255, 0.1);
-      color: #00f0ff;
+      color: #008eb0;
       border-color: rgba(0, 240, 255, 0.3);
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.1);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.05);
+    }
+    
+    [data-theme="dark"] .btn-accent {
+      color: #00f0ff;
+      background: rgba(0, 240, 255, 0.1);
+      border-color: rgba(0, 240, 255, 0.3);
     }
 
     .btn-accent:hover:not(:disabled) {
@@ -332,6 +478,26 @@
         justify-content: center;
       }
 
+      .theme-switcher {
+        order: 10;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .lang-switcher {
+        order: 9;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .theme-btn,
+      .lang-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 11px;
+      }
+
       .btn {
         min-height: 44px;
       }
@@ -360,25 +526,51 @@
       .brand-subtitle {
         display: none;
       }
-
     }
 
     @media (max-width: 1023px) {
+      .workspace {
+        gap: 6px;
+        padding: var(--space-2);
+      }
+
+      .stage-column {
+        display: contents;
+      }
+
       .stage-pin-anchor {
-        width: 100%;
+        display: none !important;
+        height: 0 !important;
+      }
+
+      .stage-card {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 110;
+        margin: 0;
+      }
+
+      .stage-card .stage-body {
+        min-height: 0 !important;
+        height: auto;
+        max-height: 44svh;
+        padding: var(--space-2);
+      }
+
+      .stage-card #editorCanvas {
+        max-height: 40svh;
       }
 
       .stage-card.preview-fixed {
-        position: fixed;
+        position: sticky;
         top: env(safe-area-inset-top, 0px);
-        left: 50%;
         z-index: 110;
-        width: min(calc(100vw - 16px), 900px);
+        width: 100%;
         max-width: none;
         margin: 0;
-        transform: translateX(-50%);
-        background: rgba(16, 20, 31, 0.97);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+        transform: none;
+        background: var(--fixed-preview-bg);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
       }
 
       .stage-card .stage-toolbar,
@@ -386,7 +578,7 @@
         max-height: 420px;
         overflow: hidden;
         opacity: 1;
-        transition: max-height 240ms ease, opacity 180ms ease, padding 240ms ease, border-width 240ms ease;
+        transition: max-height 200ms ease, opacity 160ms ease, padding 200ms ease, border-width 200ms ease;
       }
 
       .stage-card.preview-fixed .stage-toolbar,
@@ -399,20 +591,26 @@
       }
 
       .stage-card.preview-fixed .stage-body {
-        min-height: 0;
-        height: clamp(160px, 36svh, 320px);
+        min-height: 0 !important;
+        height: auto;
+        max-height: 36svh;
         padding: var(--space-2);
-        transition: height 240ms ease, padding 240ms ease;
       }
 
       .stage-card.preview-fixed #editorCanvas {
         max-height: 32svh;
       }
+
+      .controls-card {
+        position: relative;
+        top: 0;
+        margin-top: 0;
+      }
     }
 
     /* Batch Images Gallery Strip */
     .gallery-card {
-      background: rgba(16, 20, 31, 0.7);
+      background: var(--card-bg);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -421,6 +619,7 @@
       flex-direction: column;
       gap: var(--space-2);
       box-shadow: var(--shadow);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
     .gallery-card.is-collapsed,
@@ -474,7 +673,7 @@
       border-radius: 99px;
     }
     .gallery-strip::-webkit-scrollbar-thumb {
-      background: #3b4b6e;
+      background: var(--border);
       border-radius: 99px;
     }
     .gallery-strip::-webkit-scrollbar-thumb:hover {
@@ -491,7 +690,7 @@
       flex-shrink: 0;
       cursor: pointer;
       transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      background: #000;
+      background: var(--surface-alt);
     }
 
     .gallery-item:hover {
@@ -502,7 +701,6 @@
     .gallery-item.active {
       border-color: transparent;
       transform: scale(1.05) translateY(-3px);
-      /* Vibrant active gradient border simulation */
       box-shadow: 
         0 0 0 2px #bc42ff,
         0 8px 16px rgba(188, 66, 255, 0.3);
@@ -550,7 +748,7 @@
 
     /* Canvas Stage */
     .stage-card {
-      background: rgba(16, 20, 31, 0.7);
+      background: var(--card-bg);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -558,6 +756,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
     .stage-toolbar {
@@ -570,6 +769,7 @@
       gap: var(--space-2);
       font-size: 13px;
       color: var(--muted);
+      transition: border-color 0.3s ease;
     }
 
     .stage-hint {
@@ -584,10 +784,10 @@
       align-items: center;
       justify-content: center;
       padding: var(--space-4);
-      background:
-        radial-gradient(circle at center, #111623 0%, #080a0f 100%);
+      background: var(--stage-bg);
       position: relative;
       min-height: 480px;
+      transition: background 0.3s ease;
     }
 
     .stage-body.zoomed {
@@ -599,17 +799,20 @@
       display: none;
       max-width: 100%;
       max-height: 70vh;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
       border-radius: 8px;
       overflow: hidden;
       line-height: 0;
       transform-origin: center;
     }
 
+    [data-theme="light"] .canvas-wrapper {
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
+    }
+
     .canvas-wrapper.active {
       display: inline-block;
-      /* Subtle border highlight */
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     #editorCanvas {
@@ -637,7 +840,8 @@
       flex-wrap: wrap;
       padding: var(--space-2) var(--space-4);
       border-top: 1px solid var(--border);
-      background: rgba(23, 29, 44, 0.75);
+      background: var(--canvas-tools-bg);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .canvas-tools .btn {
@@ -707,10 +911,11 @@
       align-items: center;
       justify-content: space-between;
       padding: var(--space-3) var(--space-4);
-      background: rgba(23, 29, 44, 0.9);
+      background: var(--control-bar-bg);
       border-top: 1px solid var(--border);
       flex-wrap: wrap;
       gap: var(--space-2);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .comparison-control {
@@ -718,10 +923,11 @@
       align-items: center;
       gap: var(--space-2);
       padding: 6px var(--space-4);
-      background: rgba(23, 29, 44, 0.9);
+      background: var(--control-bar-bg);
       border-top: 1px solid var(--border);
       color: var(--muted);
       font-size: 12px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .comparison-control[hidden] {
@@ -780,10 +986,9 @@
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(16, 20, 31, 0.9);
-      backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #e2e8f0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
       font-size: 11px;
       padding: 4px 12px;
       border-radius: 999px;
@@ -825,6 +1030,7 @@
       margin: 0 0 var(--space-2);
       font-size: 22px;
       font-weight: 800;
+      color: var(--ink);
     }
 
     .empty-desc {
@@ -842,7 +1048,7 @@
 
     /* Controls Sidebar */
     .controls-card {
-      background: rgba(16, 20, 31, 0.7);
+      background: var(--card-bg);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -850,18 +1056,20 @@
       overflow: hidden;
       position: sticky;
       top: 88px;
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
-    /* AI Assistant Card - NEON COLORFUL UPGRADE - MOVED TO BOTTOM OF THE SIDEBAR */
+    /* AI Assistant Card - Colorful style */
     .ai-assistant-card {
-      background: linear-gradient(135deg, rgba(188, 66, 255, 0.15) 0%, rgba(0, 240, 255, 0.12) 100%);
-      border: 1px solid rgba(188, 66, 255, 0.4);
+      background: var(--ai-card-bg);
+      border: 1px solid var(--ai-card-border);
       border-radius: var(--radius-sm);
       padding: var(--space-3) var(--space-4);
       margin: var(--space-4);
       box-shadow: 
-        0 4px 20px rgba(188, 66, 255, 0.15),
-        inset 0 0 16px rgba(0, 240, 255, 0.05);
+        0 4px 20px rgba(188, 66, 255, 0.05),
+        inset 0 0 16px rgba(0, 240, 255, 0.02);
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .ai-assistant-header {
@@ -888,11 +1096,15 @@
       font-weight: 700;
       background: rgba(0, 240, 255, 0.18);
       border: 1px solid rgba(0, 240, 255, 0.4);
-      color: #00f0ff;
+      color: #0098be;
       padding: 2px 10px;
       border-radius: 99px;
       transition: all 0.2s ease;
       letter-spacing: 0.5px;
+    }
+
+    [data-theme="dark"] .ai-status-indicator {
+      color: #00f0ff;
     }
 
     .ai-status-indicator.listening {
@@ -916,13 +1128,13 @@
 
     .ai-input-wrapper input {
       flex: 1;
-      background: rgba(7, 9, 14, 0.6);
-      border: 1px solid rgba(188, 66, 255, 0.3);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
       border-radius: var(--radius-sm);
       padding: 10px 38px 10px 12px;
       font-family: inherit;
       font-size: 12px;
-      color: #fff;
+      color: var(--ink);
       transition: all 0.2s ease;
     }
 
@@ -930,7 +1142,6 @@
       outline: none;
       border-color: #00f0ff;
       box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
-      background: rgba(7, 9, 14, 0.85);
     }
 
     .ai-voice-btn {
@@ -940,7 +1151,7 @@
       transform: translateY(-50%);
       background: none;
       border: none;
-      color: #94a3b8;
+      color: var(--muted);
       cursor: pointer;
       padding: 4px;
       display: flex;
@@ -966,12 +1177,12 @@
     .ai-transcript {
       margin-top: var(--space-2);
       font-size: 11px;
-      color: #fff;
-      background: rgba(7, 9, 14, 0.5);
+      color: var(--ink);
+      background: var(--ai-transcript-bg);
       padding: 8px 12px;
       border-radius: 6px;
       border-left: 3px solid #bc42ff;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
     }
 
     .ai-suggestions {
@@ -981,13 +1192,12 @@
       margin-top: var(--space-2);
     }
 
-    /* Vibrant suggested tags */
     .suggestion-tag {
       font-size: 10px;
       font-weight: 600;
-      background: rgba(23, 29, 44, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
       padding: 4px 8px;
       border-radius: 12px;
       cursor: pointer;
@@ -1002,12 +1212,13 @@
       box-shadow: 0 0 8px rgba(0, 240, 255, 0.15);
     }
 
-    /* Tabs list - COLORFUL DYNAMIC THEME ACCENTS */
+    /* Tabs list */
     .tabs-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       background: var(--surface-alt);
       border-bottom: 1px solid var(--border);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .tab-btn {
@@ -1037,7 +1248,7 @@
       color: var(--color-blur);
       border-bottom-color: var(--color-blur);
       background: var(--surface);
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
     }
 
     /* Tab 2 Active Theme: Yellow/Gold */
@@ -1045,7 +1256,7 @@
       color: var(--color-sharp);
       border-bottom-color: var(--color-sharp);
       background: var(--surface);
-      text-shadow: 0 0 10px rgba(255, 183, 0, 0.3);
+      text-shadow: 0 0 10px rgba(255, 183, 0, 0.15);
     }
 
     /* Tab 3 Active Theme: Pink/Rose */
@@ -1053,7 +1264,7 @@
       color: var(--color-face);
       border-bottom-color: var(--color-face);
       background: var(--surface);
-      text-shadow: 0 0 10px rgba(255, 74, 133, 0.3);
+      text-shadow: 0 0 10px rgba(255, 74, 133, 0.15);
     }
 
     /* Tab 4 Active Theme: Purple/Violet */
@@ -1061,7 +1272,7 @@
       color: var(--color-style);
       border-bottom-color: var(--color-style);
       background: var(--surface);
-      text-shadow: 0 0 10px rgba(188, 66, 255, 0.3);
+      text-shadow: 0 0 10px rgba(188, 66, 255, 0.15);
     }
 
     .tab-btn:focus-visible {
@@ -1099,7 +1310,7 @@
       margin: 0;
       font-size: 14px;
       font-weight: 800;
-      color: #fff;
+      color: var(--ink);
     }
 
     .panel-desc {
@@ -1108,13 +1319,14 @@
       color: var(--muted);
     }
 
-    /* Custom Presets / สูตรแต่งรูปของฉัน */
+    /* Custom Presets */
     .custom-presets-section {
-      background: rgba(23, 29, 44, 0.6);
+      background: var(--custom-presets-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: var(--space-3);
       margin-bottom: var(--space-4);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .presets-sub-title {
@@ -1156,7 +1368,7 @@
     .custom-preset-chip.active {
       background: rgba(0, 240, 255, 0.15);
       border-color: #00f0ff;
-      color: #fff;
+      color: var(--ink);
       box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
     }
 
@@ -1183,13 +1395,13 @@
 
     .preset-composer input {
       flex: 1;
-      background: rgba(7, 9, 14, 0.5);
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 6px 10px;
       font-family: inherit;
       font-size: 12px;
-      color: #fff;
+      color: var(--ink);
       transition: border-color 0.15s ease;
     }
 
@@ -1198,7 +1410,7 @@
       border-color: var(--color-blur);
     }
 
-    /* Sliders & Controls - THEMED GRADIENT TRACKS */
+    /* Sliders & Controls */
     .control-group {
       margin-bottom: var(--space-3);
       background: rgba(255, 255, 255, 0.01);
@@ -1246,7 +1458,7 @@
       appearance: none;
       width: 100%;
       height: 6px;
-      background: #171d2c;
+      background: var(--track-bg);
       border-radius: 999px;
       outline: none;
       cursor: pointer;
@@ -1378,7 +1590,7 @@
     .preset-btn.active {
       border-color: var(--color-style);
       background: rgba(188, 66, 255, 0.15);
-      color: #ffffff;
+      color: var(--ink);
       box-shadow: 0 0 8px rgba(188, 66, 255, 0.2);
     }
 
@@ -1405,6 +1617,7 @@
       border-radius: var(--radius-sm);
       margin-bottom: var(--space-3);
       font-size: 12px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     /* Utility Select */
@@ -1431,7 +1644,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0,0,0,0.85);
+      background: rgba(0,0,0,0.8);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1451,13 +1664,14 @@
       width: 100%;
       padding: var(--space-6);
       box-shadow: var(--shadow);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .modal-title {
       margin: 0 0 var(--space-2) 0;
       font-size: 18px;
       font-weight: 800;
-      color: #fff;
+      color: var(--ink);
     }
 
     .modal-desc {
@@ -1469,15 +1683,16 @@
     .modal-textarea {
       width: 100%;
       height: 150px;
-      background: #080a0f;
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      color: #fff;
+      color: var(--ink);
       font-family: monospace;
       font-size: 12px;
       padding: 10px;
       resize: none;
       margin-bottom: var(--space-4);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .modal-textarea:focus {
@@ -1539,6 +1754,20 @@
       background: var(--success);
       border: 1px solid var(--bg);
       box-shadow: 0 0 6px var(--success);
+    }
+
+    /* Links reset */
+    .link-reset {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .link-reset:hover {
+      color: var(--ink);
     }
 
     @media (max-width: 767px) {
@@ -1681,7 +1910,7 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="dark" data-theme-setting="dark">
 
   <!-- Ambient lights background -->
   <div class="ambient-glow-1"></div>
@@ -1706,6 +1935,30 @@
     </div>
 
     <div class="header-actions">
+      <!-- Language Switcher Segmented Control -->
+      <div class="lang-switcher" role="group" aria-label="เปลี่ยนภาษา / Language">
+        <button type="button" class="lang-btn active" data-lang="th" title="ภาษาไทย">TH ไทย</button>
+        <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
+        <button type="button" class="lang-btn" data-lang="zh" title="中文">中文</button>
+        <button type="button" class="lang-btn" data-lang="ja" title="日本語">日本語</button>
+      </div>
+
+      <!-- Theme Switcher Segmented Control -->
+      <div class="theme-switcher" role="group" aria-label="ปรับแต่งธีมการแสดงผล">
+        <button type="button" class="theme-btn" data-theme="light" title="ปรับเป็นธีมสว่าง">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span>สว่าง</span>
+        </button>
+        <button type="button" class="theme-btn active" data-theme="dark" title="ปรับเป็นธีมมืด">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span>มืด</span>
+        </button>
+        <button type="button" class="theme-btn" data-theme="system" title="ปรับตามระบบเครื่อง">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>ระบบ</span>
+        </button>
+      </div>
+
       <input type="file" id="fileInput" class="file-input-hidden" accept="image/*" multiple>
       <button type="button" class="btn btn-primary" id="uploadBtn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -2289,12 +2542,12 @@
         </div>
       </div>
       
-      <!-- AI SMART COMMAND ASSISTANT (NEW FEATURE) - MOVED TO BOTTOM OF THE SIDEBAR -->
+      <!-- AI SMART COMMAND ASSISTANT -->
       <div class="ai-assistant-card">
         <div class="ai-assistant-header">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span class="ai-sparkle-icon">✨</span>
-            <h3 style="margin: 0; font-size: 13px; font-weight: 700; color: #fff;">ผู้ช่วย AI สั่งงานด้วยเสียง & พิมพ์สั่ง</h3>
+            <h3 style="margin: 0; font-size: 13px; font-weight: 700; color: var(--ink);">ผู้ช่วย AI สั่งงานด้วยเสียง & พิมพ์สั่ง</h3>
           </div>
           <span class="ai-status-indicator" id="aiStatus">พร้อมรับคำสั่ง</span>
         </div>
@@ -2337,7 +2590,426 @@
 
   <script>
     (function () {
-      // DOM Elements
+      // Dynamic Theme Management System (System, Light, Dark)
+      const themeButtons = document.querySelectorAll('.theme-btn');
+      const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getSavedTheme() {
+        try {
+          return localStorage.getItem('photo_studio_theme') || 'system';
+        } catch (e) {
+          return 'system';
+        }
+      }
+
+      function resolveEffectiveTheme(themeSetting) {
+        if (themeSetting === 'system') {
+          return systemPrefersDark.matches ? 'dark' : 'light';
+        }
+        return themeSetting;
+      }
+
+      function applyTheme(themeSetting, persist = true) {
+        const effectiveTheme = resolveEffectiveTheme(themeSetting);
+        
+        // Update document attributes
+        document.documentElement.setAttribute('data-theme', effectiveTheme);
+        document.documentElement.setAttribute('data-theme-setting', themeSetting);
+        document.body.setAttribute('data-theme', effectiveTheme);
+
+        // Update Theme-Color Meta Tag dynamically for browser status bar compatibility
+        const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute('content', effectiveTheme === 'dark' ? '#07090e' : '#f4f6fb');
+        }
+
+        // Toggle active visual states on buttons
+        themeButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === themeSetting);
+        });
+
+        // Persist preference
+        if (persist) {
+          try {
+            localStorage.setItem('photo_studio_theme', themeSetting);
+          } catch (e) {}
+        }
+      }
+
+      // Initialize Theme on bootstrap
+      const initialTheme = getSavedTheme();
+      applyTheme(initialTheme, false);
+
+      // Listen for system theme adjustments at OS/Device level
+      systemPrefersDark.addEventListener('change', () => {
+        const currentTheme = getSavedTheme();
+        if (currentTheme === 'system') {
+          applyTheme('system', false);
+        }
+      });
+
+      // Hook up theme buttons click listeners
+      themeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = btn.dataset.theme;
+          applyTheme(selected);
+          const labelMap = {
+            th: { light: 'ธีมสว่าง (Light Mode)', dark: 'ธีมมืด (Dark Mode)', system: 'ตามระบบเครื่อง (System Automatic)' },
+            en: { light: 'Light Mode', dark: 'Dark Mode', system: 'System Automatic' },
+            zh: { light: '浅色模式', dark: '深色模式', system: '跟随系统' },
+            ja: { light: 'ライトモード', dark: 'ダークモード', system: 'システム設定' }
+          };
+          const lang = currentLang || 'th';
+          const msgPrefix = { th: '⚙️ ปรับเปลี่ยนธีมเป็น:', en: '⚙️ Theme changed to:', zh: '⚙️ 主题已切换为:', ja: '⚙️ テーマを変更しました:' }[lang];
+          showToast(`${msgPrefix} ${(labelMap[lang] || labelMap.th)[selected]}`, 'info');
+        });
+      });
+
+      // Multi-language (i18n) Management System
+      const langButtons = document.querySelectorAll('.lang-btn');
+      let currentLang = 'th';
+      try {
+        currentLang = localStorage.getItem('photo_studio_lang') || 'th';
+      } catch (e) {}
+
+      const i18nDict = {
+        th: {
+          brandTitle: 'สตูดิโอแต่งรูปภาพอัจฉริยะ',
+          brandSubtitle: 'หน้าชัดหลังเบลอขั้นสูง • สั่งงานด้วยเสียงและข้อความ • ประมวลผลทีละหลายภาพ • เซฟสูตรแต่งสี',
+          themeLight: 'สว่าง',
+          themeDark: 'มืด',
+          themeSystem: 'ระบบ',
+          uploadBtn: 'อัปโหลดรูปภาพ',
+          hideGallery: 'ซ่อนแถบคอลเลกชัน',
+          showGallery: 'แสดงแถบคอลเลกชัน',
+          hideTools: 'ซ่อนแถบเครื่องมือ',
+          showTools: 'แสดงแถบเครื่องมือ',
+          compareOpen: 'เปรียบเทียบ ก่อน/หลัง',
+          compareClose: 'ปิดการเทียบภาพ',
+          applyAll: 'ใช้สูตรนี้กับทุกภาพ',
+          resetAll: 'รีเซ็ตทั้งหมด',
+          galleryTitle: 'คอลเลกชันรูปภาพทั้งหมด',
+          galleryUnit: 'รูป',
+          addMore: '+ เพิ่มรูปเพิ่ม',
+          batchDownload: 'ดาวน์โหลดรูปทั้งหมด',
+          stageHintEmpty: 'อัปโหลดรูปภาพหนึ่งรูปหรือหลายรูป หรือกดใช้ชุดภาพตัวอย่างเพื่อเริ่มต้นแต่งภาพ',
+          stageHintFocus: 'คลิกหรือลากบนภาพเพื่อกำหนดจุดโฟกัส หรือใช้ 2 นิ้วถ่างซูม (Pinch to Zoom)',
+          stageHintErase: 'ระบายทับวัตถุที่ต้องการลบ แล้วกด “ลบวัตถุที่เลือก” (ใช้ 2 นิ้วถ่างซูมได้)',
+          stageHintPan: 'ลากบนภาพเพื่อเลื่อนดูส่วนต่าง ๆ หรือใช้ 2 นิ้วถ่างเพื่อซูมเข้า-ออก',
+          focusCoordPrefix: 'จุดโฟกัส',
+          focusTool: 'จุดโฟกัส',
+          eraseTool: 'ระบายเลือกวัตถุ',
+          panTool: 'เลื่อนภาพ',
+          brushSizeLabel: 'ขนาดแปรง',
+          removeSelected: 'ลบวัตถุที่เลือก',
+          clearSelection: 'ล้างส่วนที่เลือก',
+          zoomFit: 'พอดี',
+          emptyTitle: 'อัปโหลดภาพของคุณเพื่อแต่งภาพ',
+          emptyDesc: 'แต่งภาพระดับโปรด้วยระบบ สั่งงานด้วยเสียงอัจฉริยะ (พูดเพื่อแต่งรูป) ประมวลผลกลุ่มแบบหลายภาพ และบันทึกสูตรแต่งสีส่วนตัวได้ในที่เดียว',
+          emptyUpload: 'เลือกหนึ่งรูปหรือหลายรูป',
+          sampleBtn: 'ทดลองด้วยภาพชุดตัวอย่าง (Sample Batch)',
+          sampleBadge: 'ชุดภาพตัวอย่างสำหรับทดลอง (Sample Batch)',
+          comparisonLabel: 'เปรียบเทียบ ก่อน / หลัง',
+          beforeBadge: 'ก่อน (Before)',
+          afterBadge: 'หลัง (After)',
+          undoBtn: 'ย้อนกลับ (Undo)',
+          redoBtn: 'ทำซ้ำ (Redo)',
+          confirmBtn: 'ยืนยันการแต่งภาพ (Confirm)',
+          tabBlur: 'เบลอหลัง',
+          tabSharp: 'แสงคมชัด',
+          tabFace: 'แต่งใบหน้า',
+          tabStyle: 'สูตร & โทนสี',
+          resetLink: 'รีเซ็ต',
+          blurPanelTitle: 'หน้าชัดหลังเบลอ (Depth Bokeh)',
+          blurPanelDesc: 'คลิกบนรูปภาพเพื่อเลือกจุดโฟกัส หรือปรับการเบลอไล่ระดับด้านหลัง',
+          showFocusRing: 'แสดงวงและจุดโฟกัสบนรูปภาพ',
+          sharpPanelTitle: 'ปรับความคมชัดและมิติแสง',
+          sharpPanelDesc: 'ปรับรายละเอียดความคมชัดและควบคุมแสงเงาเพื่อเน้นส่วนลึกของภาพ',
+          facePanelTitle: 'แต่งผิวและปรับใบหน้าเฉพาะจุด',
+          facePanelDesc: 'ฟิลเตอร์อัจฉริยะปรับใช้เฉพาะจุดรอบแกนและจุดโฟกัสวัตถุ',
+          myPresetsTitle: 'สูตรแต่งรูปของฉัน (My Presets)',
+          exportPreset: 'ส่งออกสูตร',
+          importPreset: 'นำเข้าสูตร',
+          noPresetsHint: 'ยังไม่มีสูตรแต่งภาพที่คุณเซฟไว้',
+          newPresetPlaceholder: 'ตั้งชื่อสูตรของคุณ เช่น คาเฟ่อุ่น...',
+          savePresetBtn: 'เซฟสูตรนี้',
+          quickFilterTitle: 'ฟิลเตอร์ด่วน 8 สไตล์',
+          colorMoodTitle: 'เกลี่ยโทนสีและแต่งมูดรูปภาพ',
+          aiTitle: 'ผู้ช่วย AI สั่งงานด้วยเสียง & พิมพ์สั่ง',
+          aiReady: 'พร้อมรับคำสั่ง',
+          aiListening: 'กำลังฟังคำสั่งเสียงของคุณ...',
+          aiPlaceholder: "พิมพ์หรือกดปุ่มพูดสั่ง เช่น 'ผิวเนียน ละลายหลัง คมชัด'...",
+          modalCancel: 'ปิดหน้าต่าง',
+          speechLang: 'th-TH'
+        },
+        en: {
+          brandTitle: 'Smart AI Photo Studio',
+          brandSubtitle: 'Pro Depth Bokeh • Voice & Text AI Commands • Batch Processing • Custom Color Recipes',
+          themeLight: 'Light',
+          themeDark: 'Dark',
+          themeSystem: 'System',
+          uploadBtn: 'Upload Photos',
+          hideGallery: 'Hide Gallery',
+          showGallery: 'Show Gallery',
+          hideTools: 'Hide Toolbar',
+          showTools: 'Show Toolbar',
+          compareOpen: 'Compare Before/After',
+          compareClose: 'Exit Compare',
+          applyAll: 'Apply to All Photos',
+          resetAll: 'Reset All',
+          galleryTitle: 'Photo Collection',
+          galleryUnit: 'photos',
+          addMore: '+ Add Photos',
+          batchDownload: 'Download All',
+          stageHintEmpty: 'Upload one or multiple photos, or try the Sample Batch to start editing',
+          stageHintFocus: 'Click or drag to set focus point, or pinch with 2 fingers to zoom',
+          stageHintErase: 'Paint over objects to remove, then click "Remove Object" (2-finger pinch to zoom)',
+          stageHintPan: 'Drag to pan around the zoomed image, or pinch with 2 fingers to zoom',
+          focusCoordPrefix: 'Focus',
+          focusTool: 'Focus Point',
+          eraseTool: 'Object Eraser',
+          panTool: 'Pan Image',
+          brushSizeLabel: 'Brush',
+          removeSelected: 'Remove Object',
+          clearSelection: 'Clear Mask',
+          zoomFit: 'Fit',
+          emptyTitle: 'Upload Your Photos to Start Editing',
+          emptyDesc: 'Pro-grade photo retouching with AI Voice Commands, batch processing, pinch-to-zoom, and custom presets in one studio.',
+          emptyUpload: 'Select One or Multiple Photos',
+          sampleBtn: 'Try Sample Portrait Batch',
+          sampleBadge: 'Sample Portrait Batch',
+          comparisonLabel: 'Compare Before / After',
+          beforeBadge: 'Before',
+          afterBadge: 'After',
+          undoBtn: 'Undo',
+          redoBtn: 'Redo',
+          confirmBtn: 'Confirm Edit',
+          tabBlur: 'Depth Blur',
+          tabSharp: 'Light & Detail',
+          tabFace: 'Face Retouch',
+          tabStyle: 'Presets & Color',
+          resetLink: 'Reset',
+          blurPanelTitle: 'Depth Bokeh & Blur',
+          blurPanelDesc: 'Click on the image to place the focus point and adjust background blur',
+          showFocusRing: 'Show Focus Ring on Image',
+          sharpPanelTitle: 'Sharpness & Lighting',
+          sharpPanelDesc: 'Enhance crisp edge details and balance exposure, highlights, and shadows',
+          facePanelTitle: 'AI Face & Skin Retouch',
+          facePanelDesc: 'Smart portrait retouching around the focus area',
+          myPresetsTitle: 'My Custom Presets',
+          exportPreset: 'Export',
+          importPreset: 'Import',
+          noPresetsHint: 'No saved custom presets yet',
+          newPresetPlaceholder: 'Preset name e.g. Warm Cafe...',
+          savePresetBtn: 'Save Preset',
+          quickFilterTitle: '8 Quick Style Filters',
+          colorMoodTitle: 'Color Grading & Mood',
+          aiTitle: 'AI Voice & Text Assistant',
+          aiReady: 'Ready',
+          aiListening: 'Listening...',
+          aiPlaceholder: "Type or speak e.g. 'smooth skin, blur background, warm tone'...",
+          modalCancel: 'Close',
+          speechLang: 'en-US'
+        },
+        zh: {
+          brandTitle: 'AI 智能修图工作室',
+          brandSubtitle: '高级背景虚化 • 语音与文字指令 • 批量处理 • 自定义调色配方',
+          themeLight: '浅色',
+          themeDark: '深色',
+          themeSystem: '系统',
+          uploadBtn: '上传照片',
+          hideGallery: '隐藏图库',
+          showGallery: '显示图库',
+          hideTools: '隐藏工具栏',
+          showTools: '显示工具栏',
+          compareOpen: '前后对比',
+          compareClose: '关闭对比',
+          applyAll: '应用到所有照片',
+          resetAll: '全部重置',
+          galleryTitle: '照片图库',
+          galleryUnit: '张',
+          addMore: '+ 添加照片',
+          batchDownload: '下载全部',
+          stageHintEmpty: '上传一张或多张照片，或点击加载示例图片开始编辑',
+          stageHintFocus: '点击或拖动设置对焦点，支持双指捏合缩放 (Pinch to Zoom)',
+          stageHintErase: '涂抹要消除的物体，然后点击“消除选中物体”',
+          stageHintPan: '拖动平移画面，或使用双指捏合缩放',
+          focusCoordPrefix: '焦点',
+          focusTool: '对焦点',
+          eraseTool: '涂抹消除',
+          panTool: '平移画面',
+          brushSizeLabel: '画笔',
+          removeSelected: '消除选中物体',
+          clearSelection: '清除选区',
+          zoomFit: '适应',
+          emptyTitle: '上传照片开始智能修图',
+          emptyDesc: '支持语音指令修图、多图批量处理、双指缩放及自定义调色预设。',
+          emptyUpload: '选择单张或多张照片',
+          sampleBtn: '试用示例人像组图 (Sample Batch)',
+          sampleBadge: '示例人像组图 (Sample Batch)',
+          comparisonLabel: '滑动对比 前 / 后',
+          beforeBadge: '修图前 (Before)',
+          afterBadge: '修图后 (After)',
+          undoBtn: '撤销 (Undo)',
+          redoBtn: '重做 (Redo)',
+          confirmBtn: '确认修改 (Confirm)',
+          tabBlur: '背景虚化',
+          tabSharp: '光影清晰',
+          tabFace: '人像美颜',
+          tabStyle: '预设与色彩',
+          resetLink: '重置',
+          blurPanelTitle: '景深背景虚化 (Depth Bokeh)',
+          blurPanelDesc: '点击画面选择对焦点，自然虚化背景',
+          showFocusRing: '显示对焦环参考线',
+          sharpPanelTitle: '清晰度与光影调节',
+          sharpPanelDesc: '增强细节锐度并控制曝光、高光与阴影',
+          facePanelTitle: '人像美肤与五官精修',
+          facePanelDesc: '围绕对焦区域的智能肤质与人像美化',
+          myPresetsTitle: '我的调色配方 (My Presets)',
+          exportPreset: '导出配方',
+          importPreset: '导入配方',
+          noPresetsHint: '暂无已保存的调色配方',
+          newPresetPlaceholder: '输入配方名称，如：暖调咖啡...',
+          savePresetBtn: '保存配方',
+          quickFilterTitle: '8 款快捷风格滤镜',
+          colorMoodTitle: '色彩氛围微调',
+          aiTitle: 'AI 语音与文字修图助手',
+          aiReady: '准备就绪',
+          aiListening: '正在聆听语音指令...',
+          aiPlaceholder: "输入或语音指令，如：'磨皮、背景虚化、复古胶片'...",
+          modalCancel: '关闭',
+          speechLang: 'zh-CN'
+        },
+        ja: {
+          brandTitle: 'AI スマート写真スタジオ',
+          brandSubtitle: '高精度背景ぼかし • 音声＆テキストAI操作 • 一括編集 • レシピ保存',
+          themeLight: 'ライト',
+          themeDark: 'ダーク',
+          themeSystem: 'システム',
+          uploadBtn: '写真をアップロード',
+          hideGallery: '一覧を隠す',
+          showGallery: '一覧を表示',
+          hideTools: 'ツールを隠す',
+          showTools: 'ツールを表示',
+          compareOpen: 'ビフォー/アフター比較',
+          compareClose: '比較を閉じる',
+          applyAll: '全写真に適用',
+          resetAll: 'すべてリセット',
+          galleryTitle: '写真コレクション',
+          galleryUnit: '枚',
+          addMore: '+ 写真を追加',
+          batchDownload: '一括ダウンロード',
+          stageHintEmpty: '写真をアップロードするか、サンプル画像で編集を始めましょう',
+          stageHintFocus: 'タップ/ドラッグでピント位置を調整、2本指ピンチで拡大縮小',
+          stageHintErase: '消したい部分をなぞって「選択部分を消去」をタップ',
+          stageHintPan: 'ドラッグで移動、または2本指ピンチでズーム',
+          focusCoordPrefix: 'フォーカス',
+          focusTool: 'フォーカス',
+          eraseTool: '消しゴム選択',
+          panTool: '画面移動',
+          brushSizeLabel: 'ブラシ',
+          removeSelected: '選択部分を消去',
+          clearSelection: '選択解除',
+          zoomFit: 'フィット',
+          emptyTitle: '写真をアップロードして編集開始',
+          emptyDesc: 'AI音声コマンド、複数枚の一括処理、ピンチズーム、カスタムプリセット保存に対応。',
+          emptyUpload: '写真を選択（複数可）',
+          sampleBtn: 'サンプル画像で試す (Sample Batch)',
+          sampleBadge: 'サンプル画像 (Sample Batch)',
+          comparisonLabel: '比較スライダー（前 / 後）',
+          beforeBadge: '編集前 (Before)',
+          afterBadge: '編集後 (After)',
+          undoBtn: '元に戻す (Undo)',
+          redoBtn: 'やり直す (Redo)',
+          confirmBtn: '確定する (Confirm)',
+          tabBlur: '背景ぼかし',
+          tabSharp: '光と明瞭度',
+          tabFace: '美肌・小顔',
+          tabStyle: '色調・レシピ',
+          resetLink: 'リセット',
+          blurPanelTitle: '背景ぼかし (Depth Bokeh)',
+          blurPanelDesc: '画像をタップしてピント位置を指定し、背景ボケを調整します',
+          showFocusRing: 'フォーカスリングを表示',
+          sharpPanelTitle: 'シャープネスとライト調整',
+          sharpPanelDesc: 'ディテールと露出・ハイライト・シャドウを細かく調整',
+          facePanelTitle: '美肌＆フェイスリタッチ',
+          facePanelDesc: 'フォーカス周辺をスマートに美肌・小顔補正',
+          myPresetsTitle: 'マイレシピ (My Presets)',
+          exportPreset: '書き出し',
+          importPreset: '読み込み',
+          noPresetsHint: '保存されたレシピはまだありません',
+          newPresetPlaceholder: 'レシピ名を入力（例：ウォームカフェ）...',
+          savePresetBtn: 'レシピ保存',
+          quickFilterTitle: '8種のクイックフィルター',
+          colorMoodTitle: 'カラーグレーディング',
+          aiTitle: 'AI 音声＆テキストアシスタント',
+          aiReady: '準備完了',
+          aiListening: '音声を聞き取り中...',
+          aiPlaceholder: "例：'美肌、背景ぼかし、ヴィンテージ風'...",
+          modalCancel: '閉じる',
+          speechLang: 'ja-JP'
+        }
+      };
+
+      const sliderLabelTranslations = {
+        blurStrength: { th: 'ระดับความเบลอฉากหลัง', en: 'Background Blur Strength', zh: '背景虚化程度', ja: '背景ぼかし強度' },
+        focusRadius: { th: 'ขนาดพื้นที่ระยะชัด (Focus Zone)', en: 'Focus Zone Size', zh: '清晰区域大小 (Focus Zone)', ja: 'フォーカス範囲サイズ' },
+        focusEllipseRatio: { th: 'สัดส่วนวงรีแนวตั้ง', en: 'Vertical Ellipse Ratio', zh: '垂直椭圆比例', ja: '縦楕円比率' },
+        focusFeather: { th: 'ความนุ่มนวลขอบเบลอ (Feather)', en: 'Blur Edge Feather', zh: '虚化边缘羽化 (Feather)', ja: '境界のなめらかさ (Feather)' },
+        bokehHighlight: { th: 'ความสว่างแสงโบเก้ (Bokeh Highlight)', en: 'Bokeh Highlight Boost', zh: '光斑亮度 (Bokeh Highlight)', ja: '玉ボケの輝き (Bokeh)' },
+        sharpenAmount: { th: 'ความคมชัดขอบภาพ (Sharpen)', en: 'Edge Sharpness (Sharpen)', zh: '边缘锐化 (Sharpen)', ja: 'シャープネス (Sharpen)' },
+        clarityAmount: { th: 'มิติรายละเอียดส่วนกลาง (Clarity)', en: 'Midtone Clarity', zh: '清晰度与质感 (Clarity)', ja: '明瞭度 (Clarity)' },
+        brightnessAmount: { th: 'ความสว่างพื้นฐาน (Exposure)', en: 'Exposure / Brightness', zh: '基础曝光 (Exposure)', ja: '露出・明るさ (Exposure)' },
+        contrastAmount: { th: 'คอนทราสต์ (Contrast)', en: 'Contrast', zh: '对比度 (Contrast)', ja: 'コントラスト (Contrast)' },
+        highlightsAmount: { th: 'ดึงรายละเอียดไฮไลท์ (Highlights)', en: 'Highlights', zh: '高光调节 (Highlights)', ja: 'ハイライト (Highlights)' },
+        shadowsAmount: { th: 'เปิดรายละเอียดเงา (Shadows)', en: 'Shadows', zh: '阴影提亮 (Shadows)', ja: 'シャドウ (Shadows)' },
+        glowAmount: { th: 'เอฟเฟกต์ภาพฟุ้งละมุน (Soft Glow)', en: 'Soft Dreamy Glow', zh: '柔光氛围 (Soft Glow)', ja: 'ソフトグロー (Soft Glow)' },
+        skinSmooth: { th: 'ผิวเนียนนุ่มนวล (Skin Smooth)', en: 'Skin Smoothing', zh: '自然磨皮 (Skin Smooth)', ja: '美肌スムーズ (Skin Smooth)' },
+        skinBright: { th: 'ผิวสว่างใส (Skin Brighten)', en: 'Skin Brightening', zh: '肤色提亮 (Skin Brighten)', ja: '肌トーンアップ (Brighten)' },
+        faceWarmth: { th: 'แก้มอมชมพูธรรมชาติ', en: 'Rosy Cheeks Warmth', zh: '自然红润气色', ja: '血色チーク (Rosy Warmth)' },
+        faceSlim: { th: 'ปรับโครงรูปหน้าเรียว (Face Slim)', en: 'Face Slimming', zh: '自然瘦脸 (Face Slim)', ja: '小顔スリム (Face Slim)' },
+        eyePop: { th: 'จุดประกายและแววตา (Eye Sparkle)', en: 'Eye Sparkle & Clarity', zh: '亮眼明眸 (Eye Sparkle)', ja: '瞳の輝き (Eye Sparkle)' },
+        teethWhitening: { th: 'ฟันขาวใสสว่าง (Teeth Whitening)', en: 'Teeth Whitening', zh: '亮白牙齿 (Teeth Whitening)', ja: '歯のホワイトニング' },
+        underEyeBright: { th: 'ลดรอยคล้ำใต้ดวงตา (Anti-Dark Circle)', en: 'Under-Eye Dark Circle Fix', zh: '淡化黑眼圈', ja: 'クマ消し補正' },
+        saturationAmount: { th: 'ความอิ่มสีเข้มข้น (Saturation)', en: 'Saturation', zh: '饱和度 (Saturation)', ja: '彩度 (Saturation)' },
+        vibranceAmount: { th: 'ความสดใสสีธรรมชาติ (Vibrance)', en: 'Vibrance', zh: '自然饱和度 (Vibrance)', ja: '自然な彩度 (Vibrance)' },
+        tempAmount: { th: 'อุณหภูมิสี (Warm / Cool)', en: 'Color Temperature (Warm/Cool)', zh: '色温 (Warm / Cool)', ja: '色温度 (Warm / Cool)' },
+        tintAmount: { th: 'สีเหลือบสีย้อม (Tint Green/Pink)', en: 'Color Tint (Green/Pink)', zh: '色调偏移 (Tint)', ja: '色かぶり補正 (Tint)' },
+        vignetteAmount: { th: 'ระดับขอบมืดเน้นจุดสนใจ (Vignette)', en: 'Vignette', zh: '暗角效果 (Vignette)', ja: '周辺減光 (Vignette)' },
+        filmGrainAmount: { th: 'ระดับเกรนเนื้อฟิล์ม (Film Grain)', en: 'Film Grain', zh: '胶片颗粒 (Film Grain)', ja: 'フィルム粒子 (Film Grain)' }
+      };
+
+      const presetNameTranslations = {
+        normal: { th: 'ธรรมชาติ (Original)', en: 'Original', zh: '原图自然 (Original)', ja: 'オリジナル (Original)' },
+        portraitPro: { th: 'พอร์ตเทรตหน้าชัด', en: 'Portrait Pro', zh: '人像精修 (Portrait)', ja: 'ポートレート (Portrait)' },
+        softBeauty: { th: 'บิวตี้ผิวใสละมุน', en: 'Soft Beauty', zh: '柔美水光肌 (Beauty)', ja: 'ソフトビューティー' },
+        hdrCrisp: { th: 'คมชัดลึก (HDR Crisp)', en: 'HDR Crisp', zh: '超清质感 (HDR Crisp)', ja: 'くっきり HDR' },
+        warmGlow: { th: 'โทนอุ่นละมุน (Golden)', en: 'Golden Warm', zh: '落日暖金 (Golden)', ja: 'ゴールデンウォーム' },
+        coolStudio: { th: 'คูลสตูดิโอ (Cool)', en: 'Cool Studio', zh: '清冷影棚 (Cool)', ja: 'クールスタジオ' },
+        vintageFilm: { th: 'ฟิล์มวินเทจ (Film)', en: 'Vintage Film', zh: '复古胶片 (Film)', ja: 'ヴィンテージフィルム' },
+        monoClassic: { th: 'ขาวดำคลาสสิก (B&W)', en: 'Classic B&W', zh: '经典黑白 (B&W)', ja: 'クラシックモノクロ' }
+      };
+
+      function t(key) {
+        const dict = i18nDict[currentLang] || i18nDict.th;
+        return dict[key] || i18nDict.th[key] || key;
+      }
+
+      function setTextPreservingSvg(el, newText) {
+        if (!el) return;
+        const svg = el.querySelector('svg');
+        if (svg) {
+          Array.from(el.childNodes).forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) node.remove();
+          });
+          el.appendChild(document.createTextNode(' ' + newText));
+        } else {
+          el.textContent = newText;
+        }
+      }
+
+
+      // Tab navigation
       const tabButtons = document.querySelectorAll('.tab-btn');
       const tabPanels = document.querySelectorAll('.tab-panel');
 
@@ -2405,7 +3077,6 @@
       const zoomRange = document.getElementById('zoomRange');
       const zoomPercent = document.getElementById('zoomPercent');
       
-      // Highly compatible 2D context retrieval (without unstable parameter overrides)
       const ctx = editorCanvas.getContext('2d');
       const focusIndicator = document.getElementById('focusIndicator');
       const sampleBadge = document.getElementById('sampleBadge');
@@ -2461,13 +3132,13 @@
       const smoothCtx = smoothCanvas.getContext('2d');
 
       // Application State
-      let imagesList = []; // elements: { id, name, img (HTMLImageElement), focusX, focusY, isSample, isEdited, isConfirmed, settings, history: [], historyIndex: 0 }
+      let imagesList = []; 
       let activeImageIndex = -1;
       let isComparing = false;
       let isDraggingComparison = false;
       let comparePosition = 1;
       let renderQueued = false;
-      let customPresets = []; // user-defined presets
+      let customPresets = []; 
       let activeEditorTool = 'focus';
       let isDraggingFocus = false;
       let isPaintingSelection = false;
@@ -2483,14 +3154,12 @@
       let previewUnpinScrollY = 0;
 
       const defaultSettings = {
-        // Blur
         blurStrength: 0,
         focusRadius: 35,
         focusEllipseRatio: 100,
         focusFeather: 40,
         bokehHighlight: 0,
         showFocusRing: true,
-        // Sharp / Light
         sharpenAmount: 0,
         clarityAmount: 0,
         contrastAmount: 0,
@@ -2498,7 +3167,6 @@
         highlightsAmount: 0,
         shadowsAmount: 0,
         glowAmount: 0,
-        // Face
         skinSmooth: 0,
         skinBright: 0,
         faceWarmth: 0,
@@ -2506,7 +3174,6 @@
         eyePop: 0,
         teethWhitening: 0,
         underEyeBright: 0,
-        // Style
         preset: 'normal',
         saturationAmount: 0,
         vibranceAmount: 0,
@@ -2516,7 +3183,6 @@
         filmGrainAmount: 0
       };
 
-      // Helper to check if settings are default for lightning-fast direct canvas draw bypass
       function isDefaultSettings(s) {
         return s.blurStrength === 0 &&
                s.sharpenAmount === 0 &&
@@ -2541,7 +3207,6 @@
                s.filmGrainAmount === 0;
       }
 
-      // Sliders Map for sync & handling
       const sliderIds = [
         { id: 'blurStrength', unit: '%' },
         { id: 'focusRadius', unit: '%' },
@@ -2574,7 +3239,6 @@
       const presetButtons = document.querySelectorAll('.preset-btn');
       const resetGroupButtons = document.querySelectorAll('.link-reset');
 
-      // Load saved custom presets from LocalStorage
       try {
         const saved = localStorage.getItem('photo_studio_custom_presets');
         if (saved) {
@@ -2602,7 +3266,6 @@
         }, 3000);
       }
 
-      // Enable / Disable UI Controls
       function setControlsEnabled(enabled) {
         sliderIds.forEach(({ id }) => {
           document.getElementById(id).disabled = !enabled;
@@ -2623,7 +3286,6 @@
         updateZoomUI();
       }
 
-      // Sync UI from the active image's settings
       function syncUIFromActiveImage() {
         if (activeImageIndex === -1) return;
         const currentSettings = imagesList[activeImageIndex].settings;
@@ -2643,7 +3305,6 @@
         updateHistoryButtonsUI();
       }
 
-      // History Management Helpers (Step Undo / Redo)
       function createHistoryState(item) {
         return {
           settings: JSON.parse(JSON.stringify(item.settings)),
@@ -2665,7 +3326,6 @@
         const item = imagesList[activeImageIndex];
         const state = createHistoryState(item);
 
-        // Don't save duplicates of the same state
         if (item.historyIndex >= 0) {
           const previous = item.history[item.historyIndex];
           if (JSON.stringify(previous.settings) === JSON.stringify(state.settings) &&
@@ -2676,7 +3336,6 @@
           }
         }
 
-        // Truncate future steps if we had undone and made a new adjustment
         item.history = item.history.slice(0, item.historyIndex + 1);
         item.history.push(state);
         item.historyIndex++;
@@ -2720,13 +3379,11 @@
         }
       });
 
-      // CONFIRM CHANGES BUTTON
       confirmChangesBtn.addEventListener('click', () => {
         if (activeImageIndex === -1) return;
         const item = imagesList[activeImageIndex];
         item.isConfirmed = true;
         
-        // Update gallery thumbnail appearance
         const thumbNode = galleryStrip.children[activeImageIndex];
         if (thumbNode) {
           thumbNode.classList.add('confirmed');
@@ -2734,7 +3391,6 @@
 
         showToast(`✅ ยืนยันบันทึกภาพ "${item.name}" เรียบร้อยแล้ว`, 'success');
 
-        // Auto-advance to next unconfirmed image for frictionless batch workflow!
         const nextUnconfirmedIndex = imagesList.findIndex((img, idx) => idx > activeImageIndex && !img.isConfirmed);
         if (nextUnconfirmedIndex !== -1) {
           setTimeout(() => {
@@ -2747,7 +3403,6 @@
         }
       });
 
-      // Attach slider events
       sliderIds.forEach(({ id, unit, signed = true }) => {
         const input = document.getElementById(id);
         const valSpan = document.getElementById(id + 'Val');
@@ -2758,7 +3413,6 @@
           currentSettings[id] = Number(input.value);
           valSpan.textContent = (signed && currentSettings[id] > 0 ? '+' : '') + currentSettings[id] + unit;
           
-          // Mark active image as edited
           imagesList[activeImageIndex].isEdited = true;
           markThumbnailEdited(activeImageIndex);
 
@@ -2768,7 +3422,6 @@
           requestRender();
         });
 
-        // Push history state on let-go of the slider knob
         input.addEventListener('change', () => {
           pushHistoryState();
         });
@@ -2781,7 +3434,6 @@
         pushHistoryState();
       });
 
-      // Presets Configuration (Advanced & Expanded settings)
       const presetDefinitions = {
         normal: {
           blurStrength: 0,
@@ -3015,7 +3667,6 @@
         requestRender();
       }
 
-      // Reset individual groups
       resetGroupButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           if (activeImageIndex === -1) return;
@@ -3060,7 +3711,6 @@
         });
       });
 
-      // Reset All settings of active image
       resetAllBtn.addEventListener('click', () => {
         if (activeImageIndex === -1) return;
         const item = imagesList[activeImageIndex];
@@ -3078,7 +3728,6 @@
         showToast('รีเซ็ตการตั้งค่ารูปนี้เป็นค่าเริ่มต้นแล้ว');
       });
 
-      // Batch Apply Settings to All Images (ใช้สูตรนี้กับทุกรูป)
       applyAllBtn.addEventListener('click', () => {
         if (activeImageIndex === -1 || imagesList.length <= 1) return;
         const srcSettings = Object.assign({}, imagesList[activeImageIndex].settings);
@@ -3088,13 +3737,11 @@
         imagesList.forEach((item, index) => {
           if (index !== activeImageIndex) {
             item.settings = Object.assign({}, srcSettings);
-            // Also copy focus point so that bokeh and face-retouch line up similarly
             item.focusX = srcFocusX;
             item.focusY = srcFocusY;
             item.isEdited = true;
             markThumbnailEdited(index);
             
-            // Push state into their respective history stacks
             item.history = item.history.slice(0, item.historyIndex + 1);
             item.history.push(createHistoryState(item));
             item.historyIndex++;
@@ -3105,7 +3752,6 @@
         requestRender();
       });
 
-      // Saving Custom Recipes / Presets
       savePresetBtn.addEventListener('click', () => {
         if (activeImageIndex === -1) return;
         const name = newPresetName.value.trim();
@@ -3115,10 +3761,8 @@
         }
 
         const activeSettings = Object.assign({}, imagesList[activeImageIndex].settings);
-        // Exclude UI state from preset
         delete activeSettings.preset;
 
-        // Check if name already exists to override
         const existingIdx = customPresets.findIndex(p => p.name === name);
         if (existingIdx !== -1) {
           customPresets[existingIdx].settings = activeSettings;
@@ -3160,12 +3804,10 @@
               showToast('กรุณาอัปโหลดรูปภาพก่อนใช้สูตรแต่งรูป', 'info');
               return;
             }
-            // Apply preset
             imagesList[activeImageIndex].settings = Object.assign({}, defaultSettings, preset.settings);
             imagesList[activeImageIndex].isEdited = true;
             markThumbnailEdited(activeImageIndex);
             
-            // Deactivate standard presets visual state
             presetButtons.forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.custom-preset-chip').forEach(c => c.classList.remove('active'));
             chip.classList.add('active');
@@ -3196,7 +3838,6 @@
         });
       }
 
-      // Export Presets JSON
       exportPresetBtn.addEventListener('click', () => {
         if (customPresets.length === 0) {
           showToast('คุณยังไม่มีสูตรแต่งภาพให้ส่งออก', 'info');
@@ -3211,7 +3852,6 @@
         presetModal.classList.add('active');
       });
 
-      // Import Presets JSON
       importPresetBtn.addEventListener('click', () => {
         modalTitle.textContent = 'นำเข้าสูตรแต่งรูปภาพ (Import Presets)';
         modalDesc.textContent = 'วางรหัสข้อความ JSON ของสูตรแต่งภาพที่เคยส่งออกไว้ที่นี่ แล้วกดยืนยัน';
@@ -3229,7 +3869,6 @@
 
       modalActionBtn.addEventListener('click', () => {
         if (modalTextarea.readOnly) {
-          // Copy operation
           modalTextarea.select();
           try {
             document.execCommand('copy');
@@ -3239,16 +3878,13 @@
           }
           presetModal.classList.remove('active');
         } else {
-          // Import operation
           const text = modalTextarea.value.trim();
           if (!text) return;
           try {
             const imported = JSON.parse(text);
             if (Array.isArray(imported)) {
-              // Simple validation
               const valid = imported.every(p => p.name && p.settings);
               if (valid) {
-                // Merge
                 imported.forEach(imp => {
                   const existingIdx = customPresets.findIndex(x => x.name === imp.name);
                   if (existingIdx !== -1) {
@@ -3273,14 +3909,13 @@
         }
       });
 
-      // AI Speech Recognition & Parsing Logic
       let recognition = null;
       if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         recognition = new SpeechRec();
         recognition.continuous = false;
         recognition.interimResults = false;
-        recognition.lang = 'th-TH'; // default Thai speech
+        recognition.lang = 'th-TH'; 
 
         recognition.onstart = () => {
           aiStatus.textContent = 'กำลังฟังคำสั่งเสียงของคุณ...';
@@ -3325,7 +3960,6 @@
         }
       });
 
-      // Handle typed commands on Enter
       aiCommandInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           const text = aiCommandInput.value.trim();
@@ -3337,7 +3971,6 @@
         }
       });
 
-      // Click on suggestions
       suggestionTags.forEach(tag => {
         tag.addEventListener('click', () => {
           const cmd = tag.getAttribute('data-cmd');
@@ -3348,7 +3981,6 @@
         });
       });
 
-      // NATURAL LANGUAGE PARSING ENGINE FOR PHOTO RETOUCHING
       function processAICommand(text) {
         if (activeImageIndex === -1) {
           showToast('กรุณาอัปโหลดหรือเลือกรูปภาพก่อนใช้ผู้ช่วย AI', 'info');
@@ -3361,7 +3993,6 @@
         imagesList[activeImageIndex].isEdited = true;
         markThumbnailEdited(activeImageIndex);
 
-        // Rule 1: Presets
         if (cleanText.includes('ขาวดำ') || cleanText.includes('ขาว-ดำ') || cleanText.includes('mono') || cleanText.includes('b&w')) {
           applyPresetToActiveImage('monoClassic');
           feedbackMessages.push('🖤 โทนขาวดำคลาสสิก');
@@ -3388,7 +4019,6 @@
           feedbackMessages.push('🍃 โทนธรรมชาติ (Original)');
         }
 
-        // Rule 2: Blur/Bokeh
         if (cleanText.includes('เบลอ') || cleanText.includes('ละลาย') || cleanText.includes('bokeh')) {
           if (cleanText.includes('เยอะ') || cleanText.includes('มาก') || cleanText.includes('สุด') || cleanText.includes('เพิ่ม')) {
             currentSettings.blurStrength = 80;
@@ -3407,7 +4037,6 @@
           feedbackMessages.push('📸 ปิดระบบเบลอหลัง');
         }
 
-        // Rule 3: Skin Smooth & Brighten
         if (cleanText.includes('ผิวเนียน') || cleanText.includes('เนียน') || cleanText.includes('ปรับผิว')) {
           if (cleanText.includes('มาก') || cleanText.includes('เยอะ') || cleanText.includes('สุด')) {
             currentSettings.skinSmooth = 85;
@@ -3426,19 +4055,16 @@
           feedbackMessages.push('😊 ปรับโทนแก้มอมชมพูระเรื่อ');
         }
 
-        // Rule 4: Face Slim
         if (cleanText.includes('หน้าเรียว') || cleanText.includes('เรียว') || cleanText.includes('ลดกราม')) {
           currentSettings.faceSlim = 30;
           feedbackMessages.push('👤 โครงรูปหน้าเรียววีเชพ');
         }
 
-        // Rule 5: Eye Sparkle
         if (cleanText.includes('ตาคม') || cleanText.includes('ตาโต') || cleanText.includes('แววตา') || cleanText.includes('ดวงตา')) {
           currentSettings.eyePop = 45;
           feedbackMessages.push('👁️ แววตาคมใสกลมโต');
         }
 
-        // Rule 6: Teeth Whiten & Under Eye
         if (cleanText.includes('ฟันขาว') || cleanText.includes('ฟัน')) {
           currentSettings.teethWhitening = 55;
           feedbackMessages.push('🦷 ปรับฟันขาวใสสว่าง');
@@ -3448,7 +4074,6 @@
           feedbackMessages.push('🐼 ลดรอยคล้ำใต้ดวงตา');
         }
 
-        // Rule 7: Basic Adjustments (Brightness, Sharpen, Contrast, Saturation)
         if (cleanText.includes('สว่าง') || cleanText.includes('เพิ่มแสง')) {
           currentSettings.brightnessAmount = 15;
           feedbackMessages.push('🔆 เพิ่มความสว่างภาพ');
@@ -3506,13 +4131,14 @@
       function setComparisonMode(enabled) {
         isComparing = enabled && activeImageIndex !== -1;
         isDraggingComparison = false;
-        comparePosition = 1;
+        comparePosition = isComparing ? 0.5 : 1;
         compareBtn.classList.toggle('btn-toggle-active', isComparing);
         compareBtn.setAttribute('aria-pressed', String(isComparing));
-        compareBtn.textContent = isComparing ? 'ปิดการเทียบภาพ' : 'ลากเพื่อเทียบภาพ';
+        compareBtn.textContent = isComparing ? t('compareClose') : t('compareOpen');
         comparisonControl.hidden = !isComparing;
-        comparisonRange.value = '100';
-        comparisonPositionValue.value = '100%';
+        const pct = String(Math.round(comparePosition * 100));
+        comparisonRange.value = pct;
+        comparisonPositionValue.value = `${pct}%`;
         stageCard.classList.toggle('comparison-active', isComparing);
         editorCanvas.classList.toggle('comparing', isComparing);
         updateEditorToolUI();
@@ -3529,17 +4155,16 @@
 
       toggleGalleryBtn.addEventListener('click', () => {
         const collapsed = gallerySection.classList.toggle('is-collapsed');
-        toggleGalleryBtn.textContent = collapsed ? 'แสดงแถบคอลเลกชัน' : 'ซ่อนแถบคอลเลกชัน';
+        toggleGalleryBtn.textContent = collapsed ? t('showGallery') : t('hideGallery');
         toggleGalleryBtn.setAttribute('aria-pressed', String(collapsed));
       });
 
       toggleStageControlsBtn.addEventListener('click', () => {
         const collapsed = stageCard.classList.toggle('stage-controls-hidden');
-        toggleStageControlsBtn.textContent = collapsed ? 'แสดงแถบเครื่องมือ' : 'ซ่อนแถบเครื่องมือ';
+        toggleStageControlsBtn.textContent = collapsed ? t('showTools') : t('hideTools');
         toggleStageControlsBtn.setAttribute('aria-pressed', String(collapsed));
       });
 
-      // File Upload & Gallery List Logic
       uploadBtn.addEventListener('click', () => fileInput.click());
       emptyUploadBtn.addEventListener('click', () => fileInput.click());
       addMoreBtn.addEventListener('click', () => fileInput.click());
@@ -3552,7 +4177,6 @@
         fileInput.value = '';
       });
 
-      // Drag and drop support
       dropZone.addEventListener('dragover', (e) => {
         e.preventDefault();
       });
@@ -3591,7 +4215,6 @@
       function addImageToCollection(img, name, isSample) {
         const id = 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
         
-        // Generate miniature square thumbnail in background
         const thumbCanvas = document.createElement('canvas');
         thumbCanvas.width = 72;
         thumbCanvas.height = 72;
@@ -3626,7 +4249,7 @@
         };
 
         imagesList.push(newImageItem);
-        activeImageIndex = imagesList.length - 1; // set recently added as active
+        activeImageIndex = imagesList.length - 1; 
 
         updateGalleryUI();
         initActiveImageOnCanvas();
@@ -3668,14 +4291,12 @@
           imgEl.alt = item.name;
           itemEl.appendChild(imgEl);
 
-          // Edited dot indicator
           if (item.isEdited) {
             const dot = document.createElement('div');
             dot.className = 'item-edited-badge';
             itemEl.appendChild(dot);
           }
 
-          // Remove image button
           const removeBtn = document.createElement('button');
           removeBtn.className = 'gallery-item-remove';
           removeBtn.innerHTML = '&#x2715;';
@@ -3686,7 +4307,6 @@
           });
           itemEl.appendChild(removeBtn);
 
-          // Click on item to switch active image
           itemEl.addEventListener('click', () => {
             if (activeImageIndex === index) return;
             activeImageIndex = index;
@@ -3698,7 +4318,6 @@
           galleryStrip.appendChild(itemEl);
         });
 
-        // Enable Apply to all if more than 1 image
         applyAllBtn.disabled = imagesList.length <= 1;
       }
 
@@ -3747,13 +4366,11 @@
         }
       }
 
-      // Initialize active image
       function initActiveImageOnCanvas() {
         if (activeImageIndex === -1 || !imagesList[activeImageIndex]) return;
         const activeItem = imagesList[activeImageIndex];
         const img = activeItem.img;
 
-        // Constrain dimensions
         const maxDim = 960;
         let w = img.naturalWidth || img.width;
         let h = img.naturalHeight || img.height;
@@ -3804,7 +4421,6 @@
         requestRender();
       }
 
-      // High-Quality Batch Download of edited images
       batchDownloadBtn.addEventListener('click', () => {
         if (imagesList.length === 0) return;
         showToast(`กำลังเตรียมบันทึกและดาวน์โหลดภาพจำนวน ${imagesList.length} ภาพ...`, 'info');
@@ -3817,7 +4433,6 @@
           
           renderHighResItem(item, tempCanvas, tctx);
 
-          // Download trigger
           try {
             const dataUrl = tempCanvas.toDataURL('image/jpeg', 0.95);
             const link = document.createElement('a');
@@ -3852,7 +4467,6 @@
         const focusEllipseRatio = (item.settings.focusEllipseRatio ?? 100) / 100;
         const featherPx = Math.max(10, (item.settings.focusFeather / 100) * minDim * 0.65);
 
-        // Offscreen full-res buffers
         const wCanvas = document.createElement('canvas');
         wCanvas.width = w;
         wCanvas.height = h;
@@ -3862,14 +4476,12 @@
         let imgData = wCtx.getImageData(0, 0, w, h);
         let data = imgData.data;
 
-        // Slim Warp
         if (item.settings.faceSlim > 0) {
           const copyBeforeWarp = new Uint8ClampedArray(data);
           applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, item.settings.faceSlim, focusEllipseRatio);
           wCtx.putImageData(imgData, 0, 0);
         }
 
-        // Smooth skin layer
         let smoothData = null;
         if (item.settings.skinSmooth > 0) {
           const sCanvas = document.createElement('canvas');
@@ -3882,7 +4494,6 @@
           smoothData = sCtx.getImageData(0, 0, w, h).data;
         }
 
-        // Background blur layer
         let blurData = null;
         if (item.settings.blurStrength > 0) {
           const bCanvas = document.createElement('canvas');
@@ -3895,7 +4506,6 @@
           blurData = bCtx.getImageData(0, 0, w, h).data;
         }
 
-        // Sharpen & eye pop
         if (item.settings.sharpenAmount > 0 || item.settings.clarityAmount !== 0 || item.settings.eyePop > 0) {
           applySharpenAndClarity(
             imgData,
@@ -3911,7 +4521,6 @@
           data = imgData.data;
         }
 
-        // Color factors
         const brightOffset = item.settings.brightnessAmount * 1.8;
         const contrastFactor = Math.pow((item.settings.contrastAmount + 100) / 100, 2);
         const satFactor = (item.settings.saturationAmount + 100) / 100;
@@ -3932,7 +4541,6 @@
         const faceWarmthFactor = (item.settings.faceWarmth / 100) * 24;
         const faceRegionRadius = fRadiusPx * 1.15;
 
-        // Compositing Loop
         for (let y = 0; y < h; y++) {
           const dy = y - fy;
           const focusDy = dy / focusEllipseRatio;
@@ -3947,7 +4555,6 @@
             let g = data[idx + 1];
             let b = data[idx + 2];
 
-            // Local face features
             if (distFromFocus < faceRegionRadius) {
               const faceMask = Math.max(0, 1 - distFromFocus / faceRegionRadius);
               const isSkinTone = (r > g && g > b * 0.85 && r > 60) ? 1.0 : 0.45;
@@ -3999,7 +4606,6 @@
               }
             }
 
-            // DoF Bokeh blur
             if (blurData && distFromFocus > fRadiusPx) {
               const t = Math.min(1, (distFromFocus - fRadiusPx) / featherPx);
               const blurMask = t * t * (3 - 2 * t);
@@ -4023,7 +4629,6 @@
               b += (bb - b) * blurMask;
             }
 
-            // Highlights and shadows recovery
             const currentLuma = 0.299 * r + 0.587 * g + 0.114 * b;
             if (highLimit !== 0 && currentLuma > 160) {
               const hWeight = (currentLuma - 160) / 95;
@@ -4036,7 +4641,6 @@
               r += boost; g += boost; b += boost;
             }
 
-            // Brightness & Contrast
             if (brightOffset !== 0) {
               r += brightOffset;
               g += brightOffset;
@@ -4048,7 +4652,6 @@
               b = (b - 128) * contrastFactor + 128;
             }
 
-            // Color Temp & Tint
             if (tempShift !== 0) {
               r += tempShift;
               b -= tempShift;
@@ -4059,7 +4662,6 @@
               b += tintShift * 0.3;
             }
 
-            // Vibrance
             if (vibranceFactor !== 0) {
               const avg = (r + g + b) / 3;
               const max = Math.max(r, g, b);
@@ -4070,7 +4672,6 @@
               b += (b - avg) * vibAmt;
             }
 
-            // Saturation
             if (satFactor !== 1) {
               const luma = 0.299 * r + 0.587 * g + 0.114 * b;
               r = luma + (r - luma) * satFactor;
@@ -4078,7 +4679,6 @@
               b = luma + (b - luma) * satFactor;
             }
 
-            // Bloom
             if (bloomStrength > 0 && currentLuma > 140) {
               const glow = (currentLuma - 140) * bloomStrength * 0.45;
               r += glow * 1.1;
@@ -4086,7 +4686,6 @@
               b += glow * 0.95;
             }
 
-            // Vignette
             if (vigStrength > 0) {
               const normX = (x / w) - 0.5;
               const dCenterSq = normX * normX + normY * normY;
@@ -4096,7 +4695,6 @@
               b *= vig;
             }
 
-            // Film Grain noise
             if (grainStrength > 0) {
               const noise = (Math.random() - 0.5) * grainStrength * 48;
               r += noise; g += noise; b += noise;
@@ -4111,7 +4709,6 @@
         tctx.putImageData(imgData, 0, 0);
       }
 
-      // Load batch of sample portrait images (ชุดภาพตัวอย่างสำหรับทดลอง)
       samplePortraitBtn.addEventListener('click', () => {
         const samples = [
           { name: 'Model_A_Portrait.png', primaryColor: '#2a4d69', hairColor: '#1f1a1c', dxOffset: -3 },
@@ -4129,14 +4726,12 @@
           tempCanvas.height = h;
           const tctx = tempCanvas.getContext('2d');
 
-          // Background environment gradient
           const bgGrad = tctx.createLinearGradient(0, 0, w, h);
           bgGrad.addColorStop(0, sample.primaryColor);
           bgGrad.addColorStop(1, '#0e121a');
           tctx.fillStyle = bgGrad;
           tctx.fillRect(0, 0, w, h);
 
-          // Scenic background light sources to test Bokeh
           for (let i = 0; i < 24; i++) {
             const bx = (i * 123) % w;
             const by = (i * 73) % h;
@@ -4147,7 +4742,6 @@
             tctx.fill();
           }
 
-          // Lattice background grids
           tctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
           tctx.lineWidth = 1.5;
           for (let x = 40; x < w; x += 80) {
@@ -4160,13 +4754,11 @@
           const cx = w * 0.5 + sample.dxOffset * 15;
           const cy = h * 0.44;
 
-          // Drawing hair
           tctx.fillStyle = sample.hairColor;
           tctx.beginPath();
           tctx.ellipse(cx, cy + 15, 125, 160, 0, 0, Math.PI * 2);
           tctx.fill();
 
-          // Body jacket/suit
           tctx.fillStyle = '#1e293b';
           tctx.beginPath();
           tctx.moveTo(cx - 180, h);
@@ -4175,11 +4767,9 @@
           tctx.closePath();
           tctx.fill();
 
-          // Neck
           tctx.fillStyle = '#dca380';
           tctx.fillRect(cx - 36, cy + 90, 72, 70);
 
-          // Face
           const faceGrad = tctx.createRadialGradient(cx - 20, cy - 20, 10, cx, cy, 120);
           faceGrad.addColorStop(0, '#fbd9bf');
           faceGrad.addColorStop(1, '#cca285');
@@ -4188,7 +4778,6 @@
           tctx.ellipse(cx, cy, 95, 120, 0, 0, Math.PI * 2);
           tctx.fill();
 
-          // Freckles / pores (Texture)
           tctx.fillStyle = 'rgba(145, 85, 58, 0.25)';
           const spots = [
             [-45, 18], [-38, 25], [-52, 24], [-30, 20], [45, 18], [38, 25], [52, 24], [30, 20],
@@ -4200,7 +4789,6 @@
             tctx.fill();
           });
 
-          // Eyebrows
           tctx.strokeStyle = '#2b1a13';
           tctx.lineWidth = 4;
           tctx.lineCap = 'round';
@@ -4215,7 +4803,6 @@
           tctx.quadraticCurveTo(cx + 45, cy - 40, cx + 65, cy - 32);
           tctx.stroke();
 
-          // Eyes
           [-40, 40].forEach((offsetX) => {
             const ex = cx + offsetX;
             const ey = cy - 14;
@@ -4240,7 +4827,6 @@
             tctx.fill();
           });
 
-          // Nose & mouth lips
           tctx.strokeStyle = 'rgba(150, 90, 60, 0.5)';
           tctx.lineWidth = 2.5;
           tctx.beginPath();
@@ -4249,7 +4835,6 @@
           tctx.quadraticCurveTo(cx, cy + 28, cx + 6, cy + 22);
           tctx.stroke();
 
-          // Lips
           tctx.fillStyle = '#cd5c5c';
           tctx.beginPath();
           tctx.moveTo(cx - 24, cy + 54);
@@ -4257,13 +4842,11 @@
           tctx.quadraticCurveTo(cx, cy + 68, cx - 24, cy + 54);
           tctx.fill();
 
-          // Teeth
-          tctx.fillStyle = '#fbf0d9'; // slightly yellow teeth to test teeth whitening slider!
+          tctx.fillStyle = '#fbf0d9'; 
           tctx.beginPath();
           tctx.ellipse(cx, cy + 53, 10, 3, 0, 0, Math.PI * 2);
           tctx.fill();
 
-          // Hair bangs
           tctx.fillStyle = sample.hairColor;
           tctx.beginPath();
           tctx.moveTo(cx - 95, cy - 15);
@@ -4294,28 +4877,26 @@
       function setPreviewPinned(pinned) {
         if (isPreviewPinned === pinned) return;
         isPreviewPinned = pinned;
+        stagePinAnchor.style.display = 'none';
+        stagePinAnchor.style.height = '0px';
         if (pinned) {
-          previewUnpinScrollY = stageCard.getBoundingClientRect().top + window.scrollY - 100;
-          const placeholderHeight = stageCard.getBoundingClientRect().height;
-          stagePinAnchor.style.display = 'block';
-          stagePinAnchor.style.height = `${placeholderHeight}px`;
           stageCard.classList.add('preview-fixed');
           appHeader.classList.add('preview-hidden');
         } else {
           stageCard.classList.remove('preview-fixed');
           appHeader.classList.remove('preview-hidden');
-          stagePinAnchor.style.display = 'none';
-          stagePinAnchor.style.height = '0px';
-          previewUnpinScrollY = 0;
         }
       }
 
       function updatePinnedPreview() {
         const canPin = activeImageIndex !== -1 &&
           window.matchMedia('(max-width: 1023px)').matches;
-        const shouldPin = canPin && (isPreviewPinned
-          ? window.scrollY > previewUnpinScrollY
-          : stageCard.getBoundingClientRect().top <= 0);
+        if (!canPin) {
+          setPreviewPinned(false);
+          return;
+        }
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        const shouldPin = isPreviewPinned ? y > 8 : y > 36;
         setPreviewPinned(shouldPin);
       }
 
@@ -4348,9 +4929,11 @@
         canvasWrapper.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
       }
 
-      function setZoom(value) {
-        zoomLevel = Math.max(1, Math.min(3, Math.round(value * 10) / 10));
-        if (zoomLevel === 1) {
+      function setZoom(value, snap = true) {
+        const factor = snap ? 10 : 100;
+        zoomLevel = Math.max(1, Math.min(3, Math.round(value * factor) / factor));
+        if (zoomLevel <= 1.01) {
+          zoomLevel = 1;
           panX = 0;
           panY = 0;
           if (activeEditorTool === 'pan') setEditorTool('focus');
@@ -4383,11 +4966,11 @@
         activeEditorTool = tool === 'pan' && zoomLevel <= 1 ? 'focus' : tool;
         updateEditorToolUI();
         if (activeEditorTool === 'focus') {
-          stageHintText.textContent = 'คลิกหรือลากบนภาพเพื่อกำหนดจุดโฟกัส จากนั้นปรับแต่งภาพได้โดยจุดโฟกัสจะคงตำแหน่งเดิม';
+          stageHintText.textContent = t('stageHintFocus');
         } else if (activeEditorTool === 'erase') {
-          stageHintText.textContent = 'ระบายทับวัตถุที่ต้องการลบ แล้วกด “ลบวัตถุที่เลือก” (เติมพื้นที่จากพิกเซลรอบข้าง)';
+          stageHintText.textContent = t('stageHintErase');
         } else {
-          stageHintText.textContent = 'ลากบนภาพเพื่อเลื่อนไปดูส่วนต่าง ๆ ของภาพที่ซูมอยู่';
+          stageHintText.textContent = t('stageHintPan');
         }
       }
 
@@ -4434,25 +5017,97 @@
         requestRender();
       }
 
+      // Multi-touch Pinch-to-Zoom & Two-Finger Pan State
+      const activePointers = new Map();
+      let isPinching = false;
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+      let pinchStartMid = { x: 0, y: 0 };
+      let pinchStartPan = { x: 0, y: 0 };
+
+      function getTwoPointerMetrics() {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return null;
+        const dx = pts[1].x - pts[0].x;
+        const dy = pts[1].y - pts[0].y;
+        return {
+          dist: Math.hypot(dx, dy),
+          mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+        };
+      }
+
+      function cancelSinglePointerActions() {
+        isDraggingComparison = false;
+        isDraggingFocus = false;
+        isPaintingSelection = false;
+        isPanning = false;
+        panStart = null;
+        lastSelectionPoint = null;
+      }
+
+      function handlePinchStartIfReady() {
+        if (activePointers.size >= 2 && activeImageIndex !== -1) {
+          cancelSinglePointerActions();
+          const metrics = getTwoPointerMetrics();
+          if (metrics && metrics.dist > 5) {
+            isPinching = true;
+            pinchStartDist = metrics.dist;
+            pinchStartZoom = zoomLevel;
+            pinchStartMid = metrics.mid;
+            pinchStartPan = { x: panX, y: panY };
+          }
+          return true;
+        }
+        return false;
+      }
+
+      // Trackpad pinch / Ctrl+Wheel zoom support on stage
+      dropZone.addEventListener('wheel', (e) => {
+        if (activeImageIndex === -1) return;
+        if (e.ctrlKey || e.metaKey || zoomLevel > 1) {
+          e.preventDefault();
+          const delta = -e.deltaY * (e.ctrlKey ? 0.01 : 0.0025);
+          setZoom(zoomLevel + delta, false);
+        }
+      }, { passive: false });
+
       editorCanvas.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
+        if (activeImageIndex === -1) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (handlePinchStartIfReady()) return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+
         if (isComparing) {
           isDraggingComparison = true;
-          editorCanvas.setPointerCapture(e.pointerId);
+          try { editorCanvas.setPointerCapture(e.pointerId); } catch (err) {}
           updateComparisonPosition(e);
           return;
         }
         if (activeEditorTool === 'pan' && zoomLevel > 1) {
           isPanning = true;
           panStart = { x: e.clientX, y: e.clientY, panX, panY };
-          editorCanvas.setPointerCapture(e.pointerId);
+          try { editorCanvas.setPointerCapture(e.pointerId); } catch (err) {}
         } else if (activeEditorTool === 'focus') {
           isDraggingFocus = true;
-          editorCanvas.setPointerCapture(e.pointerId);
+          try { editorCanvas.setPointerCapture(e.pointerId); } catch (err) {}
           handleCanvasFocusPointer(e);
         }
       });
+
       window.addEventListener('pointermove', (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (isPinching && activePointers.size >= 2) {
+          const metrics = getTwoPointerMetrics();
+          if (metrics && pinchStartDist > 5) {
+            const nextZoom = Math.max(1, Math.min(3, pinchStartZoom * (metrics.dist / pinchStartDist)));
+            panX = pinchStartPan.x + (metrics.mid.x - pinchStartMid.x);
+            panY = pinchStartPan.y + (metrics.mid.y - pinchStartMid.y);
+            setZoom(nextZoom, false);
+          }
+          return;
+        }
         if (isDraggingComparison) {
           updateComparisonPosition(e);
           return;
@@ -4466,7 +5121,15 @@
         }
         if (isDraggingFocus) handleCanvasFocusPointer(e);
       });
-      window.addEventListener('pointerup', () => {
+
+      function handlePointerUpOrCancel(e) {
+        activePointers.delete(e.pointerId);
+        if (isPinching) {
+          if (activePointers.size < 2) {
+            isPinching = false;
+          }
+          return;
+        }
         if (isDraggingComparison) {
           isDraggingComparison = false;
           return;
@@ -4476,19 +5139,18 @@
           panStart = null;
           return;
         }
-        if (!isDraggingFocus) return;
-        isDraggingFocus = false;
-        pushHistoryState();
-      });
-      window.addEventListener('pointercancel', () => {
-        isDraggingComparison = false;
-        isPanning = false;
-        panStart = null;
         if (isDraggingFocus) {
           isDraggingFocus = false;
           pushHistoryState();
         }
-      });
+        if (isPaintingSelection) {
+          isPaintingSelection = false;
+          lastSelectionPoint = null;
+        }
+      }
+
+      window.addEventListener('pointerup', handlePointerUpOrCancel);
+      window.addEventListener('pointercancel', handlePointerUpOrCancel);
 
       function updateComparisonPosition(e) {
         const point = getCanvasPoint(e, editorCanvas);
@@ -4505,33 +5167,104 @@
         if (!isComparing || !w || !h) return;
 
         ctx.clearRect(0, 0, w, h);
-        ctx.drawImage(originalCanvas, 0, 0);
+        // Left side (0 -> dividerX): Before (Original image)
+        ctx.drawImage(originalCanvas, 0, 0, w, h);
 
+        // Right side (dividerX -> w): After (Edited image)
         const dividerX = comparePosition * w;
         ctx.save();
         ctx.beginPath();
-        ctx.rect(dividerX, 0, w - dividerX, h);
+        ctx.rect(dividerX, 0, Math.max(0, w - dividerX), h);
         ctx.clip();
-        ctx.drawImage(comparisonCanvas, 0, 0);
+        ctx.drawImage(comparisonCanvas, 0, 0, w, h);
         ctx.restore();
 
-        const visibleDividerX = Math.max(1, Math.min(w - 1, dividerX));
+        // Divider Line & Circular Handle with Left/Right Arrows
+        const visibleDividerX = Math.max(2, Math.min(w - 2, dividerX));
+        const handleRadius = Math.max(14, Math.min(24, w / 28));
+        const centerY = h / 2;
+
         ctx.save();
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(2, w / 500);
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-        ctx.shadowBlur = Math.max(4, w / 150);
+        ctx.lineWidth = Math.max(2.5, w / 360);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = Math.max(6, w / 120);
         ctx.beginPath();
         ctx.moveTo(visibleDividerX, 0);
         ctx.lineTo(visibleDividerX, h);
         ctx.stroke();
+
+        // Handle circle
         ctx.beginPath();
-        ctx.arc(visibleDividerX, h / 2, Math.max(10, w / 35), 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
+        ctx.arc(visibleDividerX, centerY, handleRadius, 0, Math.PI * 2);
+        ctx.fillStyle = '#bc42ff';
         ctx.fill();
-        ctx.strokeStyle = '#bc42ff';
-        ctx.lineWidth = Math.max(2, w / 400);
+        ctx.lineWidth = Math.max(2.5, w / 360);
+        ctx.strokeStyle = '#ffffff';
         ctx.stroke();
+
+        // Left & Right chevrons inside handle
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2, handleRadius * 0.13);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const arrowOffset = handleRadius * 0.36;
+        const arrowSize = handleRadius * 0.24;
+
+        // Left arrow <
+        ctx.beginPath();
+        ctx.moveTo(visibleDividerX - arrowOffset + arrowSize, centerY - arrowSize);
+        ctx.lineTo(visibleDividerX - arrowOffset, centerY);
+        ctx.lineTo(visibleDividerX - arrowOffset + arrowSize, centerY + arrowSize);
+        ctx.stroke();
+
+        // Right arrow >
+        ctx.beginPath();
+        ctx.moveTo(visibleDividerX + arrowOffset - arrowSize, centerY - arrowSize);
+        ctx.lineTo(visibleDividerX + arrowOffset, centerY);
+        ctx.lineTo(visibleDividerX + arrowOffset - arrowSize, centerY + arrowSize);
+        ctx.stroke();
+
+        // Before / After Labels on Canvas
+        const fontSize = Math.max(11, Math.min(16, Math.round(w / 42)));
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif`;
+        ctx.textBaseline = 'middle';
+        const padX = Math.round(fontSize * 0.75);
+        const padY = Math.round(fontSize * 0.45);
+        const badgeH = fontSize + padY * 2;
+        const badgeY = h - badgeH - Math.max(12, Math.round(h * 0.03));
+
+        const beforeText = t('beforeBadge');
+        const afterText = t('afterBadge');
+        const beforeW = ctx.measureText(beforeText).width + padX * 2;
+        const afterW = ctx.measureText(afterText).width + padX * 2;
+
+        if (visibleDividerX > beforeW + 20) {
+          const bx = 12;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.beginPath();
+          ctx.roundRect(bx, badgeY, beforeW, badgeH, 999);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(beforeText, bx + padX, badgeY + badgeH / 2);
+        }
+
+        if (w - visibleDividerX > afterW + 20) {
+          const ax = w - afterW - 12;
+          ctx.fillStyle = 'rgba(188, 66, 255, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(ax, badgeY, afterW, badgeH, 999);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(afterText, ax + padX, badgeY + badgeH / 2);
+        }
         ctx.restore();
       }
 
@@ -4564,24 +5297,18 @@
       }
 
       selectionCanvas.addEventListener('pointerdown', (e) => {
-        if (activeEditorTool !== 'erase' || e.button !== 0) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (handlePinchStartIfReady()) return;
+        if (activeEditorTool !== 'erase' || (e.button !== 0 && e.pointerType === 'mouse')) return;
         e.preventDefault();
         isPaintingSelection = true;
         lastSelectionPoint = null;
-        selectionCanvas.setPointerCapture(e.pointerId);
+        try { selectionCanvas.setPointerCapture(e.pointerId); } catch (err) {}
         paintSelection(e);
       });
       window.addEventListener('pointermove', (e) => {
+        if (isPinching) return;
         if (isPaintingSelection) paintSelection(e);
-      });
-      window.addEventListener('pointerup', () => {
-        if (!isPaintingSelection) return;
-        isPaintingSelection = false;
-        lastSelectionPoint = null;
-      });
-      window.addEventListener('pointercancel', () => {
-        isPaintingSelection = false;
-        lastSelectionPoint = null;
       });
 
       function removeSelectedObjects() {
@@ -4745,8 +5472,184 @@
         const activeItem = imagesList[activeImageIndex];
         const px = Math.round(activeItem.focusX * 100);
         const py = Math.round(activeItem.focusY * 100);
-        focusCoordLabel.textContent = `จุดโฟกัส: (${px}%, ${py}%)`;
+        focusCoordLabel.textContent = `${t('focusCoordPrefix')}: (${px}%, ${py}%)`;
       }
+
+      function applyLanguage(lang, persist = true) {
+        currentLang = i18nDict[lang] ? lang : 'th';
+        document.documentElement.lang = currentLang;
+        langButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        });
+
+        // Header brand & buttons
+        const brandTitleEl = document.querySelector('.brand-title');
+        if (brandTitleEl) {
+          const badge = brandTitleEl.querySelector('.brand-badge');
+          brandTitleEl.textContent = t('brandTitle') + ' ';
+          if (badge) brandTitleEl.appendChild(badge);
+        }
+        const brandSubEl = document.querySelector('.brand-subtitle');
+        if (brandSubEl) brandSubEl.textContent = t('brandSubtitle');
+
+        const themeLightSpan = document.querySelector('.theme-btn[data-theme="light"] span');
+        const themeDarkSpan = document.querySelector('.theme-btn[data-theme="dark"] span');
+        const themeSysSpan = document.querySelector('.theme-btn[data-theme="system"] span');
+        if (themeLightSpan) themeLightSpan.textContent = t('themeLight');
+        if (themeDarkSpan) themeDarkSpan.textContent = t('themeDark');
+        if (themeSysSpan) themeSysSpan.textContent = t('themeSystem');
+
+        setTextPreservingSvg(uploadBtn, t('uploadBtn'));
+        toggleGalleryBtn.textContent = gallerySection.classList.contains('is-collapsed') ? t('showGallery') : t('hideGallery');
+        toggleStageControlsBtn.textContent = stageCard.classList.contains('stage-controls-hidden') ? t('showTools') : t('hideTools');
+        compareBtn.textContent = isComparing ? t('compareClose') : t('compareOpen');
+        setTextPreservingSvg(applyAllBtn, t('applyAll'));
+        resetAllBtn.textContent = t('resetAll');
+
+        // Gallery section
+        const galleryTitleSpans = document.querySelectorAll('.gallery-title span');
+        if (galleryTitleSpans[0]) galleryTitleSpans[0].textContent = t('galleryTitle');
+        galleryCounter.textContent = `${imagesList.length} ${t('galleryUnit')}`;
+        addMoreBtn.textContent = t('addMore');
+        batchDownloadBtn.textContent = t('batchDownload');
+
+        // Stage & Tools
+        if (activeImageIndex === -1) {
+          stageHintText.textContent = t('stageHintEmpty');
+        } else {
+          setEditorTool(activeEditorTool);
+        }
+        updateFocusCoordText();
+        focusToolBtn.textContent = t('focusTool');
+        eraseToolBtn.textContent = t('eraseTool');
+        panToolBtn.textContent = t('panTool');
+        const brushLabelEl = document.querySelector('.brush-size-control');
+        if (brushLabelEl && brushLabelEl.firstChild && brushLabelEl.firstChild.nodeType === Node.TEXT_NODE) {
+          brushLabelEl.firstChild.nodeValue = t('brushSizeLabel') + ' ';
+        }
+        removeSelectedBtn.textContent = t('removeSelected');
+        clearSelectionBtn.textContent = t('clearSelection');
+        zoomFitBtn.textContent = t('zoomFit');
+
+        // Empty state
+        const emptyTitleEl = document.querySelector('.empty-title');
+        const emptyDescEl = document.querySelector('.empty-desc');
+        if (emptyTitleEl) emptyTitleEl.textContent = t('emptyTitle');
+        if (emptyDescEl) emptyDescEl.textContent = t('emptyDesc');
+        emptyUploadBtn.textContent = t('emptyUpload');
+        samplePortraitBtn.textContent = t('sampleBtn');
+        sampleBadge.textContent = t('sampleBadge');
+
+        // Comparison & Undo/Redo/Confirm
+        const compLabelEl = comparisonControl.querySelector('label');
+        if (compLabelEl) compLabelEl.textContent = t('comparisonLabel');
+        setTextPreservingSvg(undoBtn, t('undoBtn'));
+        setTextPreservingSvg(redoBtn, t('redoBtn'));
+        setTextPreservingSvg(confirmChangesBtn, t('confirmBtn'));
+
+        // Tabs
+        const tabBlurSpan = document.querySelector('.tab-btn[data-tab="panel-blur"] span');
+        const tabSharpSpan = document.querySelector('.tab-btn[data-tab="panel-sharp"] span');
+        const tabFaceSpan = document.querySelector('.tab-btn[data-tab="panel-face"] span');
+        const tabStyleSpan = document.querySelector('.tab-btn[data-tab="panel-style"] span');
+        if (tabBlurSpan) tabBlurSpan.textContent = t('tabBlur');
+        if (tabSharpSpan) tabSharpSpan.textContent = t('tabSharp');
+        if (tabFaceSpan) tabFaceSpan.textContent = t('tabFace');
+        if (tabStyleSpan) tabStyleSpan.textContent = t('tabStyle');
+
+        document.querySelectorAll('.link-reset[data-reset-group]').forEach(btn => {
+          btn.textContent = t('resetLink');
+        });
+
+        // Panel headers & descriptions
+        const blurTitle = document.querySelector('#panel-blur .panel-title');
+        const blurDesc = document.querySelector('#panel-blur > .panel-desc');
+        const focusRingToggleSpan = document.querySelector('#panel-blur .toggle-row span');
+        if (blurTitle) blurTitle.textContent = t('blurPanelTitle');
+        if (blurDesc) blurDesc.textContent = t('blurPanelDesc');
+        if (focusRingToggleSpan) focusRingToggleSpan.textContent = t('showFocusRing');
+
+        const sharpTitle = document.querySelector('#panel-sharp .panel-title');
+        const sharpDesc = document.querySelector('#panel-sharp > .panel-desc');
+        if (sharpTitle) sharpTitle.textContent = t('sharpPanelTitle');
+        if (sharpDesc) sharpDesc.textContent = t('sharpPanelDesc');
+
+        const faceTitle = document.querySelector('#panel-face .panel-title');
+        const faceDesc = document.querySelector('#panel-face > .panel-desc');
+        if (faceTitle) faceTitle.textContent = t('facePanelTitle');
+        if (faceDesc) faceDesc.textContent = t('facePanelDesc');
+
+        const styleTitles = document.querySelectorAll('#panel-style .panel-title');
+        if (styleTitles[0]) styleTitles[0].textContent = t('quickFilterTitle');
+        if (styleTitles[1]) styleTitles[1].textContent = t('colorMoodTitle');
+
+        const myPresetsTitleSpan = document.querySelector('.presets-sub-title > span');
+        if (myPresetsTitleSpan) myPresetsTitleSpan.textContent = t('myPresetsTitle');
+        exportPresetBtn.textContent = t('exportPreset');
+        importPresetBtn.textContent = t('importPreset');
+        if (noPresetsHint) noPresetsHint.textContent = t('noPresetsHint');
+        newPresetName.placeholder = t('newPresetPlaceholder');
+        savePresetBtn.textContent = t('savePresetBtn');
+
+        // Slider labels
+        Object.keys(sliderLabelTranslations).forEach(sliderId => {
+          const inputEl = document.getElementById(sliderId);
+          if (!inputEl) return;
+          const groupEl = inputEl.closest('.control-group');
+          if (!groupEl) return;
+          const labelEl = groupEl.querySelector('.control-label');
+          if (labelEl) {
+            const textMap = sliderLabelTranslations[sliderId];
+            setTextPreservingSvg(labelEl, textMap[currentLang] || textMap.th);
+          }
+        });
+
+        // Quick preset buttons
+        presetButtons.forEach(btn => {
+          const key = btn.getAttribute('data-preset');
+          const span = btn.querySelector('span:first-child');
+          if (span && presetNameTranslations[key]) {
+            span.textContent = presetNameTranslations[key][currentLang] || presetNameTranslations[key].th;
+          }
+        });
+
+        // AI Assistant
+        const aiTitleEl = document.querySelector('.ai-assistant-header h3');
+        if (aiTitleEl) aiTitleEl.textContent = t('aiTitle');
+        if (!aiStatus.classList.contains('listening')) {
+          aiStatus.textContent = t('aiReady');
+        } else {
+          aiStatus.textContent = t('aiListening');
+        }
+        aiCommandInput.placeholder = t('aiPlaceholder');
+        modalCancelBtn.textContent = t('modalCancel');
+
+        if (recognition) {
+          recognition.lang = t('speechLang');
+        }
+
+        if (isComparing) {
+          renderComparisonWipe();
+        }
+
+        if (persist) {
+          try {
+            localStorage.setItem('photo_studio_lang', currentLang);
+          } catch (e) {}
+        }
+      }
+
+      langButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selectedLang = btn.dataset.lang;
+          applyLanguage(selectedLang, true);
+          const langNames = { th: 'ภาษาไทย (TH)', en: 'English (EN)', zh: '中文 (ZH)', ja: '日本語 (JA)' };
+          showToast(`🌐 ${langNames[selectedLang] || selectedLang}`, 'info');
+        });
+      });
+
+      // Initialize saved language on load
+      applyLanguage(currentLang, false);
 
       function updateFocusIndicatorUI() {
         if (activeImageIndex === -1) {
@@ -4778,7 +5681,6 @@
         schedulePinnedPreviewUpdate();
       });
 
-      // Render Pipeline Request
       function requestRender() {
         if (activeImageIndex === -1 || renderQueued) return;
         renderQueued = true;
@@ -4789,7 +5691,6 @@
         });
       }
 
-      // Separable Fast 3x3 Sharpen & Unsharp
       function applySharpenAndClarity(imageData, w, h, sharpenStrength, clarityStrength, eyePopStrength, fx, fy, fRadiusPx) {
         const src = new Uint8ClampedArray(imageData.data);
         const dst = imageData.data;
@@ -4835,7 +5736,6 @@
         }
       }
 
-      // Localized Liquid/Slimming Warp
       function applyFaceSlimWarp(srcData, dstData, w, h, fx, fy, radiusPx, slimStrength, ellipseRatio = 1) {
         const strength = (slimStrength / 100) * 0.22;
         const maxDistSq = radiusPx * radiusPx;
@@ -4866,7 +5766,6 @@
         }
       }
 
-      // Interactive Editor Rendering Pipeline
       function renderPipeline() {
         if (activeImageIndex === -1 || !imagesList[activeImageIndex]) return;
         const activeItem = imagesList[activeImageIndex];
@@ -4875,7 +5774,6 @@
 
         if (w === 0 || h === 0) return;
 
-        // Bypass pixel loops when parameters are untouched
         if (isDefaultSettings(activeItem.settings)) {
           ctx.clearRect(0, 0, w, h);
           ctx.drawImage(srcCanvas, 0, 0);
@@ -4894,21 +5792,18 @@
         const focusEllipseRatio = (activeItem.settings.focusEllipseRatio ?? 100) / 100;
         const featherPx = Math.max(10, (activeItem.settings.focusFeather / 100) * minDim * 0.65);
 
-        // Step 1: Base original copy
         workCtx.clearRect(0, 0, w, h);
         workCtx.drawImage(srcCanvas, 0, 0);
 
         let imgData = workCtx.getImageData(0, 0, w, h);
         let data = imgData.data;
 
-        // Step 2: Face Slimming Warp
         if (activeItem.settings.faceSlim > 0) {
           const copyBeforeWarp = new Uint8ClampedArray(data);
           applyFaceSlimWarp(copyBeforeWarp, data, w, h, fx, fy, fRadiusPx * 1.25, activeItem.settings.faceSlim, focusEllipseRatio);
           workCtx.putImageData(imgData, 0, 0);
         }
 
-        // Step 3: Face Skin Smoothing layer
         let smoothData = null;
         if (activeItem.settings.skinSmooth > 0) {
           const smoothBlurPx = Math.max(2, (activeItem.settings.skinSmooth / 100) * 8);
@@ -4919,7 +5814,6 @@
           smoothData = smoothCtx.getImageData(0, 0, w, h).data;
         }
 
-        // Step 4: Background Bokeh Blur Layer
         let blurData = null;
         if (activeItem.settings.blurStrength > 0) {
           const blurPx = (activeItem.settings.blurStrength / 100) * 18;
@@ -4930,7 +5824,6 @@
           blurData = blurCtx.getImageData(0, 0, w, h).data;
         }
 
-        // Step 5: Contrast detail recovery
         if (activeItem.settings.sharpenAmount > 0 || activeItem.settings.clarityAmount !== 0 || activeItem.settings.eyePop > 0) {
           applySharpenAndClarity(
             imgData,
@@ -4946,7 +5839,6 @@
           data = imgData.data;
         }
 
-        // Global factors
         const brightOffset = activeItem.settings.brightnessAmount * 1.8;
         const contrastFactor = Math.pow((activeItem.settings.contrastAmount + 100) / 100, 2);
         const satFactor = (activeItem.settings.saturationAmount + 100) / 100;
@@ -4967,7 +5859,6 @@
         const faceWarmthFactor = (activeItem.settings.faceWarmth / 100) * 24;
         const faceRegionRadius = fRadiusPx * 1.15;
 
-        // Step 6: Per-Pixel Compositing loop
         for (let y = 0; y < h; y++) {
           const dy = y - fy;
           const focusDy = dy / focusEllipseRatio;
@@ -4982,7 +5873,6 @@
             let g = data[idx + 1];
             let b = data[idx + 2];
 
-            // Local face features
             if (distFromFocus < faceRegionRadius) {
               const faceMask = Math.max(0, 1 - distFromFocus / faceRegionRadius);
               const isSkinTone = (r > g && g > b * 0.85 && r > 60) ? 1.0 : 0.45;
@@ -5034,7 +5924,6 @@
               }
             }
 
-            // DoF Bokeh blur
             if (blurData && distFromFocus > fRadiusPx) {
               const t = Math.min(1, (distFromFocus - fRadiusPx) / featherPx);
               const blurMask = t * t * (3 - 2 * t);
@@ -5058,7 +5947,6 @@
               b += (bb - b) * blurMask;
             }
 
-            // Highlights and shadows recovery
             const currentLuma = 0.299 * r + 0.587 * g + 0.114 * b;
             if (highLimit !== 0 && currentLuma > 160) {
               const hWeight = (currentLuma - 160) / 95;
@@ -5071,7 +5959,6 @@
               r += boost; g += boost; b += boost;
             }
 
-            // Brightness & Contrast
             if (brightOffset !== 0) {
               r += brightOffset;
               g += brightOffset;
@@ -5083,7 +5970,6 @@
               b = (b - 128) * contrastFactor + 128;
             }
 
-            // Temp & Tint color shift
             if (tempShift !== 0) {
               r += tempShift;
               b -= tempShift;
@@ -5094,7 +5980,6 @@
               b += tintShift * 0.3;
             }
 
-            // Vibrance
             if (vibranceFactor !== 0) {
               const avg = (r + g + b) / 3;
               const max = Math.max(r, g, b);
@@ -5105,7 +5990,6 @@
               b += (b - avg) * vibAmt;
             }
 
-            // Saturation
             if (satFactor !== 1) {
               const luma = 0.299 * r + 0.587 * g + 0.114 * b;
               r = luma + (r - luma) * satFactor;
@@ -5113,7 +5997,6 @@
               b = luma + (b - luma) * satFactor;
             }
 
-            // Bloom
             if (bloomStrength > 0 && currentLuma > 140) {
               const glow = (currentLuma - 140) * bloomStrength * 0.45;
               r += glow * 1.1;
@@ -5121,7 +6004,6 @@
               b += glow * 0.95;
             }
 
-            // Vignette
             if (vigStrength > 0) {
               const normX = (x / w) - 0.5;
               const dCenterSq = normX * normX + normY * normY;
@@ -5131,7 +6013,6 @@
               b *= vig;
             }
 
-            // Film Grain noise
             if (grainStrength > 0) {
               const noise = (Math.random() - 0.5) * grainStrength * 48;
               r += noise; g += noise; b += noise;
@@ -5151,15 +6032,6 @@
         }
       }
     })();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((error) => {
-          console.error('Service worker registration failed:', error);
-        });
-      });
-    }
   </script>
 </body>
 </html>
