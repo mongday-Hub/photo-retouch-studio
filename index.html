@@ -294,13 +294,9 @@
     }
 
     @media (max-width: 1023px) {
-      .settings-dropdown-menu {
-        right: 0;
-        left: auto;
+      .settings-dropdown-wrapper {
+        position: static;
       }
-    }
-
-    @media (max-width: 767px) {
       .settings-dropdown-menu {
         left: 50%;
         transform: translateX(-50%);
@@ -2077,6 +2073,12 @@
               </button>
             </div>
           </div>
+          <!-- Clear Local cache data -->
+          <div class="settings-section" style="border-top: 1px solid var(--border); padding-top: var(--space-2); margin-top: var(--space-1);">
+            <button type="button" class="btn btn-danger" id="clearDataBtn" style="width: 100%; justify-content: center; font-size: 11px; padding: 6px 10px;" title="ล้างข้อมูลประวัติทั้งหมด">
+              🧹 ล้างข้อมูลแคชทั้งหมด
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -2130,6 +2132,9 @@
         <div class="canvas-tools" id="canvasTools" aria-label="เครื่องมือบนภาพ">
           <button type="button" class="btn btn-secondary canvas-tool-active" id="focusToolBtn" aria-pressed="true">
             จุดโฟกัส
+          </button>
+          <button type="button" class="btn btn-secondary" id="autoFaceBtn" title="ค้นหาใบหน้าคนและจัดจุดโฟกัสให้อัตโนมัติ" disabled>
+            🔍 AI ค้นหาใบหน้า
           </button>
           <button type="button" class="btn btn-secondary" id="eraseToolBtn" aria-pressed="false">
             ระบายเลือกวัตถุ
@@ -2512,6 +2517,14 @@
             <span style="color: var(--color-sharp);">✂️ ครอบตัดภาพ (Crop Image)</span>
           </div>
           
+          <!-- Aspect Ratio Presets -->
+          <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: var(--space-3);" role="group" aria-label="อัตราส่วนครอบตัดภาพ">
+            <button type="button" class="btn btn-secondary" style="padding: 5px 8px; font-size: 11px; flex: 1; justify-content: center;" id="cropRatioFree">Free</button>
+            <button type="button" class="btn btn-secondary" style="padding: 5px 8px; font-size: 11px; flex: 1; justify-content: center;" id="cropRatio11">1:1</button>
+            <button type="button" class="btn btn-secondary" style="padding: 5px 8px; font-size: 11px; flex: 1; justify-content: center;" id="cropRatio43">4:3</button>
+            <button type="button" class="btn btn-secondary" style="padding: 5px 8px; font-size: 11px; flex: 1; justify-content: center;" id="cropRatio169">16:9</button>
+          </div>
+          
           <div class="control-group">
             <div class="control-label-row">
               <label class="control-label" for="cropLeft">ตัดขอบซ้าย (Crop Left)</label>
@@ -2732,6 +2745,11 @@
 
         <div class="panel-header" style="margin-top: 16px;">
           <h2 class="panel-title">เกลี่ยโทนสีและแต่งมูดรูปภาพ</h2>
+        </div>
+
+        <!-- Live RGB Histogram -->
+        <div style="padding: 0 var(--space-3); margin-bottom: var(--space-3);">
+          <canvas id="histogramCanvas" width="300" height="100" style="width: 100%; height: 90px; background: rgba(0, 0, 0, 0.15); border-radius: var(--radius-sm); border: 1px solid var(--border); display: block;"></canvas>
         </div>
 
         <div class="control-group">
@@ -3709,6 +3727,7 @@
         aiCommandInput.disabled = !enabled;
         aiVoiceBtn.disabled = !enabled;
         eraseBrushSize.disabled = !enabled;
+        document.getElementById('autoFaceBtn').disabled = !enabled;
 
         // Crop & Stamp inputs
         const newInputs = [
@@ -4628,6 +4647,210 @@
         pushHistoryState();
         showToast('✍️ เขียนข้อความลงบนภาพเรียบร้อยแล้ว!', 'success');
       });
+
+      // --- NEW SUGGESTED FEATURES ---
+      // 1. Aspect Ratio Crop Presets
+      const cropRatioFree = document.getElementById('cropRatioFree');
+      const cropRatio11 = document.getElementById('cropRatio11');
+      const cropRatio43 = document.getElementById('cropRatio43');
+      const cropRatio169 = document.getElementById('cropRatio169');
+
+      function setCropSliders(left, right, top, bottom) {
+        cropLeftInput.value = left;
+        cropRightInput.value = right;
+        cropTopInput.value = top;
+        cropBottomInput.value = bottom;
+        document.getElementById('cropLeftVal').textContent = left + '%';
+        document.getElementById('cropRightVal').textContent = right + '%';
+        document.getElementById('cropTopVal').textContent = top + '%';
+        document.getElementById('cropBottomVal').textContent = bottom + '%';
+      }
+
+      cropRatioFree.addEventListener('click', () => setCropSliders(0, 0, 0, 0));
+      cropRatio11.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        const img = imagesList[activeImageIndex].img;
+        const w = img.width;
+        const h = img.height;
+        if (w > h) {
+          const diffPct = Math.round(((w - h) / 2 / w) * 100);
+          setCropSliders(diffPct, diffPct, 0, 0);
+        } else {
+          const diffPct = Math.round(((h - w) / 2 / h) * 100);
+          setCropSliders(0, 0, diffPct, diffPct);
+        }
+      });
+      cropRatio43.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        const img = imagesList[activeImageIndex].img;
+        const w = img.width;
+        const h = img.height;
+        const targetRatio = w > h ? 4/3 : 3/4;
+        const currentRatio = w / h;
+        if (currentRatio > targetRatio) {
+          const targetW = h * targetRatio;
+          const diffPct = Math.round(((w - targetW) / 2 / w) * 100);
+          setCropSliders(diffPct, diffPct, 0, 0);
+        } else {
+          const targetH = w / targetRatio;
+          const diffPct = Math.round(((h - targetH) / 2 / h) * 100);
+          setCropSliders(0, 0, diffPct, diffPct);
+        }
+      });
+      cropRatio169.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        const img = imagesList[activeImageIndex].img;
+        const w = img.width;
+        const h = img.height;
+        const targetRatio = w > h ? 16/9 : 9/16;
+        const currentRatio = w / h;
+        if (currentRatio > targetRatio) {
+          const targetW = h * targetRatio;
+          const diffPct = Math.round(((w - targetW) / 2 / w) * 100);
+          setCropSliders(diffPct, diffPct, 0, 0);
+        } else {
+          const targetH = w / targetRatio;
+          const diffPct = Math.round(((h - targetH) / 2 / h) * 100);
+          setCropSliders(0, 0, diffPct, diffPct);
+        }
+      });
+
+      // 2. AI Face Auto-Detection
+      const autoFaceBtn = document.getElementById('autoFaceBtn');
+      autoFaceBtn.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        const item = imagesList[activeImageIndex];
+        const w = item.img.width;
+        const h = item.img.height;
+
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 120;
+        tempCanvas.height = Math.round(120 * (h / w));
+        const tctx = tempCanvas.getContext('2d');
+        tctx.drawImage(item.img, 0, 0, tempCanvas.width, tempCanvas.height);
+
+        const imgData = tctx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+        const data = imgData.data;
+
+        let sumX = 0;
+        let sumY = 0;
+        let count = 0;
+
+        for (let y = 0; y < tempCanvas.height; y++) {
+          for (let x = 0; x < tempCanvas.width; x++) {
+            const idx = (y * tempCanvas.width + x) * 4;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+
+            const isSkin = (r > 95 && g > 40 && b > 20 && (r - Math.min(g, b)) > 15 && Math.abs(r - g) > 15 && r > g && g > b);
+            if (isSkin) {
+              sumX += x;
+              sumY += y;
+              count++;
+            }
+          }
+        }
+
+        if (count > 50) {
+          item.focusX = sumX / count / tempCanvas.width;
+          item.focusY = sumY / count / tempCanvas.height;
+          item.isEdited = true;
+          markThumbnailEdited(activeImageIndex);
+          updateFocusCoordText();
+          updateFocusIndicatorUI();
+          pushHistoryState();
+          requestRender();
+          showToast('✨ AI ค้นหาใบหน้าสำเร็จและตั้งจุดโฟกัสแล้ว!', 'success');
+        } else {
+          item.focusX = 0.5;
+          item.focusY = 0.44;
+          showToast('🔍 ไม่พบใบหน้าเด่นชัดในภาพ ตั้งค่าจุดโฟกัสไปที่กึ่งกลางภาพแทน', 'info');
+        }
+      });
+
+      // 3. Clear Cache Data Action
+      const clearDataBtn = document.getElementById('clearDataBtn');
+      clearDataBtn.addEventListener('click', async () => {
+        if (confirm('คุณต้องการลบรูปภาพและสูตรที่บันทึกค้างไว้ทั้งหมดในอุปกรณ์นี้ใช่หรือไม่?')) {
+          const db = await getDB();
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+          localStorage.removeItem('photo_studio_custom_presets');
+          showToast('🧹 ล้างข้อมูลแคชเสร็จสิ้น กำลังโหลดหน้าแอปใหม่...', 'success');
+          setTimeout(() => location.reload(), 1000);
+        }
+      });
+
+      // 4. Real-time RGB Histogram Rendering
+      function updateHistogram() {
+        const histCanvas = document.getElementById('histogramCanvas');
+        if (!histCanvas || activeImageIndex === -1) return;
+        const hCtx = histCanvas.getContext('2d');
+        const w = histCanvas.width;
+        const h = histCanvas.height;
+        hCtx.clearRect(0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, editorCanvas.width, editorCanvas.height);
+        const data = imgData.data;
+
+        const rHist = new Uint32Array(256);
+        const gHist = new Uint32Array(256);
+        const bHist = new Uint32Array(256);
+
+        const step = Math.max(1, Math.floor(data.length / (4 * 3000)));
+        for (let i = 0; i < data.length; i += 4 * step) {
+          rHist[data[i]]++;
+          gHist[data[i + 1]]++;
+          bHist[data[i + 2]]++;
+        }
+
+        let maxVal = 0;
+        for (let i = 0; i < 256; i++) {
+          if (rHist[i] > maxVal) maxVal = rHist[i];
+          if (gHist[i] > maxVal) maxVal = gHist[i];
+          if (bHist[i] > maxVal) maxVal = bHist[i];
+        }
+
+        if (maxVal === 0) return;
+
+        const drawPath = (hist, color) => {
+          hCtx.strokeStyle = color;
+          hCtx.lineWidth = 1.5;
+          hCtx.beginPath();
+          for (let i = 0; i < 256; i++) {
+            const x = (i / 255) * w;
+            const y = h - (hist[i] / maxVal) * (h - 4);
+            if (i === 0) hCtx.moveTo(x, y);
+            else hCtx.lineTo(x, y);
+          }
+          hCtx.stroke();
+        };
+
+        const drawFill = (hist, color) => {
+          hCtx.fillStyle = color;
+          hCtx.beginPath();
+          hCtx.moveTo(0, h);
+          for (let i = 0; i < 256; i++) {
+            const x = (i / 255) * w;
+            const y = h - (hist[i] / maxVal) * (h - 4);
+            hCtx.lineTo(x, y);
+          }
+          hCtx.lineTo(w, h);
+          hCtx.closePath();
+          hCtx.fill();
+        };
+
+        hCtx.globalCompositeOperation = 'screen';
+        drawFill(rHist, 'rgba(255, 74, 133, 0.15)');
+        drawFill(gHist, 'rgba(16, 185, 129, 0.15)');
+        drawFill(bHist, 'rgba(0, 240, 255, 0.15)');
+
+        drawPath(rHist, '#ff4a85');
+        drawPath(gHist, '#10b981');
+        drawPath(bHist, '#00f0ff');
+        hCtx.globalCompositeOperation = 'source-over';
+      }
 
       aiCommandInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -5564,6 +5787,8 @@
           appHeader.classList.remove('preview-hidden');
           appHeader.style.display = '';
         }
+        // Recalculate focus indicator position instantly when canvas resizes/pins!
+        setTimeout(updateFocusIndicatorUI, 1);
       }
 
       function updatePinnedPreview() {
@@ -6199,6 +6424,7 @@
         }
         updateFocusCoordText();
         focusToolBtn.textContent = t('focusTool');
+        document.getElementById('autoFaceBtn').textContent = '🔍 ' + (currentLang === 'th' ? 'AI ค้นหาใบหน้า' : currentLang === 'en' ? 'AI Face Detect' : currentLang === 'zh' ? 'AI 寻找脸部' : 'AI 顔検出');
         eraseToolBtn.textContent = t('eraseTool');
         panToolBtn.textContent = t('panTool');
         const brushLabelEl = document.querySelector('.brush-size-control');
@@ -6729,6 +6955,7 @@
         }
 
         ctx.putImageData(imgData, 0, 0);
+        updateHistogram();
         if (isComparing) {
           comparisonCtx.clearRect(0, 0, w, h);
           comparisonCtx.drawImage(editorCanvas, 0, 0);
