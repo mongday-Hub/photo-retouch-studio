@@ -647,6 +647,15 @@
         pointer-events: none;
       }
 
+      .stage-card.stage-controls-hidden .stage-toolbar,
+      .stage-card.stage-controls-hidden .canvas-tools {
+        max-height: 0 !important;
+        opacity: 0 !important;
+        padding: 0 !important;
+        border-width: 0 !important;
+        pointer-events: none !important;
+      }
+
       .stage-card.preview-fixed .stage-body {
         min-height: 0 !important;
         height: auto;
@@ -679,9 +688,7 @@
       transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .gallery-card.is-collapsed,
-    .stage-card.stage-controls-hidden .stage-toolbar,
-    .stage-card.stage-controls-hidden #canvasTools {
+    .gallery-card.is-collapsed {
       display: none !important;
     }
 
@@ -1361,6 +1368,18 @@
 
     .tab-panel.active {
       display: block;
+      animation: tabFadeIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes tabFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .tab-panel::-webkit-scrollbar {
@@ -5974,9 +5993,12 @@
         }
       }, { passive: false });
 
+      let pointerDownPos = null;
+
       editorCanvas.addEventListener('pointerdown', (e) => {
         if (activeImageIndex === -1) return;
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        pointerDownPos = { x: e.clientX, y: e.clientY };
         if (handlePinchStartIfReady()) return;
         if (e.button !== 0 && e.pointerType === 'mouse') return;
 
@@ -5993,7 +6015,6 @@
         } else if (activeEditorTool === 'focus') {
           isDraggingFocus = true;
           try { editorCanvas.setPointerCapture(e.pointerId); } catch (err) {}
-          handleCanvasFocusPointer(e);
         }
       });
 
@@ -6044,7 +6065,17 @@
         }
         if (isDraggingFocus) {
           isDraggingFocus = false;
-          pushHistoryState();
+          if (pointerDownPos) {
+            const dx = e.clientX - pointerDownPos.x;
+            const dy = e.clientY - pointerDownPos.y;
+            const dist = Math.hypot(dx, dy);
+            // Limit to 6px distance to avoid accidental swipe/scroll movements
+            if (dist < 6) {
+              handleCanvasFocusPointer(e);
+              pushHistoryState();
+            }
+          }
+          pointerDownPos = null;
         }
         if (isPaintingSelection) {
           isPaintingSelection = false;
