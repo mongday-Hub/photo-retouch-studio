@@ -266,6 +266,52 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
     }
 
+    /* Settings Dropdown Popover */
+    .settings-dropdown-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .settings-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 100%;
+      margin-top: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      padding: var(--space-4);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-3);
+      z-index: 150;
+      min-width: 280px;
+    }
+
+    .settings-dropdown-menu.active {
+      display: flex;
+    }
+
+    .settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .settings-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .settings-section .lang-switcher,
+    .settings-section .theme-switcher {
+      width: 100%;
+    }
+
     /* Language Switcher Styles */
     .lang-switcher {
       display: inline-flex;
@@ -553,12 +599,12 @@
       .stage-card .stage-body {
         min-height: 0 !important;
         height: auto;
-        max-height: 44svh;
+        max-height: 56svh;
         padding: var(--space-2);
       }
 
       .stage-card #editorCanvas {
-        max-height: 40svh;
+        max-height: 52svh;
       }
 
       .stage-card.preview-fixed {
@@ -593,12 +639,12 @@
       .stage-card.preview-fixed .stage-body {
         min-height: 0 !important;
         height: auto;
-        max-height: 36svh;
+        max-height: 44svh;
         padding: var(--space-2);
       }
 
       .stage-card.preview-fixed #editorCanvas {
-        max-height: 32svh;
+        max-height: 40svh;
       }
 
       .controls-card {
@@ -1950,28 +1996,45 @@
     </div>
 
     <div class="header-actions">
-      <!-- Language Switcher Segmented Control -->
-      <div class="lang-switcher" role="group" aria-label="เปลี่ยนภาษา / Language">
-        <button type="button" class="lang-btn active" data-lang="th" title="ภาษาไทย">TH ไทย</button>
-        <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
-        <button type="button" class="lang-btn" data-lang="zh" title="中文">中文</button>
-        <button type="button" class="lang-btn" data-lang="ja" title="日本語">日本語</button>
-      </div>
-
-      <!-- Theme Switcher Segmented Control -->
-      <div class="theme-switcher" role="group" aria-label="ปรับแต่งธีมการแสดงผล">
-        <button type="button" class="theme-btn" data-theme="light" title="ปรับเป็นธีมสว่าง">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <span>สว่าง</span>
+      <!-- Settings Menu Dropdown Wrapper -->
+      <div class="settings-dropdown-wrapper">
+        <button type="button" class="btn btn-secondary" id="settingsMenuBtn" aria-haspopup="true" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span id="settingsMenuBtnText">ตั้งค่า</span>
         </button>
-        <button type="button" class="theme-btn active" data-theme="dark" title="ปรับเป็นธีมมืด">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <span>มืด</span>
-        </button>
-        <button type="button" class="theme-btn" data-theme="system" title="ปรับตามระบบเครื่อง">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          <span>ระบบ</span>
-        </button>
+        <div class="settings-dropdown-menu" id="settingsDropdownMenu" role="menu" aria-label="เมนูตั้งค่า">
+          <!-- Language Switcher Section -->
+          <div class="settings-section">
+            <div class="settings-section-title" id="settingsLangTitle">เปลี่ยนภาษา (Language)</div>
+            <div class="lang-switcher" role="group" aria-label="เปลี่ยนภาษา / Language">
+              <button type="button" class="lang-btn active" data-lang="th" title="ภาษาไทย">TH</button>
+              <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
+              <button type="button" class="lang-btn" data-lang="zh" title="中文">ZH</button>
+              <button type="button" class="lang-btn" data-lang="ja" title="日本語">JA</button>
+            </div>
+          </div>
+          <!-- Theme Switcher Section -->
+          <div class="settings-section">
+            <div class="settings-section-title" id="settingsThemeTitle">ธีมการแสดงผล (Theme)</div>
+            <div class="theme-switcher" role="group" aria-label="ปรับแต่งธีมการแสดงผล">
+              <button type="button" class="theme-btn" data-theme="light" title="ปรับเป็นธีมสว่าง">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <span id="themeLightText">สว่าง</span>
+              </button>
+              <button type="button" class="theme-btn active" data-theme="dark" title="ปรับเป็นธีมมืด">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span id="themeDarkText">มืด</span>
+              </button>
+              <button type="button" class="theme-btn" data-theme="system" title="ปรับตามระบบเครื่อง">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span id="themeSysText">ระบบ</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <input type="file" id="fileInput" class="file-input-hidden" accept="image/*" multiple>
@@ -2829,6 +2892,23 @@
         }
       });
 
+      // Settings Dropdown Popover Logic
+      const settingsMenuBtn = document.getElementById('settingsMenuBtn');
+      const settingsDropdownMenu = document.getElementById('settingsDropdownMenu');
+
+      settingsMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const active = settingsDropdownMenu.classList.toggle('active');
+        settingsMenuBtn.setAttribute('aria-expanded', String(active));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!settingsDropdownMenu.contains(e.target) && e.target !== settingsMenuBtn) {
+          settingsDropdownMenu.classList.remove('active');
+          settingsMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
       // Hook up theme buttons click listeners
       themeButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2899,6 +2979,7 @@
           tabBlur: 'เบลอหลัง',
           tabSharp: 'แสงคมชัด',
           tabFace: 'แต่งใบหน้า',
+          tabTextCrop: 'ครอป & แสตมป์',
           tabStyle: 'สูตร & โทนสี',
           resetLink: 'รีเซ็ต',
           blurPanelTitle: 'หน้าชัดหลังเบลอ (Depth Bokeh)',
@@ -2908,6 +2989,8 @@
           sharpPanelDesc: 'ปรับรายละเอียดความคมชัดและควบคุมแสงเงาเพื่อเน้นส่วนลึกของภาพ',
           facePanelTitle: 'แต่งผิวและปรับใบหน้าเฉพาะจุด',
           facePanelDesc: 'ฟิลเตอร์อัจฉริยะปรับใช้เฉพาะจุดรอบแกนและจุดโฟกัสวัตถุ',
+          textCropPanelTitle: 'ครอปตัดรูปภาพ & เติมข้อความแสตมป์',
+          textCropPanelDesc: 'ครอบตัดขอบรูปภาพ เติมตราประทับเวลา/สถานที่สไตล์กล้องฟิล์ม หรือพิมพ์คำบรรยายลงบนภาพ',
           myPresetsTitle: 'สูตรแต่งรูปของฉัน (My Presets)',
           exportPreset: 'ส่งออกสูตร',
           importPreset: 'นำเข้าสูตร',
@@ -2921,7 +3004,13 @@
           aiListening: 'กำลังฟังคำสั่งเสียงของคุณ...',
           aiPlaceholder: "พิมพ์หรือกดปุ่มพูดสั่ง เช่น 'ผิวเนียน ละลายหลัง คมชัด'...",
           modalCancel: 'ปิดหน้าต่าง',
-          speechLang: 'th-TH'
+          speechLang: 'th-TH',
+          settingsTitle: 'ตั้งค่า',
+          settingsLang: 'เปลี่ยนภาษา (Language)',
+          settingsTheme: 'ธีมการแสดงผล (Theme)',
+          themeLightLabel: 'สว่าง',
+          themeDarkLabel: 'มืด',
+          themeSysLabel: 'ระบบ'
         },
         en: {
           brandTitle: 'Smart AI Photo Studio',
@@ -2968,6 +3057,7 @@
           tabBlur: 'Depth Blur',
           tabSharp: 'Light & Detail',
           tabFace: 'Face Retouch',
+          tabTextCrop: 'Crop & Stamp',
           tabStyle: 'Presets & Color',
           resetLink: 'Reset',
           blurPanelTitle: 'Depth Bokeh & Blur',
@@ -2977,6 +3067,8 @@
           sharpPanelDesc: 'Enhance crisp edge details and balance exposure, highlights, and shadows',
           facePanelTitle: 'AI Face & Skin Retouch',
           facePanelDesc: 'Smart portrait retouching around the focus area',
+          textCropPanelTitle: 'Crop & Stamps',
+          textCropPanelDesc: 'Crop edges, apply retro digital time/location stamps, or add custom captions onto the image',
           myPresetsTitle: 'My Custom Presets',
           exportPreset: 'Export',
           importPreset: 'Import',
@@ -2990,7 +3082,13 @@
           aiListening: 'Listening...',
           aiPlaceholder: "Type or speak e.g. 'smooth skin, blur background, warm tone'...",
           modalCancel: 'Close',
-          speechLang: 'en-US'
+          speechLang: 'en-US',
+          settingsTitle: 'Settings',
+          settingsLang: 'Select Language',
+          settingsTheme: 'Display Theme',
+          themeLightLabel: 'Light',
+          themeDarkLabel: 'Dark',
+          themeSysLabel: 'System'
         },
         zh: {
           brandTitle: 'AI 智能修图工作室',
@@ -5327,9 +5425,12 @@
         if (pinned) {
           stageCard.classList.add('preview-fixed');
           appHeader.classList.add('preview-hidden');
+          // Hide header completely on mobile scroll to prevent reserved blank space in layout flow
+          appHeader.style.display = 'none';
         } else {
           stageCard.classList.remove('preview-fixed');
           appHeader.classList.remove('preview-hidden');
+          appHeader.style.display = '';
         }
       }
 
@@ -5996,15 +6097,32 @@
         const tabBlurSpan = document.querySelector('.tab-btn[data-tab="panel-blur"] span');
         const tabSharpSpan = document.querySelector('.tab-btn[data-tab="panel-sharp"] span');
         const tabFaceSpan = document.querySelector('.tab-btn[data-tab="panel-face"] span');
+        const tabTextCropSpan = document.querySelector('.tab-btn[data-tab="panel-text-crop"] span');
         const tabStyleSpan = document.querySelector('.tab-btn[data-tab="panel-style"] span');
         if (tabBlurSpan) tabBlurSpan.textContent = t('tabBlur');
         if (tabSharpSpan) tabSharpSpan.textContent = t('tabSharp');
         if (tabFaceSpan) tabFaceSpan.textContent = t('tabFace');
+        if (tabTextCropSpan) tabTextCropSpan.textContent = t('tabTextCrop');
         if (tabStyleSpan) tabStyleSpan.textContent = t('tabStyle');
 
         document.querySelectorAll('.link-reset[data-reset-group]').forEach(btn => {
           btn.textContent = t('resetLink');
         });
+
+        // Settings Dropdown Elements
+        const settingsMenuBtnText = document.getElementById('settingsMenuBtnText');
+        const settingsLangTitle = document.getElementById('settingsLangTitle');
+        const settingsThemeTitle = document.getElementById('settingsThemeTitle');
+        const themeLightText = document.getElementById('themeLightText');
+        const themeDarkText = document.getElementById('themeDarkText');
+        const themeSysText = document.getElementById('themeSysText');
+
+        if (settingsMenuBtnText) settingsMenuBtnText.textContent = t('settingsTitle');
+        if (settingsLangTitle) settingsLangTitle.textContent = t('settingsLang');
+        if (settingsThemeTitle) settingsThemeTitle.textContent = t('settingsTheme');
+        if (themeLightText) themeLightText.textContent = t('themeLightLabel');
+        if (themeDarkText) themeDarkText.textContent = t('themeDarkLabel');
+        if (themeSysText) themeSysText.textContent = t('themeSysLabel');
 
         // Panel headers & descriptions
         const blurTitle = document.querySelector('#panel-blur .panel-title');
@@ -6023,6 +6141,11 @@
         const faceDesc = document.querySelector('#panel-face > .panel-desc');
         if (faceTitle) faceTitle.textContent = t('facePanelTitle');
         if (faceDesc) faceDesc.textContent = t('facePanelDesc');
+
+        const textCropTitle = document.querySelector('#panel-text-crop .panel-title');
+        const textCropDesc = document.querySelector('#panel-text-crop > .panel-desc');
+        if (textCropTitle) textCropTitle.textContent = t('textCropPanelTitle');
+        if (textCropDesc) textCropDesc.textContent = t('textCropPanelDesc');
 
         const styleTitles = document.querySelectorAll('#panel-style .panel-title');
         if (styleTitles[0]) styleTitles[0].textContent = t('quickFilterTitle');
