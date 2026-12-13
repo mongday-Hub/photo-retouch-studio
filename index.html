@@ -1214,14 +1214,21 @@
 
     /* Tabs list */
     .tabs-nav {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
       background: var(--surface-alt);
       border-bottom: 1px solid var(--border);
       transition: background-color 0.3s ease, border-color 0.3s ease;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
     }
 
     .tab-btn {
+      flex: 1 0 auto;
       font: inherit;
       font-size: 11px;
       font-weight: 700;
@@ -1229,7 +1236,7 @@
       background: transparent;
       border: none;
       border-bottom: 3px solid transparent;
-      padding: 14px 2px;
+      padding: 14px var(--space-3);
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -1268,6 +1275,14 @@
     }
 
     /* Tab 4 Active Theme: Purple/Violet */
+    .tab-btn[data-tab="panel-text-crop"].active {
+      color: var(--color-style);
+      border-bottom-color: var(--color-style);
+      background: var(--surface);
+      text-shadow: 0 0 10px rgba(188, 66, 255, 0.15);
+    }
+
+    /* Tab 5 Active Theme: Purple/Violet */
     .tab-btn[data-tab="panel-style"].active {
       color: var(--color-style);
       border-bottom-color: var(--color-style);
@@ -2020,7 +2035,7 @@
       </section>
 
       <!-- Canvas Stage -->
-      <section class="stage-card" aria-label="พื้นที่แสดงรูปภาพ">
+      <section class="stage-card stage-controls-hidden" aria-label="พื้นที่แสดงรูปภาพ">
         <div class="stage-toolbar">
           <div class="stage-hint" id="stageHint">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2150,6 +2165,13 @@
             <line x1="15" y1="9" x2="15.01" y2="9"/>
           </svg>
           <span>แต่งใบหน้า</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="panel-text-crop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M21 12H3M12 3v18"/>
+          </svg>
+          <span>ครอป & แสตมป์</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="panel-style">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2398,7 +2420,166 @@
         </div>
       </div>
 
-      <!-- Tab 4: Styles, Recipes & Colors (สูตรสำเร็จรูปและโทนสี) -->
+      <!-- Tab 4: Crop & Text Stamps (ครอบตัด & แสตมป์ตราประทับ) -->
+      <div class="tab-panel" id="panel-text-crop" role="tabpanel">
+        <div class="panel-header">
+          <h2 class="panel-title" id="textCropPanelTitle">ครอปตัดรูปภาพ & เติมข้อความแสตมป์</h2>
+          <button type="button" class="link-reset" data-reset-group="textcrop" disabled>รีเซ็ต</button>
+        </div>
+        <p class="panel-desc" id="textCropPanelDesc">ครอบตัดขอบรูปภาพ เติมตราประทับเวลา/สถานที่สไตล์กล้องฟิล์ม หรือพิมพ์คำบรรยายลงบนภาพ</p>
+
+        <!-- SECTION 1: CROP IMAGE -->
+        <div class="custom-presets-section" style="margin-bottom: var(--space-3);">
+          <div class="presets-sub-title">
+            <span style="color: var(--color-sharp);">✂️ ครอบตัดภาพ (Crop Image)</span>
+          </div>
+          
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="cropLeft">ตัดขอบซ้าย (Crop Left)</label>
+              <span class="control-value" id="cropLeftVal">0%</span>
+            </div>
+            <input type="range" id="cropLeft" min="0" max="40" value="0" disabled>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="cropRight">ตัดขอบขวา (Crop Right)</label>
+              <span class="control-value" id="cropRightVal">0%</span>
+            </div>
+            <input type="range" id="cropRight" min="0" max="40" value="0" disabled>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="cropTop">ตัดขอบบน (Crop Top)</label>
+              <span class="control-value" id="cropTopVal">0%</span>
+            </div>
+            <input type="range" id="cropTop" min="0" max="40" value="0" disabled>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="cropBottom">ตัดขอบล่าง (Crop Bottom)</label>
+              <span class="control-value" id="cropBottomVal">0%</span>
+            </div>
+            <input type="range" id="cropBottom" min="0" max="40" value="0" disabled>
+          </div>
+
+          <button type="button" class="btn btn-accent" id="applyCropBtn" style="width: 100%; justify-content: center; margin-top: var(--space-2);" disabled>
+            ครอบตัดทันที (Apply Crop)
+          </button>
+        </div>
+
+        <!-- SECTION 2: TIME & LOCATION STAMP -->
+        <div class="custom-presets-section" style="margin-bottom: var(--space-3);">
+          <div class="presets-sub-title">
+            <span style="color: var(--color-blur);">📍 ตราประทับเวลา & สถานที่ (Date-Loc Stamp)</span>
+          </div>
+
+          <div class="preset-composer" style="flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-2);">
+            <input type="text" id="stampLocationInput" placeholder="พิมพ์ชื่อสถานที่ เช่น Bangkok, Thailand..." disabled>
+            <div style="display: flex; gap: var(--space-4); margin: var(--space-1) 0;">
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px;">
+                <input type="checkbox" id="stampShowDate" checked disabled> แสดงวันที่
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px;">
+                <input type="checkbox" id="stampShowTime" checked disabled> แสดงเวลา
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label">สไตล์ตราประทับ (Style)</label>
+            </div>
+            <select id="stampStyleSelect" class="custom-select" style="width: 100%;" disabled>
+              <option value="orange-retro">Digital Film Orange (ส้มดิจิตอลเรโทร)</option>
+              <option value="white-sleek">Modern Minimal White (ขาวมินิมอล)</option>
+              <option value="black-sub">Clean Subtitle Black (กล่องข้อความดำ)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="stampX">ตำแหน่งแนวนอน X (Horizontal)</label>
+              <span class="control-value" id="stampXVal">85%</span>
+            </div>
+            <input type="range" id="stampX" min="5" max="95" value="85" disabled>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="stampY">ตำแหน่งแนวตั้ง Y (Vertical)</label>
+              <span class="control-value" id="stampYVal">90%</span>
+            </div>
+            <input type="range" id="stampY" min="5" max="95" value="90" disabled>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="stampSize">ขนาดตัวอักษร (Font Size)</label>
+              <span class="control-value" id="stampSizeVal">18px</span>
+            </div>
+            <input type="range" id="stampSize" min="10" max="60" value="18" disabled>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="applyStampBtn" style="width: 100%; justify-content: center; margin-top: var(--space-2);" disabled>
+            ประทับตราเวลา & สถานที่
+          </button>
+        </div>
+
+        <!-- SECTION 3: CUSTOM TEXT OVERLAY -->
+        <div class="custom-presets-section">
+          <div class="presets-sub-title">
+            <span style="color: var(--color-face);">✍️ เขียนข้อความอิสระ (Custom Text)</span>
+          </div>
+
+          <div class="preset-composer" style="flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-2);">
+            <input type="text" id="customTextInput" placeholder="พิมพ์ข้อความที่ต้องการเขียนบรรยายลงบนรูปภาพ..." disabled>
+          </div>
+
+          <div class="control-group" style="display: flex; gap: var(--space-2); align-items: center; justify-content: space-between;">
+            <label class="control-label" style="font-size: 11px;">สีข้อความ (Text Color)</label>
+            <input type="color" id="customTextColor" value="#ffffff" style="background:none; border:none; width:44px; height:28px; cursor:pointer;" disabled>
+          </div>
+
+          <div class="toggle-row" style="margin-bottom: var(--space-2);">
+            <span>ใส่แถบดำกึ่งโปร่งใสด้านหลัง (Text Banner)</span>
+            <input type="checkbox" id="customTextBg" disabled>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="textX">ตำแหน่งแนวนอน X (Horizontal)</label>
+              <span class="control-value" id="textXVal">50%</span>
+            </div>
+            <input type="range" id="textX" min="5" max="95" value="50" disabled>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="textY">ตำแหน่งแนวตั้ง Y (Vertical)</label>
+              <span class="control-value" id="textYVal">80%</span>
+            </div>
+            <input type="range" id="textY" min="5" max="95" value="80" disabled>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="textSize">ขนาดตัวอักษร (Font Size)</label>
+              <span class="control-value" id="textSizeVal">24px</span>
+            </div>
+            <input type="range" id="textSize" min="12" max="80" value="24" disabled>
+          </div>
+
+          <button type="button" class="btn btn-accent" id="applyTextBtn" style="width: 100%; justify-content: center; margin-top: var(--space-2);" disabled>
+            เขียนข้อความลงบนภาพ
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 5: Styles, Recipes & Colors (สูตรสำเร็จรูปและโทนสี) -->
       <div class="tab-panel" id="panel-style" role="tabpanel">
         
         <!-- SAVE RECIPES SECTION -->
@@ -3235,6 +3416,30 @@
         { id: 'filmGrainAmount', unit: '%' }
       ];
 
+      // New action sliders event listeners for Crop & Text Stamps
+      const actionSliders = [
+        { id: 'cropLeft', labelId: 'cropLeftVal', unit: '%' },
+        { id: 'cropRight', labelId: 'cropRightVal', unit: '%' },
+        { id: 'cropTop', labelId: 'cropTopVal', unit: '%' },
+        { id: 'cropBottom', labelId: 'cropBottomVal', unit: '%' },
+        { id: 'stampX', labelId: 'stampXVal', unit: '%' },
+        { id: 'stampY', labelId: 'stampYVal', unit: '%' },
+        { id: 'stampSize', labelId: 'stampSizeVal', unit: 'px' },
+        { id: 'textX', labelId: 'textXVal', unit: '%' },
+        { id: 'textY', labelId: 'textYVal', unit: '%' },
+        { id: 'textSize', labelId: 'textSizeVal', unit: 'px' }
+      ];
+
+      actionSliders.forEach(({ id, labelId, unit }) => {
+        const slider = document.getElementById(id);
+        const label = document.getElementById(labelId);
+        if (slider && label) {
+          slider.addEventListener('input', () => {
+            label.textContent = slider.value + unit;
+          });
+        }
+      });
+
       const showFocusRingEl = document.getElementById('showFocusRing');
       const presetButtons = document.querySelectorAll('.preset-btn');
       const resetGroupButtons = document.querySelectorAll('.link-reset');
@@ -3281,6 +3486,19 @@
         aiCommandInput.disabled = !enabled;
         aiVoiceBtn.disabled = !enabled;
         eraseBrushSize.disabled = !enabled;
+
+        // Crop & Stamp inputs
+        const newInputs = [
+          'cropLeft', 'cropRight', 'cropTop', 'cropBottom', 'applyCropBtn',
+          'stampLocationInput', 'stampShowDate', 'stampShowTime', 'stampStyleSelect',
+          'stampX', 'stampY', 'stampSize', 'applyStampBtn',
+          'customTextInput', 'customTextColor', 'customTextBg', 'textX', 'textY', 'textSize', 'applyTextBtn'
+        ];
+        newInputs.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !enabled;
+        });
+
         canvasTools.style.display = enabled ? 'flex' : 'none';
         updateEditorToolUI();
         updateZoomUI();
@@ -3958,6 +4176,233 @@
         } catch (e) {
           recognition.stop();
         }
+      });
+
+      // --- CROP, STAMP & CUSTOM TEXT ACTIONS ---
+      const applyCropBtn = document.getElementById('applyCropBtn');
+      const cropLeftInput = document.getElementById('cropLeft');
+      const cropRightInput = document.getElementById('cropRight');
+      const cropTopInput = document.getElementById('cropTop');
+      const cropBottomInput = document.getElementById('cropBottom');
+
+      applyCropBtn.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        const item = imagesList[activeImageIndex];
+        const w = item.img.width;
+        const h = item.img.height;
+
+        const leftPct = Number(cropLeftInput.value) / 100;
+        const rightPct = Number(cropRightInput.value) / 100;
+        const topPct = Number(cropTopInput.value) / 100;
+        const bottomPct = Number(cropBottomInput.value) / 100;
+
+        if (leftPct + rightPct >= 0.9 || topPct + bottomPct >= 0.9) {
+          showToast('ไม่สามารถครอปรูปให้เหลือขนาดน้อยกว่า 10% ได้', 'error');
+          return;
+        }
+
+        const cropX = Math.round(w * leftPct);
+        const cropY = Math.round(h * topPct);
+        const cropW = Math.round(w * (1 - leftPct - rightPct));
+        const cropH = Math.round(h * (1 - topPct - bottomPct));
+
+        const croppedCanvas = document.createElement('canvas');
+        croppedCanvas.width = cropW;
+        croppedCanvas.height = cropH;
+        const cCtx = croppedCanvas.getContext('2d');
+        cCtx.drawImage(item.img, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+        // Update image item and refresh
+        item.img = croppedCanvas;
+        item.isEdited = true;
+
+        // Reset inputs
+        cropLeftInput.value = 0;
+        cropRightInput.value = 0;
+        cropTopInput.value = 0;
+        cropBottomInput.value = 0;
+        document.getElementById('cropLeftVal').textContent = '0%';
+        document.getElementById('cropRightVal').textContent = '0%';
+        document.getElementById('cropTopVal').textContent = '0%';
+        document.getElementById('cropBottomVal').textContent = '0%';
+
+        markThumbnailEdited(activeImageIndex);
+        updateThumbnail(activeImageIndex);
+        initActiveImageOnCanvas();
+        pushHistoryState();
+        showToast('✂️ ครอบตัดรูปภาพเรียบร้อยแล้ว!', 'success');
+      });
+
+      // Apply Stamp (Date/Time & Location)
+      const applyStampBtn = document.getElementById('applyStampBtn');
+      const stampLocationInput = document.getElementById('stampLocationInput');
+      const stampShowDate = document.getElementById('stampShowDate');
+      const stampShowTime = document.getElementById('stampShowTime');
+      const stampStyleSelect = document.getElementById('stampStyleSelect');
+      const stampXInput = document.getElementById('stampX');
+      const stampYInput = document.getElementById('stampY');
+      const stampSizeInput = document.getElementById('stampSize');
+
+      applyStampBtn.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        const item = imagesList[activeImageIndex];
+        const w = item.img.width;
+        const h = item.img.height;
+
+        const drawCanvas = document.createElement('canvas');
+        drawCanvas.width = w;
+        drawCanvas.height = h;
+        const dCtx = drawCanvas.getContext('2d');
+        dCtx.drawImage(item.img, 0, 0);
+
+        // Build Stamp text
+        let stampParts = [];
+        if (stampLocationInput.value.trim()) {
+          stampParts.push(stampLocationInput.value.trim());
+        }
+
+        const now = new Date();
+        if (stampShowDate.checked) {
+          const dateStr = now.toLocaleDateString(currentLang === 'th' ? 'th-TH' : 'en-US', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          });
+          stampParts.push(dateStr);
+        }
+        if (stampShowTime.checked) {
+          const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          stampParts.push(timeStr);
+        }
+
+        const stampText = stampParts.join('  •  ');
+        if (!stampText) {
+          showToast('กรุณาระบุสถานที่ หรือเปิดแสดงวัน/เวลา เพื่อประทับตรา', 'error');
+          return;
+        }
+
+        const sizePct = Number(stampSizeInput.value) / 400; // relative to screen height
+        const fontSizePx = Math.max(12, Math.round(h * sizePct));
+        const posX = Math.round(w * (Number(stampXInput.value) / 100));
+        const posY = Math.round(h * (Number(stampYInput.value) / 100));
+
+        dCtx.save();
+        const style = stampStyleSelect.value;
+        if (style === 'orange-retro') {
+          // Retro film style
+          dCtx.font = `bold ${fontSizePx}px "Courier New", Courier, monospace, sans-serif`;
+          dCtx.fillStyle = '#ff6200';
+          dCtx.shadowColor = 'rgba(255, 98, 0, 0.6)';
+          dCtx.shadowBlur = Math.max(2, fontSizePx / 6);
+          dCtx.textAlign = 'center';
+          dCtx.textBaseline = 'middle';
+          dCtx.fillText(stampText, posX, posY);
+        } else if (style === 'white-sleek') {
+          // Sleek clean style
+          dCtx.font = `700 ${fontSizePx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          dCtx.fillStyle = '#ffffff';
+          dCtx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+          dCtx.shadowBlur = Math.max(4, fontSizePx / 4);
+          dCtx.textAlign = 'center';
+          dCtx.textBaseline = 'middle';
+          dCtx.fillText(stampText, posX, posY);
+        } else if (style === 'black-sub') {
+          // Clean Subtitle pill background
+          dCtx.font = `600 ${fontSizePx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          dCtx.textAlign = 'center';
+          dCtx.textBaseline = 'middle';
+          
+          const textMetrics = dCtx.measureText(stampText);
+          const bgW = textMetrics.width + fontSizePx * 1.5;
+          const bgH = fontSizePx * 1.6;
+          const bgX = posX - bgW / 2;
+          const bgY = posY - bgH / 2;
+
+          dCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          dCtx.beginPath();
+          dCtx.roundRect(bgX, bgY, bgW, bgH, Math.round(bgH / 2));
+          dCtx.fill();
+
+          dCtx.fillStyle = '#ffffff';
+          dCtx.fillText(stampText, posX, posY);
+        }
+        dCtx.restore();
+
+        item.img = drawCanvas;
+        item.isEdited = true;
+        markThumbnailEdited(activeImageIndex);
+        updateThumbnail(activeImageIndex);
+        initActiveImageOnCanvas();
+        pushHistoryState();
+        showToast('📍 ประทับตราเวลาและสถานที่เรียบร้อยแล้ว!', 'success');
+      });
+
+      // Apply Custom Text
+      const applyTextBtn = document.getElementById('applyTextBtn');
+      const customTextInput = document.getElementById('customTextInput');
+      const customTextColor = document.getElementById('customTextColor');
+      const customTextBg = document.getElementById('customTextBg');
+      const textXInput = document.getElementById('textX');
+      const textYInput = document.getElementById('textY');
+      const textSizeInput = document.getElementById('textSize');
+
+      applyTextBtn.addEventListener('click', () => {
+        if (activeImageIndex === -1) return;
+        const text = customTextInput.value.trim();
+        if (!text) {
+          showToast('กรุณากรอกข้อความที่ต้องการเติมลงบนภาพ', 'error');
+          return;
+        }
+
+        const item = imagesList[activeImageIndex];
+        const w = item.img.width;
+        const h = item.img.height;
+
+        const drawCanvas = document.createElement('canvas');
+        drawCanvas.width = w;
+        drawCanvas.height = h;
+        const dCtx = drawCanvas.getContext('2d');
+        dCtx.drawImage(item.img, 0, 0);
+
+        const sizePct = Number(textSizeInput.value) / 400;
+        const fontSizePx = Math.max(14, Math.round(h * sizePct));
+        const posX = Math.round(w * (Number(textXInput.value) / 100));
+        const posY = Math.round(h * (Number(textYInput.value) / 100));
+
+        dCtx.save();
+        dCtx.font = `bold ${fontSizePx}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif`;
+        dCtx.textAlign = 'center';
+        dCtx.textBaseline = 'middle';
+
+        if (customTextBg.checked) {
+          const textMetrics = dCtx.measureText(text);
+          const bgW = textMetrics.width + fontSizePx * 1.5;
+          const bgH = fontSizePx * 1.6;
+          const bgX = posX - bgW / 2;
+          const bgY = posY - bgH / 2;
+
+          dCtx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+          dCtx.beginPath();
+          dCtx.roundRect(bgX, bgY, bgW, bgH, 8);
+          dCtx.fill();
+        } else {
+          dCtx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+          dCtx.shadowBlur = Math.max(4, fontSizePx / 5);
+        }
+
+        dCtx.fillStyle = customTextColor.value;
+        dCtx.fillText(text, posX, posY);
+        dCtx.restore();
+
+        item.img = drawCanvas;
+        item.isEdited = true;
+        customTextInput.value = ''; // clear
+
+        markThumbnailEdited(activeImageIndex);
+        updateThumbnail(activeImageIndex);
+        initActiveImageOnCanvas();
+        pushHistoryState();
+        showToast('✍️ เขียนข้อความลงบนภาพเรียบร้อยแล้ว!', 'success');
       });
 
       aiCommandInput.addEventListener('keydown', (e) => {
