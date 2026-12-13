@@ -157,7 +157,7 @@
       gap: var(--space-3);
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 200;
       transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s ease, border-color 0.3s ease;
       will-change: transform;
     }
@@ -291,6 +291,21 @@
 
     .settings-dropdown-menu.active {
       display: flex;
+    }
+
+    @media (max-width: 1023px) {
+      .settings-dropdown-menu {
+        left: 0;
+        right: auto;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .settings-dropdown-menu {
+        left: 50%;
+        transform: translateX(-50%);
+        right: auto;
+      }
     }
 
     .settings-section {
@@ -1996,7 +2011,35 @@
     </div>
 
     <div class="header-actions">
-      <!-- Settings Menu Dropdown Wrapper -->
+      <input type="file" id="fileInput" class="file-input-hidden" accept="image/*" multiple>
+      <button type="button" class="btn btn-primary" id="uploadBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        อัปโหลดรูปภาพ
+      </button>
+      <button type="button" class="btn btn-secondary" id="toggleGalleryBtn" aria-pressed="false">
+        ซ่อนแถบคอลเลกชัน
+      </button>
+      <button type="button" class="btn btn-secondary" id="toggleStageControlsBtn" aria-pressed="false">
+        ซ่อนแถบเครื่องมือ
+      </button>
+      <button type="button" class="btn btn-secondary" id="compareBtn" disabled>
+        ลากเพื่อเทียบภาพ
+      </button>
+      <button type="button" class="btn btn-accent" id="applyAllBtn" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M2 22h20M12 2v16M8 14l4 4 4-4"/>
+        </svg>
+        ใช้สูตรนี้กับทุกภาพ
+      </button>
+      <button type="button" class="btn btn-secondary" id="resetAllBtn" disabled>
+        รีเซ็ตทั้งหมด
+      </button>
+
+      <!-- Settings Menu Dropdown Wrapper (คัดลอกมาขวาสุดเพื่อแก้เรื่องหลุดขอบและจัดวางถูกต้อง) -->
       <div class="settings-dropdown-wrapper">
         <button type="button" class="btn btn-secondary" id="settingsMenuBtn" aria-haspopup="true" aria-expanded="false">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2036,34 +2079,6 @@
           </div>
         </div>
       </div>
-
-      <input type="file" id="fileInput" class="file-input-hidden" accept="image/*" multiple>
-      <button type="button" class="btn btn-primary" id="uploadBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" y1="3" x2="12" y2="15"/>
-        </svg>
-        อัปโหลดรูปภาพ
-      </button>
-      <button type="button" class="btn btn-secondary" id="toggleGalleryBtn" aria-pressed="false">
-        ซ่อนแถบคอลเลกชัน
-      </button>
-      <button type="button" class="btn btn-secondary" id="toggleStageControlsBtn" aria-pressed="false">
-        ซ่อนแถบเครื่องมือ
-      </button>
-      <button type="button" class="btn btn-secondary" id="compareBtn" disabled>
-        ลากเพื่อเทียบภาพ
-      </button>
-      <button type="button" class="btn btn-accent" id="applyAllBtn" disabled>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M2 22h20M12 2v16M8 14l4 4 4-4"/>
-        </svg>
-        ใช้สูตรนี้กับทุกภาพ
-      </button>
-      <button type="button" class="btn btn-secondary" id="resetAllBtn" disabled>
-        รีเซ็ตทั้งหมด
-      </button>
     </div>
   </header>
 
@@ -3413,6 +3428,116 @@
       // Application State
       let imagesList = []; 
       let activeImageIndex = -1;
+
+      // --- IndexedDB Persistence Layer ---
+      const DB_NAME = 'PhotoStudioDB_v3';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'images';
+
+      function getDB() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          request.onsuccess = (e) => resolve(e.target.result);
+          request.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      async function saveImageToDB(item) {
+        try {
+          const db = await getDB();
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          
+          const serialized = {
+            id: item.id,
+            name: item.name,
+            imgSrc: item.img.src || item.img.toDataURL('image/png'),
+            originalImgSrc: item.originalImg.src || item.originalImg.toDataURL('image/png'),
+            thumbnail: item.thumbnail,
+            focusX: item.focusX,
+            focusY: item.focusY,
+            isSample: item.isSample,
+            isEdited: item.isEdited,
+            isConfirmed: item.isConfirmed,
+            settings: item.settings
+          };
+          store.put(serialized);
+        } catch (e) {
+          console.warn('Failed to save image to IndexedDB', e);
+        }
+      }
+
+      async function deleteImageFromDB(id) {
+        try {
+          const db = await getDB();
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+        } catch (e) {
+          console.warn('Failed to delete image from IndexedDB', e);
+        }
+      }
+
+      async function loadImagesFromDB() {
+        try {
+          const db = await getDB();
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const request = store.getAll();
+          request.onsuccess = (e) => {
+            const items = e.target.result;
+            if (items && items.length > 0) {
+              let loadedCount = 0;
+              items.forEach(serialized => {
+                const img = new Image();
+                img.onload = () => {
+                  const originalImg = new Image();
+                  originalImg.onload = () => {
+                    const item = {
+                      id: serialized.id,
+                      name: serialized.name,
+                      img: img,
+                      originalImg: originalImg,
+                      thumbnail: serialized.thumbnail,
+                      focusX: serialized.focusX,
+                      focusY: serialized.focusY,
+                      isSample: serialized.isSample,
+                      isEdited: serialized.isEdited,
+                      isConfirmed: serialized.isConfirmed,
+                      settings: serialized.settings,
+                      history: [{
+                        settings: JSON.parse(JSON.stringify(serialized.settings)),
+                        img: img,
+                        focusX: serialized.focusX,
+                        focusY: serialized.focusY
+                      }],
+                      historyIndex: 0
+                    };
+                    imagesList.push(item);
+                    loadedCount++;
+                    if (loadedCount === items.length) {
+                      activeImageIndex = imagesList.length - 1;
+                      updateGalleryUI();
+                      initActiveImageOnCanvas();
+                      showToast('🔄 กู้คืนรูปภาพที่คุณทำค้างไว้ในระบบเรียบร้อยแล้ว', 'success');
+                    }
+                  };
+                  originalImg.src = serialized.originalImgSrc;
+                };
+                img.src = serialized.imgSrc;
+              });
+            }
+          };
+        } catch (e) {
+          console.warn('Failed to load images from IndexedDB', e);
+        }
+      }
+
       let isComparing = false;
       let isDraggingComparison = false;
       let comparePosition = 1;
@@ -3656,6 +3781,7 @@
         item.history.push(state);
         item.historyIndex++;
         updateHistoryButtonsUI();
+        saveImageToDB(item);
       }
 
       function updateHistoryButtonsUI() {
@@ -4794,6 +4920,8 @@
         imagesList.push(newImageItem);
         activeImageIndex = imagesList.length - 1; 
 
+        saveImageToDB(newImageItem);
+
         updateGalleryUI();
         initActiveImageOnCanvas();
       }
@@ -4897,6 +5025,10 @@
       }
 
       function removeImageFromCollection(index) {
+        const item = imagesList[index];
+        if (item) {
+          deleteImageFromDB(item.id);
+        }
         imagesList.splice(index, 1);
         if (activeImageIndex >= imagesList.length) {
           activeImageIndex = imagesList.length - 1;
@@ -6219,6 +6351,9 @@
       // Initialize saved language on load
       applyLanguage(currentLang, false);
 
+      // Load images from IndexedDB if any exist from previous session
+      loadImagesFromDB();
+
       function updateFocusIndicatorUI() {
         if (activeImageIndex === -1) {
           focusIndicator.classList.remove('visible');
@@ -6247,6 +6382,7 @@
         updateCanvasTransform();
         updateFocusIndicatorUI();
         schedulePinnedPreviewUpdate();
+        requestRender();
       });
 
       function requestRender() {
