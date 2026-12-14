@@ -5332,7 +5332,6 @@
 
         sampleBadge.classList.toggle('visible', !!activeItem.isSample);
         setEditorTool(activeEditorTool);
-        updatePinnedPreview();
 
         syncUIFromActiveImage();
         requestRender();
@@ -5791,47 +5790,8 @@
         zoomRange.disabled = !hasImage;
       }
 
-      function setPreviewPinned(pinned) {
-        if (isPreviewPinned === pinned) return;
-        isPreviewPinned = pinned;
-        stagePinAnchor.style.display = 'none';
-        stagePinAnchor.style.height = '0px';
-        if (pinned) {
-          stageCard.classList.add('preview-fixed');
-          appHeader.classList.add('preview-hidden');
-          // Hide header completely on mobile scroll to prevent reserved blank space in layout flow
-          appHeader.style.display = 'none';
-        } else {
-          stageCard.classList.remove('preview-fixed');
-          appHeader.classList.remove('preview-hidden');
-          appHeader.style.display = '';
-        }
-        // Recalculate focus indicator position instantly when canvas resizes/pins!
-        setTimeout(updateFocusIndicatorUI, 1);
-      }
-
-      function updatePinnedPreview() {
-        const canPin = activeImageIndex !== -1 &&
-          window.matchMedia('(max-width: 1023px)').matches;
-        if (!canPin) {
-          setPreviewPinned(false);
-          return;
-        }
-        const y = window.scrollY || document.documentElement.scrollTop || 0;
-        const shouldPin = isPreviewPinned ? y > 8 : y > 36;
-        setPreviewPinned(shouldPin);
-      }
-
-      function schedulePinnedPreviewUpdate() {
-        if (previewUpdateQueued) return;
-        previewUpdateQueued = true;
-        requestAnimationFrame(() => {
-          previewUpdateQueued = false;
-          updatePinnedPreview();
-        });
-      }
-
-      window.addEventListener('scroll', schedulePinnedPreviewUpdate, { passive: true });
+      // Native CSS Sticky positioning handles mobile preview pinning flawlessly.
+      // This eliminates the fragile JS scroll listeners that cause layout shifting and jitter loops!
 
       function constrainPan() {
         const stageStyle = window.getComputedStyle(dropZone);
@@ -6638,7 +6598,6 @@
       window.addEventListener('resize', () => {
         updateCanvasTransform();
         updateFocusIndicatorUI();
-        schedulePinnedPreviewUpdate();
         requestRender();
       });
 
